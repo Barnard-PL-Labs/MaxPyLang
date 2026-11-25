@@ -62,15 +62,11 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
       g.stroke();
       g.shadowBlur = 0;
     } else {
-      g.strokeStyle = '#3a3a3a';
-      g.beginPath();
-      g.moveTo(0, h / 2);
-      g.lineTo(w, h / 2);
-      g.stroke();
       g.fillStyle = '#8a8a8a';
-      g.font = '14px ui-monospace, Menlo, monospace';
+      g.font = '13px "IBM Plex Mono", ui-monospace, Menlo, monospace';
       g.textAlign = 'center';
-      g.fillText('press ▶ to hear it', w / 2, h / 2 - 12);
+      g.textBaseline = 'middle';
+      g.fillText('press ▶ to hear it', w / 2, h / 2);
     }
     frame = requestAnimationFrame(draw);
   };
