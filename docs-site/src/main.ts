@@ -5,12 +5,13 @@
 
 import './style.css';
 import { LOGO } from './brand';
-import { play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume } from './player';
+import { analyser, play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume } from './player';
 import { categories, findEntry, silentReason, pyArg, type Entry, type Example } from './entries';
 import { compile, lastLine, LoadError, onStatus, pythonLoaded } from './compiler';
 import { takeWarnings, wrapForChecks } from './checks';
 import { mountEditor } from './editor';
 import { mountScope } from './scope';
+import { mountVisuals } from './visuals';
 import { PatchPane, layoutForReading } from './patchview';
 import { buildPermalink } from '../../web/src/ui/permalink';
 import notesFile from '../content/notes.json';
@@ -30,6 +31,7 @@ const route = (name: string, i = 0) => `#objects/${encodeURIComponent(name)}/${i
 const app = document.getElementById('app')!;
 app.innerHTML = `
   <header class="top">
+    <canvas class="top-visuals" aria-hidden="true"></canvas>
     <h1><a href="${BASE}">${LOGO}<span class="word">MaxPyLang</span></a> <span class="sub">object reference</span></h1>
     <nav>
       <a href="${BASE}guide/getting-started.html">Guide</a>
@@ -54,6 +56,8 @@ app.innerHTML = `
     <aside class="panel" id="panel" hidden></aside>
   </main>`;
 
+mountVisuals(app.querySelector('.top-visuals') as HTMLCanvasElement, () => (playing() ? analyser() : null));
+
 const catsEl = document.getElementById('cats')!;
 const panel = document.getElementById('panel')!;
 const search = document.getElementById('search') as HTMLInputElement;
@@ -71,7 +75,7 @@ function renderList(filter = ''): void {
       return `<a class="${cls}" style="--c:${e.color}" href="${route(e.name)}" title="${tip}">${esc(e.name)}</a>`;
     }).join('');
     const open = !c.collapsed || q ? ' open' : '';
-    return `<details class="cat"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${entries.length}</span></summary>
+    return `<details class="cat" style="--cat:${c.color}"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${entries.length}</span></summary>
       <p class="blurb">${esc(c.blurb)}</p><div class="chips">${chips}</div></details>`;
   }).join('');
 }

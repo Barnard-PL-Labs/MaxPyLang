@@ -3,10 +3,11 @@
 The front page of the MaxPyLang docs: Max objects grouped by category, each with a maxpylang
 example you can play, edit and run in the browser.
 
-Both pages share one look, taken from Max itself (`src/brand.ts` holds the logo): warm paper
-with the patcher's dot grid, objects drawn as object boxes with an inlet and an outlet, and
-colours by domain, as Max colours its cords: amber for audio, blue for control, green for
-interface objects, violet for video (`content/categories.json`).
+Both pages share one look (`src/brand.ts` holds the logo): warm paper with Max's dot grid,
+objects drawn as object boxes with an inlet and an outlet, each category in its own colour
+along a rainbow (`content/categories.json`), and the sound drawn as a rainbow waveform over a
+lit dot grid (`src/visuals.ts`): full screen on the getting-started page, as the header band
+on the reference.
 
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
 (MaxPyStudio), and installs no packages of its own: everything resolves from

@@ -1,4 +1,5 @@
-// A full-screen picture of the sound, behind the code on the getting-started page:
+// A picture of the sound: full screen behind the code on the getting-started page, and as a
+// band behind the reference's header:
 //   1. the patcher's dot grid, in a rainbow from left to right. Columns light up from the
 //      bottom with the spectrum (low notes in the middle, high at the edges), like a meter
 //      built out of the grid;
@@ -16,8 +17,9 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
+    // The canvas's own size (a full-screen background, or a band in the reference's header).
+    canvas.width = Math.round((canvas.clientWidth || window.innerWidth) * dpr);
+    canvas.height = Math.round((canvas.clientHeight || window.innerHeight) * dpr);
     ctx.fillStyle = '#151412';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   };
