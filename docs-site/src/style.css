@@ -25,7 +25,6 @@ code { font-family: var(--mono); }
 }
 .top h1 { margin: 0; display: flex; align-items: baseline; gap: 12px; font: 600 22px var(--sans); letter-spacing: -0.01em; }
 .top h1 a { color: var(--ink); text-decoration: none; }
-.top .sub { font: 400 13px var(--mono); color: var(--muted); }
 .top nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .top nav a { color: var(--ink); text-decoration: none; font: 400 14px var(--sans); }
 .top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }

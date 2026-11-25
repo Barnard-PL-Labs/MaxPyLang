@@ -313,7 +313,7 @@ function introHtml(): string {
     <ul class="icons">
       <li>${ICON.run} run the code (<kbd>Ctrl</kbd> + <kbd>Enter</kbd>)</li>
       <li>${ICON.stop} stop</li>
-      <li>${ICON.shuffle} a random example from the <a href="${BASE}">object reference</a></li>
+      <li>${ICON.shuffle} a random example from the <a href="${BASE}">Max objects</a> page</li>
       <li>${ICON.dice} random changes to the numbers</li>
       <li>${ICON.patch} the patch your code makes</li>
       <li>${ICON.share} copy a link that opens this page with your code</li>
@@ -394,7 +394,7 @@ patch.save("hello_world")  # adds .maxpat</code></pre>
 
     <h2>Next</h2>
     <ul>
-      <li><a href="${BASE}">Object reference</a>: every Max object, with an example to play</li>
+      <li><a href="${BASE}">Max objects</a>: every Max object, with an example to play</li>
       <li><a href="${g('connecting')}">Connecting</a>: inlets, outlets, stubs and many objects at once</li>
       <li><a href="${g('max-for-live')}">Max for Live</a>: devices for Ableton Live</li>
       <li><a href="${g('checks')}">Checks and warnings</a>: what maxpylang checks, and when</li>

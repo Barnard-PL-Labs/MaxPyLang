@@ -29,7 +29,7 @@ const route = (name: string, i = 0) => `#objects/${encodeURIComponent(name)}/${i
 const app = document.getElementById('app')!;
 app.innerHTML = `
   <header class="top">
-    <h1><a href="${BASE}">MaxPyLang</a> <span class="sub">Object reference</span></h1>
+    <h1><a href="${BASE}">MaxPyLang</a></h1>
     <nav>
       <a href="${BASE}guide/getting-started.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
