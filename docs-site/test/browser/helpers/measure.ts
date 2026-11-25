@@ -68,7 +68,12 @@ function seeded(seed: number) {
 
 /** Render an example offline for `seconds`, recording what the listened-to boxes send. */
 export async function run(object: string, index = 0, opts: { seconds?: number; listen?: Listen[] } = {}): Promise<Rendered> {
-  const ex = example(object, index);
+  return runPatch(example(object, index), opts, `${object}/${index}`);
+}
+
+/** Render any patch offline, as run() does; `ex` needs only its `patch`. */
+export async function runPatch(ex: { patch: Example['patch'] }, opts: { seconds?: number; listen?: Listen[] } = {}, name = 'patch'): Promise<Rendered> {
+  const object = name, index = '';
   const seconds = opts.seconds ?? 2.5;
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'] });
   const rand = vi.spyOn(Math, 'random').mockImplementation(seeded(1));
@@ -81,8 +86,8 @@ export async function run(object: string, index = 0, opts: { seconds?: number; l
     let now = 0;
     const heard: Record<string, Heard[]> = {};
     for (const l of opts.listen ?? []) {
-      const id = boxIds(ex, l.box)[l.nth ?? 0];
-      if (!id) throw new Error(`${object}/${index} has no box "${l.box}"${l.nth ? ` #${l.nth}` : ''}`);
+      const id = boxIds(ex as Example, l.box)[l.nth ?? 0];
+      if (!id) throw new Error(`${object}${index} has no box "${l.box}"${l.nth ? ` #${l.nth}` : ''}`);
       const label = l.label ?? l.box;
       heard[label] = [];
       nodes.get(id)?.onControlOut?.(l.outlet ?? 0, (m) => heard[label].push({ t: now, msg: [...m] }));

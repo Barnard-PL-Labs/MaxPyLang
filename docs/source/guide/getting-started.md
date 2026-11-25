@@ -2,6 +2,10 @@
 description: "Install, write a first patch, save it, load it back, and lay it out."
 ---
 
+<!-- The published getting-started page is the live page built from docs-site/guide/getting-started.html
+     (it is written over this one), and its intro panel carries this text (docs-site/src/start.ts,
+     introHtml). This file still feeds the search index and llms.txt: keep the two in step. -->
+
 # Getting started
 
 MaxPyLang writes Max patches from Python. You place objects, connect them, and save a

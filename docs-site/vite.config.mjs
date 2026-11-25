@@ -22,7 +22,9 @@ const siblingPages = {
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const path = decodeURIComponent((req.url ?? '/').split(/[?#]/)[0]);
-      if (path === '/' || /^\/(@|src\/|node_modules\/|py\/)/.test(path)) return next();
+      // guide/getting-started.html is this app's own page (guide/getting-started.html here),
+      // not the Sphinx page of that name, so Vite serves it.
+      if (path === '/' || path === '/guide/getting-started.html' || /^\/(@|src\/|node_modules\/|py\/)/.test(path)) return next();
       for (const root of [here('../docs/html'), here('../docs')]) {
         let file = join(root, path);
         if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
@@ -50,6 +52,11 @@ export default ({ command }) => ({
     outDir: here('../docs'),
     emptyOutDir: false, // docs/ also holds the Sphinx guides and docs/app
     assetsDir: 'reference-assets',
+    // Two pages: the reference (index.html) and the live getting-started page. The second
+    // is written over the Sphinx page of the same name, which the guides build first.
+    rollupOptions: {
+      input: { reference: here('index.html'), start: here('guide/getting-started.html') },
+    },
   },
   worker: { format: 'es' },
 });

@@ -239,6 +239,25 @@ def main():
             "objects": sorted(set(names)), "patch": patch,
         })
 
+    # Sketches: whole patches for the getting-started page (content/sketches/<name>.py),
+    # compiled and checked the same way; the page plays the first one when it opens.
+    sketches = []
+    for path in ([] if check else sorted((SITE / "content" / "sketches").glob("*.py"))):
+        rel = path.relative_to(SITE)
+        source = path.read_text()
+        try:
+            patch, problems = compile_example(source)
+        except Exception as exc:
+            errors.append(f"{rel}: {type(exc).__name__}: {exc}")
+            continue
+        if patch is None:
+            errors.append(f"{rel}: makes no patch (call patch.save())")
+            continue
+        errors.extend(f"{rel}: {p}" for p in problems)
+        if "ezdac~" not in box_names(patch):
+            errors.append(f"{rel}: has no ezdac~, so nothing is heard")
+        sketches.append({"name": path.stem, "code": source, "patch": patch})
+
     if errors:
         print(f"{len(errors)} problem(s):", file=sys.stderr)
         for e in errors:
@@ -251,6 +270,7 @@ def main():
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "examples.json").write_text(json.dumps(examples, indent=1))
+    (OUT / "sketches.json").write_text(json.dumps(sketches, indent=1))
     (OUT / "stubs.json").write_text(json.dumps(stubs, indent=1, sort_keys=True))
     (OUT / "known.json").write_text(json.dumps(known_objects(), indent=1, sort_keys=True))
     (OUT / "digests.json").write_text(json.dumps(digests(), indent=1, sort_keys=True))

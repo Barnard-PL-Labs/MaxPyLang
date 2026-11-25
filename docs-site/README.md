@@ -9,6 +9,20 @@ It reuses the audio engine, the Python compiler and the patch canvas from [`../w
 `../web/node_modules`. Its own code changes nothing in `web/`; where the engine behaved
 differently from Max, the fixes are proposed to the engine's owner as their own PR.
 
+## The getting-started page
+
+`guide/getting-started.html` is a second page of this app, a live-coding page in the style of
+[Hydra's editor](https://hydra.ojack.xyz): a picture of the sound fills the screen
+(`src/visuals.ts`), the code sits on top of it, and icons run it, load a random example, nudge
+its numbers, show its patch or copy a link with the code (`src/start.ts`). A black intro panel
+opens first with the getting-started guide. The build writes it over the Sphinx page of the
+same name, so `docs/source/guide/getting-started.md` only feeds search and llms.txt; keep the
+two texts in step.
+
+The code it opens with is a sketch, `content/sketches/start.py`, compiled by
+`build_examples.py` like the examples (into `src/generated/sketches.json`) so it plays at once;
+edited code is compiled in the browser.
+
 ## The visual patch
 
 Each example shows the patch its code makes, as in

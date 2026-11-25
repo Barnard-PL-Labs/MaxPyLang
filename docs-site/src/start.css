@@ -1,0 +1,114 @@
+/* The getting-started page: Hydra-style. The sound's picture fills the screen; code sits on
+   it, each line on a dark strip; white icons top right; a black intro panel opens first. */
+
+:root {
+  --ink: #fff;
+  --strip: rgba(0, 0, 0, 0.72);
+  --panel: #000;
+  --muted: #b9b9b9;
+  --accent: #ffd86b;
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--ink); font-family: var(--font); overflow: hidden; }
+
+.visuals { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+/* The code, over the picture. */
+.code {
+  position: fixed; inset: 0; overflow: auto;
+  padding: 64px 16px 72px;
+}
+.code .cm-editor { background: transparent; font-size: 17px; max-width: 1000px; }
+.code .cm-editor.cm-focused { outline: none; }
+.code .cm-scroller { font-family: var(--mono); line-height: 1.55; overflow: visible; }
+.code .cm-gutters { display: none; }
+.code .cm-content { padding: 0; caret-color: #fff; }
+.code .cm-line { width: fit-content; max-width: 100%; background: var(--strip); padding: 0 6px; color: #e6e6e6; }
+.code .cm-activeLine { background: rgba(20, 20, 20, 0.88); }
+.code .cm-cursor { border-left: 2px solid #fff; }
+.code .cm-selectionBackground, .code .cm-focused .cm-selectionBackground, .code ::selection { background: rgba(120, 160, 255, 0.45) !important; }
+.code .cm-matchingBracket { background: rgba(255, 255, 255, 0.2); outline: none; }
+.code .cm-tooltip { background: #111; color: #eee; border: 1px solid #444; }
+.code .cm-tooltip-autocomplete ul li[aria-selected] { background: #2a4a8a; }
+
+/* The icons. */
+.tools {
+  position: fixed; top: 12px; right: 12px; z-index: 5;
+  display: flex; align-items: center; gap: 4px;
+}
+.tools button, .patch-float header button, .intro-bar button {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  background: none; border: none; color: var(--ink); cursor: pointer; border-radius: 50%;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9));
+}
+.tools button:hover, .tools button:focus-visible { background: rgba(0, 0, 0, 0.55); outline: none; }
+.vol { display: flex; align-items: center; gap: 4px; padding: 0 6px; filter: drop-shadow(0 0 3px #000); }
+.vol input { width: 80px; accent-color: #fff; }
+
+/* What the run did, and where a random example came from. */
+.status, .caption {
+  position: fixed; left: 16px; right: 16px; z-index: 4; width: fit-content; max-width: calc(100vw - 32px);
+  font: 14px/1.4 var(--mono); background: var(--strip); padding: 4px 8px;
+}
+.status { bottom: 14px; color: var(--muted); }
+.status:empty { display: none; }
+.status.ok { color: #b9f6b9; }
+.status.warn { color: var(--accent); }
+.status.error { color: #ff8a8a; }
+.caption { bottom: 46px; color: var(--ink); font-family: var(--font); }
+.caption a { color: var(--accent); }
+
+/* The patch, floating bottom right. */
+.patch-float {
+  position: fixed; right: 16px; bottom: 56px; z-index: 6;
+  width: min(560px, calc(100vw - 32px)); height: min(420px, 60vh);
+  display: flex; flex-direction: column; background: #e8e8e8; color: #111;
+  border: 1px solid #000; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+}
+.patch-float[hidden], .caption[hidden] { display: none; }
+.patch-float header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 10px; background: #000; color: #fff; font-size: 13px; }
+.patch-float header button { width: 32px; height: 32px; }
+.patch-host { flex: 1; min-height: 0; position: relative; }
+.patch-host .ref-patch { position: absolute; inset: 0; }
+.patch-host .patch-canvas { position: absolute; inset: 0; }
+.patch-host .patch-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; }
+.patch-host .patch-tools button { width: 28px; height: 26px; border: 1px solid #888; background: #fff; cursor: pointer; }
+
+/* The intro panel, like Hydra's: black, centred, scrolls. */
+.intro {
+  position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(760px, calc(100vw - 32px)); height: min(84vh, 900px);
+  display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid #fff;
+  transition: opacity 0.25s;
+}
+.intro.closing { opacity: 0; }
+.intro[hidden] { display: none; }
+.intro-bar { display: flex; justify-content: flex-end; border-bottom: 1px solid #fff; padding: 4px; }
+.intro-body { flex: 1; overflow: auto; padding: 32px clamp(18px, 7vw, 80px) 48px; font-size: 18px; line-height: 1.55; }
+.intro-body h1 { font-size: 46px; font-weight: 500; margin: 0; letter-spacing: -0.5px; }
+.intro-body .kicker { margin: 6px 0 0; font-weight: 600; text-transform: uppercase; font-size: 17px; letter-spacing: 0.3px; }
+.intro-body .rule { overflow: hidden; white-space: nowrap; margin: 28px 0; letter-spacing: 1px; }
+.intro-body h2 { font-size: 22px; font-weight: 600; margin: 36px 0 8px; }
+.intro-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.intro-body a:hover { color: var(--accent); }
+.intro-body code { font-family: var(--mono); font-size: 0.86em; background: #1b1b1b; padding: 1px 4px; }
+.intro-body pre { background: #141414; border: 1px solid #333; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+.intro-body pre code { background: none; padding: 0; font-size: inherit; }
+.intro-body kbd { font-family: var(--mono); font-size: 0.82em; border: 1px solid #888; border-radius: 4px; padding: 0 5px; }
+.intro-body table { border-collapse: collapse; font-size: 15px; margin: 8px 0; width: 100%; }
+.intro-body th, .intro-body td { border: 1px solid #444; padding: 6px 8px; text-align: left; vertical-align: top; }
+.intro-body ul.icons { list-style: none; padding: 0; }
+.intro-body ul.icons li { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+.intro-body ul.icons svg { flex: none; }
+
+@media (max-width: 640px) {
+  .code { padding-top: 104px; }
+  .code .cm-editor { font-size: 14px; }
+  .tools { left: 8px; right: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .intro-body h1 { font-size: 36px; }
+  .intro-body { font-size: 16px; }
+}
