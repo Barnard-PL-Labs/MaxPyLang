@@ -5,8 +5,8 @@ example you can play, edit and run in the browser.
 
 Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black on
 off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a
-full-screen field of interfering waves on the getting-started page, bent by the waveform and
-brightened by each note; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
+full-screen wash of pastel colour on the getting-started page, rippled by the waveform and
+deepened by each note; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
 of its category's colour (`content/categories.json`).
 
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
@@ -17,8 +17,8 @@ differently from Max, the fixes are proposed to the engine's owner as their own 
 ## The getting-started page
 
 `guide/getting-started.html` is a second page of this app, for live coding. A picture of the
-sound fills the screen (`src/visuals.ts`): a field of interfering waves, mirrored round the
-centre, that the waveform bends and each note lights up. A short sketch sits in a small
+sound fills the screen (`src/visuals.ts`): soft pastel colour flowing across it, with rings
+from the centre that the waveform ripples and each note deepens. A short sketch sits in a small
 window whose title bar runs it, loads a random example, nudges its numbers, shows its patch
 or copies a link with the code (`src/start.ts`). A centred paper sheet opens first with the
 getting-started guide.

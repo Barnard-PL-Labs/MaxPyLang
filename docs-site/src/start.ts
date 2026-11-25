@@ -16,7 +16,7 @@ import { python } from '@codemirror/lang-python';
 import { syntaxHighlighting } from '@codemirror/language';
 import { oneDarkHighlightStyle } from '@codemirror/theme-one-dark';
 import { maxpyComplete } from '../../web/src/compiler/completions';
-import { analyser, builtWidget, getVolume, onChange, play, playing, setVolume, stop } from './player';
+import { analyser, audioRunning, builtWidget, getVolume, onChange, play, playing, setVolume, stop } from './player';
 import { compile, LoadError, lastLine, pythonLoaded } from './compiler';
 import { takeWarnings, wrapForChecks } from './checks';
 import { PatchPane } from './patchview';
@@ -123,7 +123,8 @@ async function run(): Promise<void> {
     current = { code, patch };
     await play(KEY, patch);
     showPatch();
-    if (warnings.length) setStatus(`Playing. maxpylang's checks: ${warnings.join(' · ')}`, 'warn');
+    if (!audioRunning()) setStatus('The browser is holding the sound back: press Run (or Ctrl+Enter) to start it.', 'warn');
+    else if (warnings.length) setStatus(`Playing. maxpylang's checks: ${warnings.join(' · ')}`, 'warn');
     else setStatus('Playing. Change a number and press Ctrl+Enter again.', 'ok');
   } catch (err) {
     if (err instanceof LoadError) console.warn('Python failed to start:', err.detail);
@@ -217,12 +218,15 @@ function togglePatch(): void {
 }
 
 // ── The intro panel ─────────────────────────────────────────────────────────
-function closeIntro(): void {
+function closeIntro(byKey = false): void {
   intro.classList.add('closing');
   setTimeout(() => { intro.hidden = true; intro.classList.remove('closing'); }, 250);
   editor.focus();
-  // Closing is a click, so audio may start: play the sketch straight away.
-  if (!playing()) void run();
+  // A click lets audio start, so play the sketch straight away. Escape doesn't count as a
+  // gesture in browsers, so after it, ask for Run instead of playing into silence.
+  if (playing()) return;
+  if (byKey) setStatus('Press Run or Ctrl+Enter to hear the sketch.');
+  else void run();
 }
 function openIntro(): void {
   intro.hidden = false;
@@ -242,7 +246,7 @@ root.addEventListener('click', (e) => {
   else if (act === 'close-intro') closeIntro();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !intro.hidden) closeIntro();
+  if (e.key === 'Escape' && !intro.hidden) closeIntro(true);
 });
 
 const vol = root.querySelector('.vol input') as HTMLInputElement;

@@ -127,6 +127,10 @@ export async function stop(): Promise<void> {
 
 export const playing = (): string | null => current;
 
+/** Whether the browser is letting the sound out. It holds audio back until a click or a key
+ *  press that counts as a gesture (Escape does not), and then the engine runs silently. */
+export const audioRunning = (): boolean => engine?.ctx.state === 'running';
+
 /** The shared engine, for tests and debugging. */
 export const engineForTests = () => engine;
 
