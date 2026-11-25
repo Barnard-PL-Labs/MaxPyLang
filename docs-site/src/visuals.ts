@@ -1,8 +1,9 @@
 // A full-screen picture of the sound, behind the code on the getting-started page.
 //
-// A calm field of broad, soft shapes in a narrow pastel range (lavender, peach, mint, close
-// to the page's paper colour) that drift slowly into each other. It is meant to be easy on
-// the eyes: no fine repeating pattern, no full rainbow, no flashing. The sound makes it
+// A calm field of broad, soft shapes in a narrow range of deep dusk colours (indigo, plum,
+// teal over near-black) that drift slowly into each other. Dark, so the white intro sheet
+// and the code stand out; easy on the eyes: no fine repeating pattern, no full rainbow, no
+// flashing. The sound makes it
 // breathe rather than flash:
 //   - loudness, measured against the loudest moment lately (so quiet sketches move it too)
 //     and smoothed over about a second, deepens the colour and stirs the shapes;
@@ -27,7 +28,7 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
   let loudest = 0.02; // that loudest moment (rms), decaying slowly
   let recent = 0;     // a short average of the rms, to hear each note start
   let swell = 0;      // grows a little with each note, fades over a few seconds
-  let tint = 0, tintTarget = 0; // where in the pastel range the colours sit
+  let tint = 0, tintTarget = 0; // where in the range the colours sit
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -50,9 +51,9 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
   resize();
   window.addEventListener('resize', resize);
 
-  // Three pastel colours the field moves between, and the paper they fade toward (RGB, 0..1).
-  const LAVENDER = [0.84, 0.81, 0.93], PEACH = [0.97, 0.87, 0.8], MINT = [0.82, 0.92, 0.88];
-  const PAPER = [0.95, 0.94, 0.91];
+  // Three deep colours the field moves between, and the near-black they fade toward (RGB, 0..1).
+  const LAVENDER = [0.25, 0.23, 0.42], PEACH = [0.4, 0.23, 0.34], MINT = [0.15, 0.32, 0.36];
+  const PAPER = [0.09, 0.09, 0.12];
 
   const frame = (now: number) => {
     const t = (now / 1000) * (still ? 0.25 : 1);
@@ -81,12 +82,12 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
     // The field: two slow waves folding into each other, stirred a little by the sound.
     const d = img.data;
     const stir = 0.6 + 0.8 * level;
-    const strength = Math.min(1, 0.55 + 0.35 * level + 0.25 * swell); // from paper toward the pastels
+    const strength = Math.min(1, 0.55 + 0.35 * level + 0.25 * swell); // from near-black toward the colours
     for (let i = 0, p = 0; i < ux.length; i++, p += 4) {
       const u = ux[i], v = vy[i];
       const a = Math.sin(u * 1.1 + t * 0.12 + Math.sin(v * 0.9 - t * 0.09) * stir);
       const b = Math.sin(v * 1.3 - t * 0.1 + Math.sin(u * 0.7 + t * 0.07) * stir);
-      // Position in the palette: a smooth cycle lavender -> peach -> mint -> lavender.
+      // Position in the palette: a smooth cycle indigo -> plum -> teal -> indigo.
       const s = ((((a + b) * 0.25 + tint) % 1) + 1) % 1;
       const seg = s * 3, k = Math.floor(seg), f = seg - k;
       const c0 = k === 0 ? LAVENDER : k === 1 ? PEACH : MINT;

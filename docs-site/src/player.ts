@@ -23,6 +23,10 @@ export class TapAudioContext extends AudioContext {
   /** The volume, between the tap and the speakers. The analyser listens before it, so the
    *  pictures of the sound still move with the volume turned down. */
   readonly out: GainNode;
+  /** Ear guard, before the volume: piercing highs and sudden peaks are softened for
+   *  listening on this page (on headphones, sharp tones and hiss hurt). The patches as
+   *  written, and as they sound in Max, are unchanged. */
+  readonly guard: AudioNode[];
 
   constructor() {
     super();
@@ -31,7 +35,14 @@ export class TapAudioContext extends AudioContext {
     this.out = new GainNode(this);
     this.analyser = new AnalyserNode(this, { fftSize: 2048, smoothingTimeConstant: 0.6 });
     this.tap.connect(this.analyser);
-    this.tap.connect(this.out);
+    const shelf = new BiquadFilterNode(this, { type: 'highshelf', frequency: 1500, gain: -6 });
+    const lowpass = new BiquadFilterNode(this, { type: 'lowpass', frequency: 5000, Q: 0.7 });
+    const limiter = new DynamicsCompressorNode(this, { threshold: -12, knee: 6, ratio: 12, attack: 0.003, release: 0.15 });
+    this.guard = [shelf, lowpass, limiter];
+    this.tap.connect(shelf);
+    shelf.connect(lowpass);
+    lowpass.connect(limiter);
+    limiter.connect(this.out);
     this.out.connect(speakers);
   }
 
@@ -42,7 +53,7 @@ export class TapAudioContext extends AudioContext {
 }
 
 let engine: Engine | null = null;
-let volume = 1;
+let volume = 0.7;
 
 /** Set the page's output volume, 0..1. Applies now and to every patch played later. */
 export function setVolume(v: number): void {

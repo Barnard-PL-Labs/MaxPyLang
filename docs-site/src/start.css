@@ -1,21 +1,21 @@
 /* The getting-started page, in the reference's quiet style: the sound's picture fills the
-   screen (visuals.ts); a short sketch sits in it on a pane of frosted glass, so the colour
-   shows through, with its controls along the top; the intro is a sheet of paper, centred, with hairline rules. */
+   screen (visuals.ts), in deep colours; a short sketch sits in it on a pane of dark frosted
+   glass, so the colour shows through, with its controls along the top; the intro is a sheet of paper, centred, with hairline rules. */
 
 :root {
   --night: #111;
-  --window: rgba(255, 255, 255, 0.5);
-  --edge: rgba(255, 255, 255, 0.55);
-  --line: rgba(20, 20, 20, 0.1);
-  --ink: #1c1c1c;
-  --muted: #55524c;
+  --window: rgba(14, 14, 20, 0.5);
+  --edge: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.1);
+  --ink: #ececec;
+  --muted: #a9a6b3;
   --paper: #f7f6f2;
   --paper-ink: #161616;
   --paper-muted: #6b6862;
   --rule: #d8d5cd;
   --font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  color-scheme: light;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink); font-family: var(--font); overflow: hidden; }
@@ -29,7 +29,7 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   display: flex; flex-direction: column;
   background: var(--window); border: 1px solid var(--edge); border-radius: 6px;
   backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15);
-  box-shadow: 0 10px 40px rgba(40, 30, 60, 0.12);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 }
 .titlebar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -44,9 +44,9 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   background: none; color: var(--ink); cursor: pointer; font: 13px var(--font);
 }
 .tools button svg { width: 16px; height: 16px; }
-.tools button:hover, .tools button:focus-visible { background: rgba(255, 255, 255, 0.5); outline: none; }
-.tools .run { background: var(--ink); color: #fff; padding: 0 10px 0 8px; margin-right: 4px; }
-.tools .run:hover, .tools .run:focus-visible { background: #000; }
+.tools button:hover, .tools button:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
+.tools .run { background: #f4f2ee; color: #111; padding: 0 10px 0 8px; margin-right: 4px; }
+.tools .run:hover, .tools .run:focus-visible { background: #fff; }
 .tools .run svg { width: 12px; height: 12px; }
 .tools .run kbd { font: 11px var(--mono); opacity: 0.6; }
 .tools .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
@@ -58,27 +58,27 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
 .code .cm-editor { background: transparent; font-size: 13px; }
 .code .cm-editor.cm-focused { outline: none; }
 .code .cm-scroller { font-family: var(--mono); line-height: 1.6; }
-.code .cm-gutters { background: transparent; border: none; color: rgba(20, 20, 20, 0.35); }
+.code .cm-gutters { background: transparent; border: none; color: rgba(255, 255, 255, 0.3); }
 .code .cm-activeLineGutter { background: transparent; color: var(--ink); }
 .code .cm-content { caret-color: var(--ink); }
 .code .cm-line { color: var(--ink); }
-.code .cm-activeLine { background: rgba(255, 255, 255, 0.35); }
+.code .cm-activeLine { background: rgba(255, 255, 255, 0.05); }
 .code .cm-cursor { border-left: 2px solid var(--ink); }
-.code .cm-selectionBackground, .code .cm-focused .cm-selectionBackground, .code ::selection { background: rgba(90, 120, 220, 0.25) !important; }
-.code .cm-matchingBracket { background: rgba(0, 0, 0, 0.08); outline: none; }
-.code .cm-tooltip { background: #fff; color: var(--ink); border: 1px solid #ccc; }
-.code .cm-tooltip-autocomplete ul li[aria-selected] { background: #dbe4fb; color: var(--ink); }
+.code .cm-selectionBackground, .code .cm-focused .cm-selectionBackground, .code ::selection { background: rgba(130, 150, 230, 0.3) !important; }
+.code .cm-matchingBracket { background: rgba(255, 255, 255, 0.14); outline: none; }
+.code .cm-tooltip { background: #1d1d24; color: var(--ink); border: 1px solid #444; }
+.code .cm-tooltip-autocomplete ul li[aria-selected] { background: #33457a; color: #fff; }
 
 .foot { border-top: 1px solid var(--line); padding: 7px 14px; display: grid; gap: 4px; }
 .foot:has(.status:empty):has(.caption[hidden]) { display: none; }
 .status, .caption { font: 12.5px/1.45 var(--mono); }
 .status { color: var(--muted); }
 .status:empty { display: none; }
-.status.ok { color: #23663a; }
-.status.warn { color: #7a5000; }
-.status.error { color: #a1001a; }
+.status.ok { color: #a6d9b4; }
+.status.warn { color: #ecc97c; }
+.status.error { color: #f4a196; }
 .caption { color: var(--ink); font-family: var(--font); }
-.caption a { color: #1f4fbf; }
+.caption a { color: #b9c9ff; }
 .caption[hidden] { display: none; }
 
 /* ── The patch, floating bottom right ─────────────────────────────────────── */
@@ -110,7 +110,9 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(680px, calc(100vw - 48px)); height: min(84vh, 820px);
   display: flex; flex-direction: column; overflow: hidden;
-  color: var(--paper-ink); background: var(--paper); border: 1px solid #000;
+  color: var(--paper-ink); background: var(--paper); border: none; border-radius: 6px;
+  /* A dim veil over the page behind it, and a soft shadow, so the sheet stands out. */
+  box-shadow: 0 0 0 100vmax rgba(6, 6, 10, 0.45), 0 30px 90px rgba(0, 0, 0, 0.55);
   transition: opacity 0.2s;
 }
 .intro.closing { opacity: 0; }

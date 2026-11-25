@@ -5,7 +5,7 @@ example you can play, edit and run in the browser.
 
 Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black on
 off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a
-calm full-screen field of soft pastel shapes on the getting-started page, which breathes with
+calm full-screen field of soft, deep colour on the getting-started page, which breathes with
 the sound; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
 of its category's colour (`content/categories.json`).
 
@@ -14,11 +14,18 @@ It reuses the audio engine, the Python compiler and the patch canvas from [`../w
 `../web/node_modules`. Its own code changes nothing in `web/`; where the engine behaved
 differently from Max, the fixes are proposed to the engine's owner as their own PR.
 
+## Listening comfort
+
+Both pages play through an ear guard (`src/player.ts`): a high shelf (-6 dB above 1.5 kHz),
+a low-pass at 5 kHz and a limiter, after the analyser and before the volume, which starts at
+70%. It softens hiss and piercing tones on headphones; the patches themselves, and how they
+sound in Max, are unchanged.
+
 ## The getting-started page
 
 `guide/getting-started.html` is a second page of this app, for live coding. A picture of the
-sound fills the screen (`src/visuals.ts`): broad, soft shapes in a narrow pastel range
-(lavender, peach, mint) drifting into each other, with no fine pattern and no flashing. The
+sound fills the screen (`src/visuals.ts`): broad, soft shapes in deep dusk colours
+(indigo, plum, teal over near-black) drifting into each other, with no fine pattern and no flashing. The
 sound makes it breathe over about a second: loudness (relative to the sketch's loudest moment)
 deepens the colour and stirs the shapes, and each note slowly shifts the colours. With
 "reduce motion" set, it barely moves. A short sketch sits in a small
