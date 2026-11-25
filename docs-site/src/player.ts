@@ -18,16 +18,21 @@ const nativeDestination = Object.getOwnPropertyDescriptor(BaseAudioContext.proto
 
 export class TapAudioContext extends AudioContext {
   readonly analyser: AnalyserNode;
-  /** Everything the patch sends to the speakers passes through this; its gain is the volume. */
+  /** Everything the patch sends to the speakers passes through this, at full level. */
   readonly tap: GainNode;
+  /** The volume, between the tap and the speakers. The analyser listens before it, so the
+   *  pictures of the sound still move with the volume turned down. */
+  readonly out: GainNode;
 
   constructor() {
     super();
     const speakers = nativeDestination.call(this) as AudioDestinationNode;
     this.tap = new GainNode(this);
+    this.out = new GainNode(this);
     this.analyser = new AnalyserNode(this, { fftSize: 2048, smoothingTimeConstant: 0.6 });
     this.tap.connect(this.analyser);
-    this.tap.connect(speakers);
+    this.tap.connect(this.out);
+    this.out.connect(speakers);
   }
 
   // Everything the engine wires "to the speakers" passes through the tap.
@@ -43,10 +48,19 @@ let volume = 1;
 export function setVolume(v: number): void {
   volume = Math.min(1, Math.max(0, v));
   const ctx = engine?.ctx as TapAudioContext | undefined;
-  ctx?.tap.gain.setTargetAtTime(volume, ctx.currentTime, 0.02); // smooth: no clicks
+  ctx?.out.gain.setTargetAtTime(volume, ctx.currentTime, 0.02); // smooth: no clicks
 }
 
 export const getVolume = (): number => volume;
+
+/** The volume saved from a last visit, if any. A saved 0 is not restored: a slider left at
+ *  the bottom would make every example silent next time, with nothing saying why. */
+export function savedVolume(): number | null {
+  try {
+    const v = Number(localStorage.getItem('reference-volume'));
+    return localStorage.getItem('reference-volume') !== null && Number.isFinite(v) && v >= 0.05 ? v : null;
+  } catch { return null; } // storage blocked
+}
 let ready: Promise<Engine> | null = null;
 let current: string | null = null;
 const listeners = new Set<(playing: string | null) => void>();
@@ -54,7 +68,7 @@ const listeners = new Set<(playing: string | null) => void>();
 function audio(): Promise<Engine> {
   ready ??= (async () => {
     const ctx = new TapAudioContext();
-    ctx.tap.gain.value = volume;
+    ctx.out.gain.value = volume;
     engine = new Engine(ctx);
     await preloadWorklets(ctx);
     return engine;

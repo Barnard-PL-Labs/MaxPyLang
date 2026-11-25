@@ -4,7 +4,7 @@
 // Route: #objects/<name>/<example>, e.g. #objects/cycle~/1.
 
 import './style.css';
-import { play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume } from './player';
+import { play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume, savedVolume } from './player';
 import { categories, findEntry, silentReason, pyArg, type Entry, type Example } from './entries';
 import { compile, lastLine, LoadError, onStatus, pythonLoaded } from './compiler';
 import { takeWarnings, wrapForChecks } from './checks';
@@ -272,6 +272,7 @@ function showPanel(name: string, index: number): void {
       setStatus(!edited ? 'Playing. Edit the code and press ▶ or Ctrl+Enter (⌘+Enter) to run it.'
         : found.length ? `Playing your edited code. maxpylang's checks found ${found.length === 1 ? 'a problem' : `${found.length} problems`}:`
         : "Playing your edited code. maxpylang's checks found no problems.", found.length ? 'warn-status' : 'ok');
+      if (getVolume() === 0 && !found.length) setStatus('Playing, but the volume is at 0: drag the slider up to hear it.', 'warn-status');
     } catch (err) {
       showWarnings([]);
       if (err instanceof LoadError) console.warn('Python failed to start:', err.detail);
@@ -382,10 +383,8 @@ function onRoute(): void {
   showPanel(name, Number(m[2] ?? 0));
 }
 
-try {
-  const saved = localStorage.getItem('reference-volume');
-  if (saved !== null && Number.isFinite(Number(saved))) setVolume(Number(saved));
-} catch { /* storage blocked: start at full volume */ }
+const saved = savedVolume();
+if (saved !== null) setVolume(saved);
 
 renderList();
 window.addEventListener('hashchange', onRoute);

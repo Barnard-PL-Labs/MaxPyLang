@@ -15,7 +15,7 @@ import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { maxpyComplete } from '../../web/src/compiler/completions';
-import { analyser, audioRunning, builtWidget, getVolume, onChange, play, playing, setVolume, stop } from './player';
+import { analyser, audioRunning, builtWidget, getVolume, onChange, play, playing, savedVolume, setVolume, stop } from './player';
 import { compile, LoadError, lastLine, pythonLoaded } from './compiler';
 import { takeWarnings, wrapForChecks } from './checks';
 import { PatchPane } from './patchview';
@@ -122,7 +122,8 @@ async function run(): Promise<void> {
     current = { code, patch };
     await play(KEY, patch);
     showPatch();
-    if (!audioRunning()) setStatus('The browser is holding the sound back: press Run (or Ctrl+Enter) to start it.', 'warn');
+    if (getVolume() === 0) setStatus('Playing, but the volume is at 0: drag the slider up to hear it.', 'warn');
+    else if (!audioRunning()) setStatus('The browser is holding the sound back: press Run (or Ctrl+Enter) to start it.', 'warn');
     else if (warnings.length) setStatus(`Playing. maxpylang's checks: ${warnings.join(' · ')}`, 'warn');
     else setStatus('Playing. Change a number and press Ctrl+Enter again.', 'ok');
   } catch (err) {
@@ -249,10 +250,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 const vol = root.querySelector('.vol input') as HTMLInputElement;
-try {
-  const saved = localStorage.getItem('reference-volume');
-  if (saved !== null && Number.isFinite(Number(saved))) setVolume(Number(saved));
-} catch { /* storage blocked */ }
+const saved = savedVolume();
+if (saved !== null) setVolume(saved);
 vol.value = String(getVolume());
 vol.addEventListener('input', () => {
   setVolume(Number(vol.value));
