@@ -4,13 +4,12 @@
 // Route: #objects/<name>/<example>, e.g. #objects/cycle~/1.
 
 import './style.css';
-import { analyser, play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume } from './player';
+import { play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume } from './player';
 import { categories, findEntry, silentReason, pyArg, type Entry, type Example } from './entries';
 import { compile, lastLine, LoadError, onStatus, pythonLoaded } from './compiler';
 import { takeWarnings, wrapForChecks } from './checks';
 import { mountEditor } from './editor';
 import { mountScope } from './scope';
-import { mountVisuals } from './visuals';
 import { PatchPane, layoutForReading } from './patchview';
 import { buildPermalink } from '../../web/src/ui/permalink';
 import notesFile from '../content/notes.json';
@@ -30,9 +29,7 @@ const route = (name: string, i = 0) => `#objects/${encodeURIComponent(name)}/${i
 const app = document.getElementById('app')!;
 app.innerHTML = `
   <header class="top">
-    <canvas class="top-visuals" aria-hidden="true"></canvas>
-    <h1><a href="${BASE}">MaxPyLang</a></h1>
-    <p class="sub">Object reference</p>
+    <h1><a href="${BASE}">MaxPyLang</a> <span class="sub">Object reference</span></h1>
     <nav>
       <a href="${BASE}guide/getting-started.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
@@ -56,7 +53,6 @@ app.innerHTML = `
     <aside class="panel" id="panel" hidden></aside>
   </main>`;
 
-mountVisuals(app.querySelector('.top-visuals') as HTMLCanvasElement, () => (playing() ? analyser() : null));
 
 const catsEl = document.getElementById('cats')!;
 const panel = document.getElementById('panel')!;
