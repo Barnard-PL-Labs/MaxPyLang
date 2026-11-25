@@ -3,11 +3,13 @@
 The front page of the MaxPyLang docs: Max objects grouped by category, each with a maxpylang
 example you can play, edit and run in the browser.
 
-Both pages share one look (`src/brand.ts` holds the logo): warm paper with Max's dot grid,
-objects drawn as object boxes with an inlet and an outlet, each category in its own colour
-along a rainbow (`content/categories.json`), and the sound drawn as a rainbow waveform over a
-lit dot grid (`src/visuals.ts`): full screen on the getting-started page, as the header band
-on the reference.
+Both pages share one look, bold colour blocks (`src/brand.ts` holds the logo): a huge title in
+Bricolage Grotesque over a dark band where the sound plays (`src/visuals.ts`: a rainbow
+waveform over the patcher's dot grid, lit by the spectrum; full screen on the getting-started
+page); each category a full-width block of its own colour along a rainbow
+(`content/categories.json`); objects as chunky Max object boxes with hard shadows; and, while
+something plays, a wash of colour over the page as strong as the sound (`main.ts` sets
+`--level` and `--glow`).
 
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
 (MaxPyStudio), and installs no packages of its own: everything resolves from

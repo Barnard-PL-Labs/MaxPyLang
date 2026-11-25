@@ -167,13 +167,13 @@ export function categories(): Category[] {
     name, color, blurb, collapsed: true,
     entries: rest.filter(pick).sort(byName).map((o) => entryFor(o.info, o.name, name, color)),
   });
-  out.push(group('Multichannel', '#d4920f',
+  out.push(group('Multichannel', '#ff9ec4',
     'mc.* versions of the objects above: one box, many channels. The examples are written for Max; this browser player plays each mc.* object as one channel, in the left speaker.',
     (o) => o.plays && o.name.startsWith('mc.')));
-  out.push(group('More objects that play here', '#8f8a80',
+  out.push(group('More objects that play here', '#d9d3c6',
     'Objects this browser player runs that have no example here yet.',
     (o) => o.plays && !o.name.startsWith('mc.')));
-  out.push(group('More objects (Max only)', '#b9b4aa',
+  out.push(group('More objects (Max only)', '#e6e1d6',
     'These work in Max but do not run in this browser player yet. Some, such as array.* and string.*, maxpylang cannot place yet either; their pages say so.',
     (o) => !o.plays));
   cache = out;

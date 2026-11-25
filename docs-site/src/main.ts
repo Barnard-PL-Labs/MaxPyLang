@@ -58,6 +58,38 @@ app.innerHTML = `
 
 mountVisuals(app.querySelector('.top-visuals') as HTMLCanvasElement, () => (playing() ? analyser() : null));
 
+// The page glows with the sound: --level follows its loudness, --glow drifts round the
+// colour wheel, starting from the open object's colour (style.css draws the wash).
+{
+  const wave = new Float32Array(1024);
+  let level = 0;
+  const rootStyle = document.documentElement.style;
+  const tick = (now: number) => {
+    const a = playing() ? analyser() : null;
+    let target = 0;
+    if (a) {
+      a.getFloatTimeDomainData(wave);
+      let sum = 0;
+      for (const v of wave) sum += v * v;
+      target = Math.min(1, Math.sqrt(sum / wave.length) * 6);
+    }
+    level += (target - level) * (target > level ? 0.3 : 0.05);
+    const hue = (now / 1000) * 25;
+    rootStyle.setProperty('--level', level.toFixed(3));
+    rootStyle.setProperty('--glow', `hsl(${hue % 360} 95% 62%)`);
+    rootStyle.setProperty('--glow2', `hsl(${(hue + 150) % 360} 95% 62%)`);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/** Dark text on a light colour, white on a dark one. */
+function textOn(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#151412' : '#ffffff';
+}
+
 const catsEl = document.getElementById('cats')!;
 const panel = document.getElementById('panel')!;
 const search = document.getElementById('search') as HTMLInputElement;
@@ -75,7 +107,7 @@ function renderList(filter = ''): void {
       return `<a class="${cls}" style="--c:${e.color}" href="${route(e.name)}" title="${tip}">${esc(e.name)}</a>`;
     }).join('');
     const open = !c.collapsed || q ? ' open' : '';
-    return `<details class="cat" style="--cat:${c.color}"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${entries.length}</span></summary>
+    return `<details class="cat" style="--cat:${c.color};--on:${textOn(c.color)}"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${entries.length}</span></summary>
       <p class="blurb">${esc(c.blurb)}</p><div class="chips">${chips}</div></details>`;
   }).join('');
 }
