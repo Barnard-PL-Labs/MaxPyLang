@@ -1,6 +1,6 @@
 // A full-screen picture of the sound, behind the code on the getting-started page.
 //
-// Soft pastel colour flowing across the whole screen: two slow waves that drift and fold
+// Soft, muted pastel colour flowing across the whole screen: two slow waves that drift and fold
 // into each other, and gentle rings from the centre. The sound shapes it:
 //   - the waveform, read round the circle, ripples the rings;
 //   - the spectrum sets how fine the rings are (more high energy, more rings);
@@ -83,7 +83,7 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
     // The field.
     const d = img.data;
     const rings = 5 + highs * 18;
-    const depth = 0.2 + 0.2 * level; // how far the colour swings from its pale middle
+    const depth = 0.13 + 0.15 * level; // how far the colour swings from its soft middle
     const n = ring.length;
     for (let i = 0, p = 0; i < radius.length; i++, p += 4) {
       const r = radius[i], u = ux[i], v = vy[i];
@@ -94,11 +94,13 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
         Math.sin(u * 1.6 + t * 0.35 + Math.sin(v * 1.3 - t * 0.25) * 1.5) +
         Math.sin(v * 1.9 - t * 0.3 + Math.sin(u * 1.1 + t * 0.2) * 1.5) +
         (0.5 + level) * Math.sin(r * rings - t * 1.1 + bend * 1.2);
-      // A pastel rainbow, drifting round the wheel.
+      // A muted pastel rainbow on a warm light grey, drifting round the wheel, with light
+      // and shade following the waves.
       const s = f * 0.18 + t * 0.03;
-      d[p] = 255 * (0.78 + depth * Math.cos(6.283 * s));
-      d[p + 1] = 255 * (0.78 + depth * Math.cos(6.283 * (s + 0.33)));
-      d[p + 2] = 255 * (0.8 + depth * Math.cos(6.283 * (s + 0.67)));
+      const shade = 0.72 + 0.025 * f;
+      d[p] = 255 * (shade + depth * Math.cos(6.283 * s));
+      d[p + 1] = 255 * (shade - 0.005 + depth * Math.cos(6.283 * (s + 0.33)));
+      d[p + 2] = 255 * (shade - 0.01 + depth * Math.cos(6.283 * (s + 0.67)));
       d[p + 3] = 255;
     }
     fctx.putImageData(img, 0, 0);

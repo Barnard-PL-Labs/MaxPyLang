@@ -5,7 +5,7 @@ example you can play, edit and run in the browser.
 
 Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black on
 off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a
-full-screen wash of pastel colour on the getting-started page, rippled by the waveform and
+full-screen wash of muted pastel colour on the getting-started page, rippled by the waveform and
 deepened by each note; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
 of its category's colour (`content/categories.json`).
 

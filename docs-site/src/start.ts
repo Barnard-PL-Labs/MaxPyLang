@@ -13,8 +13,7 @@ import { keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
-import { syntaxHighlighting } from '@codemirror/language';
-import { oneDarkHighlightStyle } from '@codemirror/theme-one-dark';
+import { defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { maxpyComplete } from '../../web/src/compiler/completions';
 import { analyser, audioRunning, builtWidget, getVolume, onChange, play, playing, setVolume, stop } from './player';
 import { compile, LoadError, lastLine, pythonLoaded } from './compiler';
@@ -272,7 +271,7 @@ function mountCode(host: HTMLElement, doc: string): EditorView {
       basicSetup,
       lang,
       lang.language.data.of({ autocomplete: maxpyComplete }),
-      syntaxHighlighting(oneDarkHighlightStyle),
+      syntaxHighlighting(defaultHighlightStyle),
       // Ctrl+Enter, Cmd+Enter and Ctrl+Shift+Enter all run the code.
       Prec.highest(keymap.of([
         { key: 'Mod-Enter', preventDefault: true, run: () => { void run(); return true; } },
