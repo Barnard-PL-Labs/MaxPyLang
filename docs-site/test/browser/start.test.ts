@@ -4,7 +4,7 @@ import sketches from '../../src/generated/sketches.json';
 import { firsts, peak, pitch, rms, runPatch } from './helpers/measure';
 
 describe('getting-started sketches', () => {
-  it('start: "A note every 180 ms, picked at random from a stack of fourths", plucked, filtered, echoed', async () => {
+  it('start: "Random notes from a stack of fourths, every 180 ms", plucked and filtered', async () => {
     const start = (sketches as unknown as { name: string; patch: never }[]).find((s) => s.name === 'start')!;
     const r = await runPatch(start, { seconds: 2.5, listen: [{ box: 'metro' }, { box: '+' }] }, 'start');
     // A beat every 180 ms.

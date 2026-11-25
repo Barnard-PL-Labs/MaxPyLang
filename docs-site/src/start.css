@@ -1,6 +1,6 @@
 /* The getting-started page, in the reference's quiet style: the sound's picture fills the
-   screen; the code sits over it in a plain window with its controls in the title bar; the
-   intro is a sheet of paper with hairline rules. Colour comes only from the sound. */
+   screen (visuals.ts); a short sketch sits over it in a small plain window with its
+   controls in the title bar; the intro is a sheet of paper, centred, with hairline rules. */
 
 :root {
   --night: #111;
@@ -24,7 +24,7 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
 /* ── The code window ─────────────────────────────────────────────────────── */
 .window {
   position: fixed; left: 24px; top: 24px; z-index: 3;
-  width: min(700px, calc(100vw - 48px)); max-height: calc(100vh - 48px);
+  width: min(760px, calc(100vw - 48px)); max-height: calc(100vh - 48px);
   display: flex; flex-direction: column;
   background: var(--window); border: 1px solid var(--edge);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -53,7 +53,7 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
 .vol input { width: 64px; accent-color: #ddd; }
 
 .code { flex: 1; min-height: 0; overflow: auto; padding: 8px 0; }
-.code .cm-editor { background: transparent; font-size: 14.5px; }
+.code .cm-editor { background: transparent; font-size: 13px; }
 .code .cm-editor.cm-focused { outline: none; }
 .code .cm-scroller { font-family: var(--mono); line-height: 1.6; }
 .code .cm-gutters { background: transparent; border: none; color: #5d5d5d; }
@@ -103,10 +103,10 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
 .patch-host .patch-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; }
 .patch-host .patch-tools button { width: 28px; height: 26px; border: 1px solid #b5b0a4; background: #fff; cursor: pointer; }
 
-/* ── The intro: a sheet of paper on the right ─────────────────────────────── */
+/* ── The intro: a sheet of paper, centred ─────────────────────────────────── */
 .intro {
-  position: fixed; z-index: 10; right: 24px; top: 24px; bottom: 24px;
-  width: min(580px, calc(100vw - 48px));
+  position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(680px, calc(100vw - 48px)); height: min(84vh, 820px);
   display: flex; flex-direction: column; overflow: hidden;
   color: var(--paper-ink); background: var(--paper); border: 1px solid #000;
   transition: opacity 0.2s;
@@ -147,7 +147,7 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   .window { left: 8px; top: 8px; width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
   .code .cm-editor { font-size: 13px; }
   .vol { display: none; }
-  .intro { inset: 8px; width: auto; }
+  .intro { inset: 8px; width: auto; height: auto; transform: none; }
   .intro-body { font-size: 15px; }
   .patch-float { right: 8px; bottom: 8px; width: calc(100vw - 16px); }
 }

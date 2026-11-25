@@ -1,52 +1,58 @@
-// A picture of the sound: full screen behind the code on the getting-started page, and as a
-// band behind the reference's header:
-//   1. the patcher's dot grid, in a rainbow from left to right. Columns light up from the
-//      bottom with the spectrum (low notes in the middle, high at the edges), like a meter
-//      built out of the grid;
-//   2. the waveform, once across the screen: a thick glowing line whose colour runs
-//      through the rainbow and drifts with time, over a soft fill of the same colours.
-// Each frame keeps a faint trace of the last, so movement leaves a short trail.
+// A full-screen picture of the sound, behind the code on the getting-started page.
+//
+// Every pixel is coloured from a field of interfering waves, mirrored into four quadrants
+// round the centre. The sound shapes it:
+//   - the waveform, read round the circle, bends the rings outward and in;
+//   - the spectrum sets how fine the rings are (more high energy, more rings) and how far
+//     the cross-waves wander;
+//   - the loudness sets the brightness, so each note flashes through the whole screen.
+// With nothing playing it keeps drifting slowly, dimmer.
+// The field is computed at a quarter of the screen's resolution and scaled up smoothly.
+
+const SCALE = 4; // screen pixels per field pixel
 
 export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => AnalyserNode | null): () => void {
   const ctx = canvas.getContext('2d')!;
+  const field = document.createElement('canvas');
+  const fctx = field.getContext('2d')!;
+  let img: ImageData;
+  let radius = new Float32Array(0), angle = new Float32Array(0), ux = new Float32Array(0), vy = new Float32Array(0);
   let raf = 0;
-  let dpr = 1;
   let wave = new Float32Array(1024);
   let spec = new Uint8Array(512);
-  const lit: number[] = []; // smoothed height of each grid column, 0..1
+  const ring = new Float32Array(64); // the waveform round the circle, smoothed
+  let level = 0, lows = 0, highs = 0;
 
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    // The canvas's own size (a full-screen background, or a band in the reference's header).
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round((canvas.clientWidth || window.innerWidth) * dpr);
     canvas.height = Math.round((canvas.clientHeight || window.innerHeight) * dpr);
-    ctx.fillStyle = '#151412';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    field.width = Math.max(1, Math.round(canvas.width / dpr / SCALE));
+    field.height = Math.max(1, Math.round(canvas.height / dpr / SCALE));
+    img = fctx.createImageData(field.width, field.height);
+    // Per-pixel geometry, mirrored into the first quadrant, so each frame only does the waves.
+    const n = field.width * field.height;
+    radius = new Float32Array(n); angle = new Float32Array(n); ux = new Float32Array(n); vy = new Float32Array(n);
+    const half = field.height / 2;
+    for (let y = 0; y < field.height; y++) {
+      for (let x = 0; x < field.width; x++) {
+        const i = y * field.width + x;
+        const u = Math.abs((x - field.width / 2) / half), v = Math.abs((y - half) / half);
+        ux[i] = u; vy[i] = v;
+        radius[i] = Math.hypot(u, v);
+        angle[i] = Math.atan2(v, u); // 0..π/2
+      }
+    }
   };
   resize();
   window.addEventListener('resize', resize);
 
-  /** A left-to-right rainbow, shifted by `shift` degrees. */
-  const rainbow = (w: number, shift: number, light: number, alpha: number) => {
-    const g = ctx.createLinearGradient(0, 0, w, 0);
-    for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `hsla(${(shift + i * 60) % 360}, 78%, ${light}%, ${alpha})`);
-    return g;
-  };
-
   const frame = (now: number) => {
     const t = now / 1000;
-    const w = canvas.width, h = canvas.height;
-    const shift = (t * 30) % 360;
-
-    // A short trail: cover the last frame with the background, most of the way.
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(21, 20, 18, 0.45)';
-    ctx.fillRect(0, 0, w, h);
 
     // Read the sound.
     const an = getAnalyser();
-    let level = 0;
+    let target = 0, lo = 0, hi = 0;
     if (an) {
       if (wave.length !== an.fftSize) wave = new Float32Array(an.fftSize);
       if (spec.length !== an.frequencyBinCount) spec = new Uint8Array(an.frequencyBinCount);
@@ -54,84 +60,52 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
       an.getByteFrequencyData(spec);
       let sum = 0;
       for (const v of wave) sum += v * v;
-      level = Math.sqrt(sum / wave.length);
+      const rms = Math.sqrt(sum / wave.length);
+      target = Math.min(1, rms * 5);
+      const third = Math.floor(spec.length / 3);
+      for (let i = 0; i < third; i++) lo += spec[i];
+      for (let i = third; i < spec.length; i++) hi += spec[i];
+      lo /= third * 255; hi /= (spec.length - third) * 255;
+      const gain = Math.min(6, 0.35 / Math.max(rms, 0.02));
+      for (let k = 0; k < ring.length; k++) {
+        const s = wave[Math.floor((k / ring.length) * Math.min(512, wave.length - 1))] * gain;
+        ring[k] += (s - ring[k]) * 0.35;
+      }
+      // Soften it round the circle, so neighbouring angles bend together.
+      for (let pass = 0; pass < 2; pass++) for (let k = 1; k < ring.length - 1; k++) ring[k] = (ring[k - 1] + 2 * ring[k] + ring[k + 1]) / 4;
+    } else {
+      for (let k = 0; k < ring.length; k++) ring[k] *= 0.9;
     }
-    const live = level > 0.002;
-    let top = 90; // the loudest band this frame (byte scale), at least 90 so near-silence stays dark
-    if (live) for (const v of spec) if (v > top) top = v;
+    level += (target - level) * (target > level ? 0.5 : 0.08);
+    lows += (lo - lows) * 0.1;
+    highs += (hi - highs) * 0.1;
 
-    // 1. The grid, a rainbow lit by the spectrum.
-    const step = 24 * dpr;
-    const cols = Math.ceil(w / step), rows = Math.ceil(h / step);
-    for (let c = 0; c < cols; c++) {
-      let target = 0;
-      if (live) {
-        // Mirrored from the centre: low notes in the middle, high ones at both edges, so
-        // the half beside the code window shows the whole spectrum.
-        const d = Math.abs((c + 0.5) / cols - 0.5) * 2;
-        const bin = Math.floor(Math.pow(d, 2) * spec.length * 0.6);
-        target = Math.pow(spec[bin] / top, 1.5); // relative to the loudest band, so quiet sketches fill the grid too
-      }
-      lit[c] = Math.max(target, (lit[c] ?? 0) * 0.93);
-      const high = Math.round(Math.min(1, lit[c]) * rows * 0.8);
-      const hue = (shift + (c / cols) * 360) % 360;
-      const x = (c + 0.5) * step;
-      for (let r = 0; r < rows; r++) {
-        const y = h - (r + 0.5) * step;
-        if (r < high) {
-          const k = r / Math.max(1, high); // 0 at the bottom, 1 at the top of the column
-          ctx.fillStyle = `hsla(${(hue + k * 40) % 360}, 80%, ${55 + k * 15}%, ${0.95 - 0.55 * k})`;
-          const s = (3.2 - k * 1.2) * dpr;
-          ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
-        } else {
-          ctx.fillStyle = `hsla(${hue}, 80%, 65%, 0.13)`;
-          ctx.fillRect(x - 0.9 * dpr, y - 0.9 * dpr, 1.8 * dpr, 1.8 * dpr);
-        }
-      }
+    // The field.
+    const d = img.data;
+    const rings = 9 + highs * 40;
+    const wander = 3 + lows * 8;
+    const bright = 0.32 + 0.68 * level;
+    const spin = t * 0.15;
+    for (let i = 0, p = 0; i < radius.length; i++, p += 4) {
+      const r = radius[i], a = angle[i], u = ux[i], v = vy[i];
+      const k = (a / (Math.PI / 2)) * (ring.length - 1), k0 = Math.floor(k), k1 = Math.min(ring.length - 1, k0 + 1);
+      const bend = ring[k0] + (ring[k1] - ring[k0]) * (k - k0); // smooth between the samples
+      const f =
+        Math.sin(r * rings - t * 1.3 + bend * 2.5) +
+        Math.sin(u * wander + Math.sin(v * 3 + t * 0.6) * 2) +
+        Math.sin(a * 8 + r * 3 - spin);
+      // A cosine palette, banded, drifting round the wheel over time.
+      const s = f * 0.55 + t * 0.04 + r * 0.25;
+      const fade = bright * (1 - Math.min(0.55, r * 0.18)); // a little darker toward the corners
+      d[p] = 255 * fade * (0.5 + 0.5 * Math.cos(6.283 * s));
+      d[p + 1] = 255 * fade * (0.5 + 0.5 * Math.cos(6.283 * (s + 0.12)));
+      d[p + 2] = 255 * fade * (0.5 + 0.5 * Math.cos(6.283 * (s + 0.28)));
+      d[p + 3] = 255;
     }
-
-    // 2. The waveform, once across the screen.
-    const gain = live ? Math.min(5, 0.32 / Math.max(level, 0.02)) : 0;
-    let start = 0; // an upward zero crossing, so the wave stands still rather than jitters
-    if (live) for (let i = 1; i < wave.length / 2; i++) if (wave[i - 1] < 0 && wave[i] >= 0) { start = i; break; }
-    const span = Math.min(1024, wave.length - start - 1);
-    const y0 = h * 0.5, amp = h * 0.28;
-    const n = 300;
-    const ys: number[] = [];
-    for (let i = 0; i <= n; i++) {
-      const f = i / n;
-      const s = live
-        ? wave[start + Math.floor(f * span)] * gain
-        : 0.12 * Math.sin(f * Math.PI * 4 + t * 1.5) * Math.sin(t * 0.7); // breathing while silent
-      ys.push(y0 - s * amp * Math.sin(Math.PI * f)); // tapered at the edges
-    }
-    const path = () => {
-      ctx.beginPath();
-      for (let i = 0; i <= n; i++) {
-        const x = (i / n) * w;
-        if (i === 0) ctx.moveTo(x, ys[i]); else ctx.lineTo(x, ys[i]);
-      }
-    };
-    // Soft fill between the wave and its centre line.
-    path();
-    ctx.lineTo(w, y0);
-    ctx.lineTo(0, y0);
-    ctx.closePath();
-    ctx.fillStyle = rainbow(w, shift, 55, live ? 0.22 : 0.08);
-    ctx.fill();
-    // The line itself, glowing.
-    path();
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = rainbow(w, shift, 62, 1);
-    ctx.shadowColor = `hsla(${(shift + 180) % 360}, 80%, 60%, ${live ? 0.9 : 0.4})`;
-    ctx.shadowBlur = (live ? 24 : 10) * dpr;
-    ctx.lineWidth = (live ? 5 : 3) * dpr;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-    ctx.lineWidth = 1.2 * dpr;
-    ctx.stroke();
+    fctx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(field, 0, 0, canvas.width, canvas.height);
 
     raf = requestAnimationFrame(frame);
   };

@@ -4,9 +4,9 @@ The front page of the MaxPyLang docs: Max objects grouped by category, each with
 example you can play, edit and run in the browser.
 
 Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black on
-off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a rainbow
-waveform over the patcher's dot grid, full screen on the getting-started page; and each
-example's scope on the reference) and from the object boxes, each filled with a muted tint
+off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a
+full-screen field of interfering waves on the getting-started page, bent by the waveform and
+brightened by each note; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
 of its category's colour (`content/categories.json`).
 
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
@@ -17,12 +17,11 @@ differently from Max, the fixes are proposed to the engine's owner as their own 
 ## The getting-started page
 
 `guide/getting-started.html` is a second page of this app, for live coding. A picture of the
-sound fills the screen (`src/visuals.ts`): patch cords that carry the waveform, over a dot grid
-lit by the spectrum. The code sits in a floating window whose title bar runs it, loads a random
-example, nudges its numbers, shows its patch or copies a link with the code (`src/start.ts`).
-A paper sheet opens first with the getting-started guide. The build writes it over the Sphinx page of the
-same name, so `docs/source/guide/getting-started.md` only feeds search and llms.txt; keep the
-two texts in step.
+sound fills the screen (`src/visuals.ts`): a field of interfering waves, mirrored round the
+centre, that the waveform bends and each note lights up. A short sketch sits in a small
+window whose title bar runs it, loads a random example, nudges its numbers, shows its patch
+or copies a link with the code (`src/start.ts`). A centred paper sheet opens first with the
+getting-started guide.
 
 The code it opens with is a sketch, `content/sketches/start.py`, compiled by
 `build_examples.py` like the examples (into `src/generated/sketches.json`) so it plays at once;
