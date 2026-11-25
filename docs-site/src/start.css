@@ -1,6 +1,7 @@
-/* The getting-started page, in the reference's bold block style: the sound's picture
-   fills a dark patcher; the code floats over it in a hard-edged window with its controls
-   in the title bar; the intro is a paper sheet with a huge title and coloured blocks. */
+/* The getting-started page, in the reference's style: the sound's picture fills a dark
+   patcher; the code floats over it in a window with its controls in the title bar; the
+   intro is a paper sheet with a big title and the three steps. One accent colour (yellow)
+   marks what to press first: Run, and the steps. */
 
 :root {
   --night: #151412;
@@ -15,9 +16,7 @@
   --rule: #d9d3c5;
   --signal: #e2a11f;
   --control: #5b8ff0;
-  --pink: #fa4ca3;
-  --yellow: #fff04d;
-  --cyan: #4cfafa;
+  --yellow: #f7e463;
   --display: "Bricolage Grotesque", "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -35,7 +34,7 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   display: flex; flex-direction: column;
   background: var(--window); border: 2px solid #f6f2ea;
   backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  box-shadow: 8px 8px 0 var(--pink);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 .titlebar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -54,10 +53,9 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
 .tools button:hover, .tools button:focus-visible { background: rgba(255, 255, 255, 0.09); outline: none; }
 .tools .run {
   background: var(--yellow); color: #151412; padding: 0 10px 0 9px; margin-right: 6px; border-radius: 0;
-  border: 2px solid #151412; box-shadow: 3px 3px 0 var(--pink); font-weight: 700;
+  border: 2px solid #151412; font-weight: 700;
 }
-.tools .run:hover, .tools .run:focus-visible { background: var(--yellow); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pink); }
-.tools .run:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--pink); }
+.tools .run:hover, .tools .run:focus-visible { background: #fff07a; }
 .tools .run svg { width: 14px; height: 14px; }
 .tools .run kbd { font: 11px var(--mono); opacity: 0.7; }
 .tools .sep { width: 1px; height: 18px; background: var(--edge); margin: 0 4px; }
@@ -98,12 +96,12 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   width: min(540px, calc(100vw - 48px)); height: min(420px, 60vh);
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--paper); color: var(--paper-ink);
-  border: 3px solid #151412; box-shadow: 8px 8px 0 var(--cyan);
+  border: 2px solid #151412; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
 }
 .patch-float[hidden] { display: none; }
 .patch-float header {
   display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 14px; height: 40px;
-  font: 800 15px var(--display); background: var(--cyan); border-bottom: 3px solid #151412;
+  font: 700 15px var(--display); border-bottom: 2px solid #151412;
 }
 .patch-float header button, .intro-bar button {
   display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: none; border-radius: 7px;
@@ -122,29 +120,24 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   position: fixed; z-index: 10; right: 24px; top: 24px; bottom: 24px;
   width: min(600px, calc(100vw - 48px));
   display: flex; flex-direction: column; overflow: hidden;
-  color: var(--paper-ink); border: 3px solid #151412;
+  color: var(--paper-ink); border: 2px solid #151412;
   background: var(--paper) radial-gradient(var(--grid) 1px, transparent 1.2px) 0 0 / 22px 22px;
-  box-shadow: 12px 12px 0 var(--pink);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
   transition: opacity 0.25s, transform 0.25s;
 }
 .intro.closing { opacity: 0; transform: translateX(24px); }
 .intro[hidden] { display: none; }
 .intro-bar { position: absolute; top: 12px; right: 12px; z-index: 1; }
-.intro-bar button { border: 2px solid #151412 !important; border-radius: 0 !important; background: #fff !important; box-shadow: 2px 2px 0 #151412; }
 .intro-body { flex: 1; overflow: auto; padding: 40px clamp(20px, 5vw, 48px) 48px; font-size: 16px; line-height: 1.6; }
-.intro-body h1 { display: flex; align-items: center; gap: 14px; font: 800 clamp(44px, 7vw, 72px) / 0.95 var(--display); margin: 0; letter-spacing: -0.04em; }
+.intro-body h1 { display: flex; align-items: center; gap: 14px; font: 800 clamp(40px, 6vw, 64px) / 0.95 var(--display); margin: 0; letter-spacing: -0.04em; }
 .intro-body h1 .logo { width: 0.8em; height: 0.8em; flex: none; }
-.intro-body .lede {
-  display: inline-block; font: 700 clamp(18px, 2.4vw, 23px) / 1.3 var(--display); margin: 14px 0 18px;
-  background: var(--yellow); padding: 4px 10px; border: 2px solid #151412; box-shadow: 4px 4px 0 #151412; transform: rotate(-1deg);
-}
+.intro-body .lede { font: 600 clamp(19px, 2.4vw, 23px) / 1.3 var(--display); margin: 14px 0 16px; }
 .intro-body h2 {
-  margin: 36px 0 12px; font: 800 14px var(--display); letter-spacing: 1.4px; text-transform: uppercase;
-  display: inline-block; background: #151412; color: #fff; padding: 4px 10px;
+  margin: 36px 0 10px; font: 700 22px var(--display); letter-spacing: -0.01em;
 }
 .intro-body a { color: #2f62c9; text-underline-offset: 2px; }
 .intro-body code { font-family: var(--mono); font-size: 0.88em; background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; }
-.intro-body pre { background: #fff; border: 2px solid #151412; border-left: 8px solid var(--pink); box-shadow: 4px 4px 0 #151412; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
+.intro-body pre { background: #fff; border: 1.5px solid #151412; border-left: 6px solid var(--yellow); padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
 .intro-body pre code { background: none; border: none; padding: 0; font-size: inherit; }
 .intro-body kbd { font: 0.82em var(--mono); background: #fff; border: 1px solid #9e9788; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
 .intro-body table { border-collapse: collapse; font-size: 14px; margin: 8px 0; width: 100%; background: #fff; }
@@ -154,22 +147,19 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
 .intro-body ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 18px 0; display: grid; gap: 10px; }
 .intro-body ol.steps li {
   counter-increment: step; position: relative; padding: 10px 12px 10px 58px;
-  border: 2px solid #151412; box-shadow: 4px 4px 0 #151412; background: var(--b);
+  border: 1.5px solid #151412; background: #fff;
 }
-.intro-body ol.steps li:nth-child(1) { --b: var(--pink); }
-.intro-body ol.steps li:nth-child(2) { --b: var(--yellow); }
-.intro-body ol.steps li:nth-child(3) { --b: var(--cyan); }
 .intro-body ol.steps li::before {
   content: counter(step); position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
   width: 34px; height: 32px; display: grid; place-items: center; font: 800 18px var(--display);
-  background: #fff; border: 2px solid #151412;
+  background: var(--yellow); border: 1.5px solid #151412;
 }
 .intro-body .go {
-  display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border: 3px solid #151412;
-  background: #151412; color: #fff; font: 800 20px var(--display); cursor: pointer; box-shadow: 5px 5px 0 var(--pink);
+  display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; border: 2px solid #151412;
+  background: #151412; color: #fff; font: 700 18px var(--display); cursor: pointer; box-shadow: 4px 4px 0 var(--yellow);
 }
-.intro-body .go:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--pink); }
-.intro-body .go:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--pink); }
+.intro-body .go:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--yellow); }
+.intro-body .go:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--yellow); }
 .intro-body .go svg { width: 14px; height: 14px; }
 .intro-body ul.icons { list-style: none; padding: 0; }
 .intro-body ul.icons li { position: relative; padding-left: 32px; margin: 6px 0; }
@@ -180,7 +170,7 @@ html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink
   .code .cm-editor { font-size: 13px; }
   .vol { display: none; }
   .intro { inset: 8px; width: auto; }
-  .intro-body h1 { font-size: 44px; }
+  .intro-body h1 { font-size: 40px; }
   .intro-body { font-size: 15px; }
   .patch-float { right: 8px; bottom: 8px; width: calc(100vw - 16px); }
 }

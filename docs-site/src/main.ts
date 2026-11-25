@@ -102,7 +102,7 @@ function renderList(filter = ''): void {
       : c.entries;
     if (!entries.length) return '';
     const chips = entries.map((e) => {
-      const cls = ['chip', e.examples.length ? 'has-ex' : '', e.playable ? '' : 'max-only'].join(' ');
+      const cls = e.playable ? 'chip' : 'chip max-only';
       const tip = esc(e.digest + (e.playable ? '' : ' (Max only)'));
       return `<a class="${cls}" style="--c:${e.color}" href="${route(e.name)}" title="${tip}">${esc(e.name)}</a>`;
     }).join('');
@@ -189,7 +189,7 @@ function showPanel(name: string, index: number): void {
         <div class="patch-host" aria-label="The example's patch"></div>
         <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
       </div>
-      <p class="patch-note">The patch this code makes, arranged top to bottom for reading. While it plays, its sliders, dials and keys are live: drag them to change the sound. Drag the background to move around; ⌘/Ctrl + scroll to zoom.</p>
+      <p class="patch-note">The patch this code makes. Sliders and dials are live while it plays.</p>
       <div class="bar">
         <div class="tabs">${tabs}</div>
         <label class="volume" title="Volume"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>

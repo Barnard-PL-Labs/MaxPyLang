@@ -29,7 +29,7 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
   /** A left-to-right rainbow, shifted by `shift` degrees. */
   const rainbow = (w: number, shift: number, light: number, alpha: number) => {
     const g = ctx.createLinearGradient(0, 0, w, 0);
-    for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `hsla(${(shift + i * 60) % 360}, 95%, ${light}%, ${alpha})`);
+    for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `hsla(${(shift + i * 60) % 360}, 78%, ${light}%, ${alpha})`);
     return g;
   };
 
@@ -80,7 +80,7 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
         const y = h - (r + 0.5) * step;
         if (r < high) {
           const k = r / Math.max(1, high); // 0 at the bottom, 1 at the top of the column
-          ctx.fillStyle = `hsla(${(hue + k * 40) % 360}, 100%, ${55 + k * 15}%, ${0.95 - 0.55 * k})`;
+          ctx.fillStyle = `hsla(${(hue + k * 40) % 360}, 80%, ${55 + k * 15}%, ${0.95 - 0.55 * k})`;
           const s = (3.2 - k * 1.2) * dpr;
           ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
         } else {
@@ -124,7 +124,7 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.strokeStyle = rainbow(w, shift, 62, 1);
-    ctx.shadowColor = `hsla(${(shift + 180) % 360}, 100%, 60%, ${live ? 0.9 : 0.4})`;
+    ctx.shadowColor = `hsla(${(shift + 180) % 360}, 80%, 60%, ${live ? 0.9 : 0.4})`;
     ctx.shadowBlur = (live ? 24 : 10) * dpr;
     ctx.lineWidth = (live ? 5 : 3) * dpr;
     ctx.stroke();

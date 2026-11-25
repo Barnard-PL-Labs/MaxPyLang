@@ -167,7 +167,7 @@ export function categories(): Category[] {
     name, color, blurb, collapsed: true,
     entries: rest.filter(pick).sort(byName).map((o) => entryFor(o.info, o.name, name, color)),
   });
-  out.push(group('Multichannel', '#ff9ec4',
+  out.push(group('Multichannel', '#f2b8cf',
     'mc.* versions of the objects above: one box, many channels. The examples are written for Max; this browser player plays each mc.* object as one channel, in the left speaker.',
     (o) => o.plays && o.name.startsWith('mc.')));
   out.push(group('More objects that play here', '#d9d3c6',
