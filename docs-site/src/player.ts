@@ -1,8 +1,8 @@
 // One shared audio engine for the whole page, and a tap on its output.
 //
 // The engine keeps a process-wide scheduler and named buses, so two engines on one
-// page would share a clock: stopping one would stop the other's metros. Like Hydra,
-// the page plays one example at a time through a single Engine.
+// page would share a clock: stopping one would stop the other's metros. So
+// the page plays one example at a time, through a single Engine.
 //
 // The tap: ezdac~ is the only object that connects to ctx.destination. TapAudioContext
 // returns a GainNode from its `destination` getter instead, which feeds an AnalyserNode

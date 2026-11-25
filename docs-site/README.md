@@ -1,8 +1,12 @@
 # Object reference
 
 The front page of the MaxPyLang docs: Max objects grouped by category, each with a maxpylang
-example you can play, edit and run in the browser, in the style of
-[Hydra's reference](https://hydra.ojack.xyz/api/).
+example you can play, edit and run in the browser.
+
+Both pages share one look, taken from Max itself (`src/brand.ts` holds the logo): warm paper
+with the patcher's dot grid, objects drawn as object boxes with an inlet and an outlet, and
+colours by domain, as Max colours its cords: amber for audio, blue for control, green for
+interface objects, violet for video (`content/categories.json`).
 
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
 (MaxPyStudio), and installs no packages of its own: everything resolves from
@@ -11,11 +15,11 @@ differently from Max, the fixes are proposed to the engine's owner as their own 
 
 ## The getting-started page
 
-`guide/getting-started.html` is a second page of this app, a live-coding page in the style of
-[Hydra's editor](https://hydra.ojack.xyz): a picture of the sound fills the screen
-(`src/visuals.ts`), the code sits on top of it, and icons run it, load a random example, nudge
-its numbers, show its patch or copy a link with the code (`src/start.ts`). A black intro panel
-opens first with the getting-started guide. The build writes it over the Sphinx page of the
+`guide/getting-started.html` is a second page of this app, for live coding. A picture of the
+sound fills the screen (`src/visuals.ts`): patch cords that carry the waveform, over a dot grid
+lit by the spectrum. The code sits in a floating window whose title bar runs it, loads a random
+example, nudges its numbers, shows its patch or copies a link with the code (`src/start.ts`).
+A paper sheet opens first with the getting-started guide. The build writes it over the Sphinx page of the
 same name, so `docs/source/guide/getting-started.md` only feeds search and llms.txt; keep the
 two texts in step.
 

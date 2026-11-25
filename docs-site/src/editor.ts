@@ -32,8 +32,8 @@ export function mountEditor(
       EditorView.updateListener.of((u) => { if (u.docChanged) opts.onChange(u.state.doc.toString()); }),
       EditorView.theme({
         '&': { backgroundColor: 'var(--code-bg)', fontSize: '14px' },
-        '.cm-gutters': { backgroundColor: 'var(--code-bg)', border: 'none', color: '#b08a80' },
-        '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'rgba(255,255,255,0.35)' },
+        '.cm-gutters': { backgroundColor: 'var(--code-bg)', border: 'none', color: '#a7a194' },
+        '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'rgba(0,0,0,0.035)' },
         '.cm-content': { fontFamily: 'ui-monospace, Menlo, monospace' },
       }),
     ],

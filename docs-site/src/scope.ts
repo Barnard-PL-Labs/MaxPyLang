@@ -1,5 +1,4 @@
 // The live picture of the sound: waveform (oscilloscope) over a faint spectrum.
-// This is where Hydra's reference shows its moving image.
 
 import { analyser } from './player';
 

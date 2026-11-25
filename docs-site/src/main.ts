@@ -1,9 +1,10 @@
-// The MaxPyLang object reference: a Hydra-style page where each Max object has a
+// The MaxPyLang object reference: every Max object as a box you can open, with a
 // maxpylang example you can play, edit and run in the browser.
 //
-// Route: #objects/<name>/<example>, e.g. #objects/cycle~/1 (Hydra: #functions/noise/0).
+// Route: #objects/<name>/<example>, e.g. #objects/cycle~/1.
 
 import './style.css';
+import { LOGO } from './brand';
 import { play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume } from './player';
 import { categories, findEntry, silentReason, pyArg, type Entry, type Example } from './entries';
 import { compile, lastLine, LoadError, onStatus, pythonLoaded } from './compiler';
@@ -29,7 +30,7 @@ const route = (name: string, i = 0) => `#objects/${encodeURIComponent(name)}/${i
 const app = document.getElementById('app')!;
 app.innerHTML = `
   <header class="top">
-    <h1><a href="${BASE}">MaxPyLang</a> <span>object reference</span></h1>
+    <h1><a href="${BASE}">${LOGO}<span class="word">MaxPyLang</span></a> <span class="sub">object reference</span></h1>
     <nav>
       <a href="${BASE}guide/getting-started.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>

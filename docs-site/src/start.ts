@@ -1,12 +1,14 @@
-// The getting-started page, in the style of Hydra's editor (hydra.ojack.xyz): the sound's
-// picture fills the screen, the code sits on top of it, and a row of icons runs it. A black
-// intro panel opens first with what MaxPyLang is, how to start, and the written guide.
+// The getting-started page: a live-coding sketch. A picture of the sound fills the screen
+// (patch cords that move with the waveform, and the patcher's dot grid lit by the spectrum);
+// the code sits in a floating window with its controls; a paper sheet opens first with what
+// MaxPyLang is, how to start, and the written guide.
 //
 // Running: code that is unchanged from a sketch or a reference example plays its patch
 // compiled at build time (instant, no Python). Edited code is compiled in the browser by
 // web's Python worker, with maxpylang's checks (checks.ts), then played.
 
 import './start.css';
+import { LOGO } from './brand';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
@@ -33,7 +35,7 @@ const KEY = 'start';
 // ── Icons (24px, stroke = currentColor) ─────────────────────────────────────
 const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const ICON = {
-  run: svg('<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>'),
+  run: svg('<path d="M7 5l12 7-12 7z" fill="currentColor"/>'),
   stop: svg('<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/>'),
   shuffle: svg('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
   dice: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="16" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
@@ -48,19 +50,27 @@ const ICON = {
 const root = document.getElementById('start')!;
 root.innerHTML = `
   <canvas class="visuals" aria-hidden="true"></canvas>
-  <main class="code" aria-label="Code"></main>
-  <nav class="tools" aria-label="Controls">
-    <button data-act="run" title="Run (Ctrl+Enter)" aria-label="Run">${ICON.run}</button>
-    <button data-act="stop" title="Stop" aria-label="Stop">${ICON.stop}</button>
-    <button data-act="shuffle" title="A random example from the reference" aria-label="Random example">${ICON.shuffle}</button>
-    <button data-act="dice" title="Random changes to the numbers" aria-label="Random changes">${ICON.dice}</button>
-    <button data-act="patch" title="Show the patch this code makes" aria-label="Show the patch">${ICON.patch}</button>
-    <button data-act="share" title="Copy a link with this code" aria-label="Share">${ICON.share}</button>
-    <label class="vol" title="Volume">${ICON.speaker}<input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>
-    <button data-act="help" title="About and the guide" aria-label="Help">${ICON.help}</button>
-  </nav>
-  <div class="caption" hidden></div>
-  <div class="status" role="status"></div>
+  <section class="window" aria-label="Code">
+    <header class="titlebar">
+      <span class="title">${LOGO}<span>sketch.py</span></span>
+      <nav class="tools" aria-label="Controls">
+        <button class="run" data-act="run" title="Run (Ctrl+Enter, ⌘+Enter on a Mac)">${ICON.run}<span>Run</span><kbd>${isMac() ? '⌘' : 'Ctrl'}↵</kbd></button>
+        <button data-act="stop" title="Stop" aria-label="Stop">${ICON.stop}</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button data-act="shuffle" title="A random example from the reference" aria-label="Random example">${ICON.shuffle}</button>
+        <button data-act="dice" title="Random changes to the numbers" aria-label="Random changes">${ICON.dice}</button>
+        <button data-act="patch" title="Show the patch this code makes" aria-label="Show the patch">${ICON.patch}</button>
+        <button data-act="share" title="Copy a link with this code" aria-label="Share">${ICON.share}</button>
+        <label class="vol" title="Volume">${ICON.speaker}<input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>
+        <button data-act="help" title="About and the guide" aria-label="Help">${ICON.help}</button>
+      </nav>
+    </header>
+    <main class="code"></main>
+    <footer class="foot">
+      <div class="caption" hidden></div>
+      <div class="status" role="status"></div>
+    </footer>
+  </section>
   <section class="patch-float" hidden aria-label="The patch">
     <header><span>The patch this code makes</span><button data-act="patch" aria-label="Close the patch">${ICON.close}</button></header>
     <div class="patch-host"></div>
@@ -212,7 +222,7 @@ function closeIntro(): void {
   intro.classList.add('closing');
   setTimeout(() => { intro.hidden = true; intro.classList.remove('closing'); }, 250);
   editor.focus();
-  // Closing is a click, so audio may start: play the sketch, as Hydra shows its visuals.
+  // Closing is a click, so audio may start: play the sketch straight away.
   if (!playing()) void run();
 }
 function openIntro(): void {
@@ -260,7 +270,7 @@ function mountCode(host: HTMLElement, doc: string): EditorView {
       lang,
       lang.language.data.of({ autocomplete: maxpyComplete }),
       syntaxHighlighting(oneDarkHighlightStyle),
-      // Ctrl+Enter, Cmd+Enter and Ctrl+Shift+Enter (Hydra's key) all run the code.
+      // Ctrl+Enter, Cmd+Enter and Ctrl+Shift+Enter all run the code.
       Prec.highest(keymap.of([
         { key: 'Mod-Enter', preventDefault: true, run: () => { void run(); return true; } },
         { key: 'Ctrl-Enter', preventDefault: true, run: () => { void run(); return true; } },
@@ -277,6 +287,10 @@ function setCode(code: string): void {
   editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: code } });
 }
 
+function isMac(): boolean {
+  return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+}
+
 function esc(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 }
@@ -285,20 +299,18 @@ function esc(s: string): string {
 function introHtml(): string {
   const g = (page: string) => `${BASE}guide/${page}.html`;
   return `
-    <h1>MaxPyLang</h1>
-    <p class="kicker">Live coding Max patches in Python</p>
-    <p class="rule" aria-hidden="true">////////////////////////////////////////////////////////////</p>
-    <p>MaxPyLang writes Max patches from Python. You place objects, connect them, and save a
-    <code>.maxpat</code> file that opens in Max like any patch you made by hand. Here it runs in
-    your browser: the code behind this window is a patch, and you can hear it.</p>
-    <p>To get started:</p>
-    <ol>
-      <li>Close this window</li>
-      <li>Change some numbers</li>
-      <li>Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (<kbd>⌘</kbd> + <kbd>Enter</kbd> on a Mac)</li>
+    <h1>${LOGO}MaxPyLang</h1>
+    <p class="lede">Write Max patches in Python, and hear them as you write.</p>
+    <p>MaxPyLang places objects, connects them and saves a <code>.maxpat</code> file that opens in
+    Max like any patch you made by hand. On this page it runs in your browser: the code in the
+    window is a patch, and you can play it.</p>
+    <ol class="steps">
+      <li><b>Close this sheet.</b> The sketch starts playing.</li>
+      <li><b>Change a number</b> in the code: a tempo, a pitch, a filter.</li>
+      <li><b>Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd></b> (<kbd>⌘</kbd> + <kbd>Enter</kbd> on a Mac) to hear it.</li>
     </ol>
-    <p class="rule" aria-hidden="true">////////////////////////////////////////////////////////////</p>
-    <p>The icons, top right:</p>
+    <p><button class="go" data-act="close-intro">${ICON.run} Start playing</button></p>
+    <h2>The code window</h2>
     <ul class="icons">
       <li>${ICON.run} run the code (<kbd>Ctrl</kbd> + <kbd>Enter</kbd>)</li>
       <li>${ICON.stop} stop</li>
@@ -306,9 +318,8 @@ function introHtml(): string {
       <li>${ICON.dice} random changes to the numbers</li>
       <li>${ICON.patch} the patch your code makes</li>
       <li>${ICON.share} copy a link that opens this page with your code</li>
-      <li>${ICON.help} this window</li>
+      <li>${ICON.help} this sheet</li>
     </ul>
-    <p class="rule" aria-hidden="true">////////////////////////////////////////////////////////////</p>
 
     <h2>Install it on your computer</h2>
     <pre><code>python3 -m venv .venv
