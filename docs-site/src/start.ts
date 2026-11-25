@@ -8,7 +8,6 @@
 // web's Python worker, with maxpylang's checks (checks.ts), then played.
 
 import './start.css';
-import { LOGO } from './brand';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
@@ -52,7 +51,7 @@ root.innerHTML = `
   <canvas class="visuals" aria-hidden="true"></canvas>
   <section class="window" aria-label="Code">
     <header class="titlebar">
-      <span class="title">${LOGO}<span>sketch.py</span></span>
+      <span class="title">sketch.py</span>
       <nav class="tools" aria-label="Controls">
         <button class="run" data-act="run" title="Run (Ctrl+Enter, ⌘+Enter on a Mac)">${ICON.run}<span>Run</span><kbd>${isMac() ? '⌘' : 'Ctrl'}↵</kbd></button>
         <button data-act="stop" title="Stop" aria-label="Stop">${ICON.stop}</button>
@@ -299,7 +298,7 @@ function esc(s: string): string {
 function introHtml(): string {
   const g = (page: string) => `${BASE}guide/${page}.html`;
   return `
-    <h1>${LOGO}MaxPyLang</h1>
+    <h1>MaxPyLang</h1>
     <p class="lede">Write Max patches in Python, and hear them as you write.</p>
     <p>MaxPyLang places objects, connects them and saves a <code>.maxpat</code> file that opens in
     Max like any patch you made by hand. On this page it runs in your browser: the code in the

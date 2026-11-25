@@ -3,7 +3,7 @@
   "categories": [
     {
       "name": "Oscillators",
-      "color": "#eda1c7",
+      "color": "#cb4d8c",
       "blurb": "Signal sources with a pitch.",
       "objects": [
         "cycle~",
@@ -18,7 +18,7 @@
     },
     {
       "name": "Noise",
-      "color": "#eda1b4",
+      "color": "#cb4d6d",
       "blurb": "Signal sources without a pitch.",
       "objects": [
         "noise~",
@@ -27,7 +27,7 @@
     },
     {
       "name": "Output",
-      "color": "#eda1a1",
+      "color": "#cb4d4d",
       "blurb": "Where sound leaves the patch. In this browser only ezdac~ reaches the speakers; dac~ is silent here.",
       "objects": [
         "ezdac~",
@@ -36,7 +36,7 @@
     },
     {
       "name": "Max for Live",
-      "color": "#edb4a1",
+      "color": "#cb6d4d",
       "blurb": "A Max for Live device's audio input and output, and Live's own controls. Here an audio effect hears a looping guitar clip, as if it sat on a track in Live.",
       "objects": [
         "plugin~",
@@ -47,7 +47,7 @@
     },
     {
       "name": "Signal math",
-      "color": "#edc7a1",
+      "color": "#cb8c4d",
       "blurb": "Arithmetic on audio: volume, mixing, offsets, shaping.",
       "objects": [
         "*~",
@@ -70,7 +70,7 @@
     },
     {
       "name": "Filters",
-      "color": "#eddaa1",
+      "color": "#cbac4d",
       "blurb": "Shape the tone of a signal.",
       "objects": [
         "lores~",
@@ -88,7 +88,7 @@
     },
     {
       "name": "Envelopes",
-      "color": "#ededa1",
+      "color": "#cbcb4d",
       "blurb": "Change a value smoothly over time: fades, swells, notes.",
       "objects": [
         "line~",
@@ -99,7 +99,7 @@
     },
     {
       "name": "Delay",
-      "color": "#daeda1",
+      "color": "#accb4d",
       "blurb": "Echoes and time-shifted copies of a signal.",
       "objects": [
         "delay~",
@@ -109,7 +109,7 @@
     },
     {
       "name": "Dynamics",
-      "color": "#c7eda1",
+      "color": "#8ccb4d",
       "blurb": "Loudness, saturation and distortion.",
       "objects": [
         "limi~",
@@ -122,7 +122,7 @@
     },
     {
       "name": "Samples",
-      "color": "#b4eda1",
+      "color": "#6dcb4d",
       "blurb": "Recorded sound. buffer~ does not load files in this browser, so these play silence here unless the example records into it.",
       "objects": [
         "playlist~",
@@ -134,7 +134,7 @@
     },
     {
       "name": "Routing",
-      "color": "#a1eda1",
+      "color": "#4dcb4d",
       "blurb": "Send signals and messages between parts of a patch.",
       "objects": [
         "send~",
@@ -150,7 +150,7 @@
     },
     {
       "name": "Analysis",
-      "color": "#a1edb4",
+      "color": "#4dcb6d",
       "blurb": "Turn audio into numbers you can see or use.",
       "objects": [
         "snapshot~",
@@ -164,7 +164,7 @@
     },
     {
       "name": "Math",
-      "color": "#a1edc7",
+      "color": "#4dcb8c",
       "blurb": "Arithmetic and conversions on numbers.",
       "objects": [
         "expr",
@@ -210,7 +210,7 @@
     },
     {
       "name": "Logic",
-      "color": "#a1edda",
+      "color": "#4dcbac",
       "blurb": "Compare numbers and combine true/false values.",
       "objects": [
         "==",
@@ -237,7 +237,7 @@
     },
     {
       "name": "Timing",
-      "color": "#a1eded",
+      "color": "#4dcbcb",
       "blurb": "Make things happen at the right moment.",
       "objects": [
         "metro",
@@ -253,7 +253,7 @@
     },
     {
       "name": "Control flow",
-      "color": "#a1daed",
+      "color": "#4daccb",
       "blurb": "Decide where a message goes and in what order.",
       "objects": [
         "trigger",
@@ -285,7 +285,7 @@
     },
     {
       "name": "Lists",
-      "color": "#a1c7ed",
+      "color": "#4d8ccb",
       "blurb": "Build, split and transform lists of values.",
       "objects": [
         "pack",
@@ -318,7 +318,7 @@
     },
     {
       "name": "Data",
-      "color": "#a1b4ed",
+      "color": "#4d6dcb",
       "blurb": "Store values, tables and dictionaries.",
       "objects": [
         "coll",
@@ -346,7 +346,7 @@
     },
     {
       "name": "Random",
-      "color": "#a1a1ed",
+      "color": "#4d4dcb",
       "blurb": "Chance and variation.",
       "objects": [
         "random",
@@ -357,7 +357,7 @@
     },
     {
       "name": "MIDI",
-      "color": "#b4a1ed",
+      "color": "#6d4dcb",
       "blurb": "Notes and controllers.",
       "objects": [
         "makenote",
@@ -373,7 +373,7 @@
     },
     {
       "name": "Interface",
-      "color": "#c7a1ed",
+      "color": "#8c4dcb",
       "blurb": "Knobs, sliders and buttons, played from the patch.",
       "objects": [
         "slider",
@@ -402,7 +402,7 @@
     },
     {
       "name": "Video",
-      "color": "#daa1ed",
+      "color": "#ac4dcb",
       "blurb": "Jitter: camera input and simple image processing.",
       "objects": [
         "jit.grab",
