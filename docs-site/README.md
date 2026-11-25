@@ -5,8 +5,8 @@ example you can play, edit and run in the browser.
 
 Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black on
 off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a
-full-screen wash of muted pastel colour on the getting-started page; each note sends a bloom
-out from the centre and turns the colours; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
+calm full-screen field of soft pastel shapes on the getting-started page, which breathes with
+the sound; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
 of its category's colour (`content/categories.json`).
 
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
@@ -17,10 +17,11 @@ differently from Max, the fixes are proposed to the engine's owner as their own 
 ## The getting-started page
 
 `guide/getting-started.html` is a second page of this app, for live coding. A picture of the
-sound fills the screen (`src/visuals.ts`): soft pastel colour flowing across it, with rings
-from the centre. Each note sends a bloom of colour outward and turns the colours round the
-wheel; loudness is measured against the sketch's own loudest moment, so quiet sketches react
-too. A short sketch sits in a small
+sound fills the screen (`src/visuals.ts`): broad, soft shapes in a narrow pastel range
+(lavender, peach, mint) drifting into each other, with no fine pattern and no flashing. The
+sound makes it breathe over about a second: loudness (relative to the sketch's loudest moment)
+deepens the colour and stirs the shapes, and each note slowly shifts the colours. With
+"reduce motion" set, it barely moves. A short sketch sits in a small
 window whose title bar runs it, loads a random example, nudges its numbers, shows its patch
 or copies a link with the code (`src/start.ts`). A centred paper sheet opens first with the
 getting-started guide.
