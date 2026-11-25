@@ -1,9 +1,9 @@
-// A full-screen picture of the sound, behind the code on the getting-started page, drawn
-// from the parts of a Max patch:
-//   1. the patcher's dot grid. Columns of dots light up from the bottom with the spectrum
-//      (low notes on the left), like a meter built out of the grid;
-//   2. patch cords strung across the screen. They hang slack when it is quiet, and carry
-//      the waveform when there is sound: amber like Max's signal cords, one of them striped.
+// A full-screen picture of the sound, behind the code on the getting-started page:
+//   1. the patcher's dot grid, in a rainbow from left to right. Columns light up from the
+//      bottom with the spectrum (low notes in the middle, high at the edges), like a meter
+//      built out of the grid;
+//   2. the waveform, once across the screen: a thick glowing line whose colour runs
+//      through the rainbow and drifts with time, over a soft fill of the same colours.
 // Each frame keeps a faint trace of the last, so movement leaves a short trail.
 
 export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => AnalyserNode | null): () => void {
@@ -24,21 +24,22 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
   resize();
   window.addEventListener('resize', resize);
 
-  const CORDS = [
-    { y: 0.38, hue: 40, offset: 0, striped: false, width: 3 },
-    { y: 0.56, hue: 32, offset: 256, striped: true, width: 4 },
-    { y: 0.72, hue: 215, offset: 512, striped: false, width: 2 },
-  ];
+  /** A left-to-right rainbow, shifted by `shift` degrees. */
+  const rainbow = (w: number, shift: number, light: number, alpha: number) => {
+    const g = ctx.createLinearGradient(0, 0, w, 0);
+    for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `hsla(${(shift + i * 60) % 360}, 95%, ${light}%, ${alpha})`);
+    return g;
+  };
 
   const frame = (now: number) => {
     const t = now / 1000;
     const w = canvas.width, h = canvas.height;
+    const shift = (t * 30) % 360;
 
     // A short trail: cover the last frame with the background, most of the way.
     ctx.globalCompositeOperation = 'source-over';
     ctx.shadowBlur = 0;
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(21, 20, 18, 0.55)';
+    ctx.fillStyle = 'rgba(21, 20, 18, 0.45)';
     ctx.fillRect(0, 0, w, h);
 
     // Read the sound.
@@ -54,71 +55,82 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
       level = Math.sqrt(sum / wave.length);
     }
     const live = level > 0.002;
+    let top = 90; // the loudest band this frame (byte scale), at least 90 so near-silence stays dark
+    if (live) for (const v of spec) if (v > top) top = v;
 
-    // 1. The grid, lit by the spectrum.
+    // 1. The grid, a rainbow lit by the spectrum.
     const step = 24 * dpr;
     const cols = Math.ceil(w / step), rows = Math.ceil(h / step);
     for (let c = 0; c < cols; c++) {
       let target = 0;
       if (live) {
-        const bin = Math.floor(Math.pow(c / cols, 2.2) * spec.length * 0.7);
-        target = spec[bin] / 255;
+        // Mirrored from the centre: low notes in the middle, high ones at both edges, so
+        // the half beside the code window shows the whole spectrum.
+        const d = Math.abs((c + 0.5) / cols - 0.5) * 2;
+        const bin = Math.floor(Math.pow(d, 2) * spec.length * 0.6);
+        target = Math.pow(spec[bin] / top, 1.5); // relative to the loudest band, so quiet sketches fill the grid too
       }
-      lit[c] = Math.max(target, (lit[c] ?? 0) * 0.92);
-      const high = Math.round(lit[c] * rows * 0.7);
+      lit[c] = Math.max(target, (lit[c] ?? 0) * 0.93);
+      const high = Math.round(Math.min(1, lit[c]) * rows * 0.8);
+      const hue = (shift + (c / cols) * 360) % 360;
       const x = (c + 0.5) * step;
       for (let r = 0; r < rows; r++) {
         const y = h - (r + 0.5) * step;
-        const on = r < high;
-        if (on) {
-          const k = r / Math.max(1, high);
-          ctx.fillStyle = `hsla(${215 + k * 50}, 80%, ${55 + k * 15}%, ${0.35 + 0.5 * (1 - k)})`;
-          ctx.fillRect(x - 2 * dpr, y - 2 * dpr, 4 * dpr, 4 * dpr);
+        if (r < high) {
+          const k = r / Math.max(1, high); // 0 at the bottom, 1 at the top of the column
+          ctx.fillStyle = `hsla(${(hue + k * 40) % 360}, 100%, ${55 + k * 15}%, ${0.95 - 0.55 * k})`;
+          const s = (3.2 - k * 1.2) * dpr;
+          ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
         } else {
-          ctx.fillStyle = 'rgba(220, 214, 200, 0.10)';
-          ctx.fillRect(x - 0.75 * dpr, y - 0.75 * dpr, 1.5 * dpr, 1.5 * dpr);
+          ctx.fillStyle = `hsla(${hue}, 80%, 65%, 0.13)`;
+          ctx.fillRect(x - 0.9 * dpr, y - 0.9 * dpr, 1.8 * dpr, 1.8 * dpr);
         }
       }
     }
 
-    // 2. The cords.
-    const gain = live ? Math.min(5, 0.3 / Math.max(level, 0.02)) : 0;
-    // Start the waveform at an upward zero crossing, so it stands still rather than jitters.
-    let start = 0;
+    // 2. The waveform, once across the screen.
+    const gain = live ? Math.min(5, 0.32 / Math.max(level, 0.02)) : 0;
+    let start = 0; // an upward zero crossing, so the wave stands still rather than jitters
     if (live) for (let i = 1; i < wave.length / 2; i++) if (wave[i - 1] < 0 && wave[i] >= 0) { start = i; break; }
-    const n = 220;
-    for (const cord of CORDS) {
-      const y0 = h * cord.y;
-      const sag = h * (live ? 0.03 : 0.06) * (1 + 0.15 * Math.sin(t * 0.6 + cord.y * 9));
+    const span = Math.min(1024, wave.length - start - 1);
+    const y0 = h * 0.5, amp = h * 0.28;
+    const n = 300;
+    const ys: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const f = i / n;
+      const s = live
+        ? wave[start + Math.floor(f * span)] * gain
+        : 0.12 * Math.sin(f * Math.PI * 4 + t * 1.5) * Math.sin(t * 0.7); // breathing while silent
+      ys.push(y0 - s * amp * Math.sin(Math.PI * f)); // tapered at the edges
+    }
+    const path = () => {
       ctx.beginPath();
       for (let i = 0; i <= n; i++) {
-        const f = i / n;
-        const x = -20 * dpr + f * (w + 40 * dpr);
-        const hang = Math.sin(Math.PI * f) * sag;
-        const s = live ? wave[Math.min(wave.length - 1, start + cord.offset + Math.floor(f * Math.min(768, wave.length - cord.offset - start - 1)))] * gain : 0;
-        const y = y0 + hang + s * h * 0.12 * Math.sin(Math.PI * f);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        const x = (i / n) * w;
+        if (i === 0) ctx.moveTo(x, ys[i]); else ctx.lineTo(x, ys[i]);
       }
-      const light = live ? 60 : 42;
-      ctx.lineWidth = cord.width * dpr;
-      ctx.lineCap = 'round';
-      ctx.shadowColor = `hsla(${cord.hue}, 95%, 55%, ${live ? 0.8 : 0.3})`;
-      ctx.shadowBlur = (live ? 18 : 6) * dpr;
-      ctx.strokeStyle = `hsl(${cord.hue}, 90%, ${light}%)`;
-      ctx.setLineDash([]);
-      ctx.stroke();
-      if (cord.striped) {
-        // Max draws signal cords striped: dark dashes over the colour.
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(21, 20, 18, 0.85)';
-        ctx.lineWidth = cord.width * dpr * 0.5;
-        ctx.setLineDash([6 * dpr, 6 * dpr]);
-        ctx.lineDashOffset = -t * 30 * dpr;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
+    };
+    // Soft fill between the wave and its centre line.
+    path();
+    ctx.lineTo(w, y0);
+    ctx.lineTo(0, y0);
+    ctx.closePath();
+    ctx.fillStyle = rainbow(w, shift, 55, live ? 0.22 : 0.08);
+    ctx.fill();
+    // The line itself, glowing.
+    path();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = rainbow(w, shift, 62, 1);
+    ctx.shadowColor = `hsla(${(shift + 180) % 360}, 100%, 60%, ${live ? 0.9 : 0.4})`;
+    ctx.shadowBlur = (live ? 24 : 10) * dpr;
+    ctx.lineWidth = (live ? 5 : 3) * dpr;
+    ctx.stroke();
     ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.stroke();
+
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);

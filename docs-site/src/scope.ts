@@ -26,12 +26,13 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
     if (a && active()) {
       // spectrum: low frequencies on the left, on a log-ish scale
       a.getByteFrequencyData(freq);
-      g.fillStyle = color() + '55';
+      const shift = (performance.now() / 1000 * 30) % 360;
       const bars = 96;
       for (let i = 0; i < bars; i++) {
         const bin = Math.floor(Math.pow(i / bars, 2) * (freq.length - 1));
         const v = freq[bin] / 255;
         const x = (i / bars) * w;
+        g.fillStyle = `hsla(${(shift + (i / bars) * 360) % 360}, 95%, 58%, ${0.25 + 0.45 * v})`;
         g.fillRect(x, h - v * h, w / bars - 1, v * h);
       }
       // waveform, started at an upward zero crossing so it stands still
@@ -45,8 +46,13 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
       let peak = 0;
       for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(time[start + i]));
       const gain = 0.9 / Math.max(peak, 0.05);
-      g.strokeStyle = color();
-      g.lineWidth = 2;
+      // The wave in a rainbow that drifts with time, glowing.
+      const grad = g.createLinearGradient(0, 0, w, 0);
+      for (let i = 0; i <= 6; i++) grad.addColorStop(i / 6, `hsl(${(shift + i * 60) % 360}, 95%, 62%)`);
+      g.strokeStyle = grad;
+      g.shadowColor = color();
+      g.shadowBlur = 8;
+      g.lineWidth = 2.5;
       g.beginPath();
       for (let i = 0; i < n; i++) {
         const x = (i / (n - 1)) * w;
@@ -54,6 +60,7 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
         i ? g.lineTo(x, y) : g.moveTo(x, y);
       }
       g.stroke();
+      g.shadowBlur = 0;
     } else {
       g.strokeStyle = '#3a3a3a';
       g.beginPath();
