@@ -1,7 +1,7 @@
 /* The reference: quiet and typographic, like a lab's tool. A dark band at the top where
    the sound plays (visuals.ts); below, black on off-white with hairline rules. Colour comes
-   from the sound and from small category marks (the inlet and outlet of each object box),
-   nowhere else. */
+   from the sound and from the object boxes, each filled with a muted tint of its
+   category's colour. */
 :root {
   --paper: #f7f6f2;
   --sheet: #ffffff;
@@ -58,15 +58,17 @@ code { font-family: var(--mono); }
 /* An object: a Max object box. Its inlet and outlet carry the category's colour. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 18px; }
 .chip {
+  --tint: color-mix(in srgb, var(--c) 32%, #fff);
+  --edge: color-mix(in srgb, var(--c) 55%, #333);
   font: 13.5px var(--mono); color: var(--ink); text-decoration: none; padding: 4px 8px;
-  border: 1px solid #8f8b83;
+  border: 1px solid var(--edge);
   background:
-    linear-gradient(var(--c), var(--c)) 5px 0 / 9px 2px no-repeat,
-    linear-gradient(var(--c), var(--c)) 5px 100% / 9px 2px no-repeat,
-    var(--sheet);
+    linear-gradient(var(--edge), var(--edge)) 5px 0 / 9px 2px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) 5px 100% / 9px 2px no-repeat,
+    var(--tint);
 }
-.chip:hover { border-color: var(--ink); }
-.chip.active { border-color: var(--ink); background-color: var(--ink); color: #fff; }
+.chip:hover { --tint: color-mix(in srgb, var(--c) 50%, #fff); }
+.chip.active { --tint: var(--edge); color: #fff; }
 .chip.max-only { color: #8b877f; border-style: dashed; border-color: #b8b4ab; background: transparent; }
 
 /* The open object. */

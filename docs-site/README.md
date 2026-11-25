@@ -7,7 +7,7 @@ Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black 
 off-white with hairline rules, and colour only from the sound (`src/visuals.ts`: a rainbow
 waveform over the patcher's dot grid, lit by the spectrum; a band at the top of the
 reference, full screen on the getting-started page) and from small category marks, the
-inlet and outlet of each object box (`content/categories.json`).
+object boxes, each filled with a muted tint of its category's colour (`content/categories.json`).
 
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
 (MaxPyStudio), and installs no packages of its own: everything resolves from
