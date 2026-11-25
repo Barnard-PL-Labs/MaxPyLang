@@ -55,17 +55,13 @@ code { font-family: var(--mono); }
 .cat:not([open]) summary h2::after { content: " +"; color: var(--muted); font-weight: 400; }
 .blurb { margin: 4px 0 10px 18px; font-size: 13.5px; color: var(--muted); }
 
-/* An object: a Max object box. Its inlet and outlet carry the category's colour. */
+/* An object: a box in a muted tint of its category's colour. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 18px; }
 .chip {
   --tint: color-mix(in srgb, var(--c) 32%, #fff);
   --edge: color-mix(in srgb, var(--c) 55%, #333);
   font: 13.5px var(--mono); color: var(--ink); text-decoration: none; padding: 4px 8px;
-  border: 1px solid var(--edge);
-  background:
-    linear-gradient(var(--edge), var(--edge)) 5px 0 / 9px 2px no-repeat,
-    linear-gradient(var(--edge), var(--edge)) 5px 100% / 9px 2px no-repeat,
-    var(--tint);
+  border: 1px solid var(--edge); background: var(--tint);
 }
 .chip:hover { --tint: color-mix(in srgb, var(--c) 50%, #fff); }
 .chip.active { --tint: var(--edge); color: #fff; }
