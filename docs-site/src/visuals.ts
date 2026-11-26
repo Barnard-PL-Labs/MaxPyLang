@@ -1,7 +1,8 @@
 // A full-screen picture of the sound, behind the code on the getting-started page.
 //
-// A calm field of broad, soft shapes in a narrow range of deep dusk colours (indigo, plum,
-// teal over near-black) that drift slowly into each other. Dark, so the white intro sheet
+// A calm field of broad, soft shapes in three deep colours over near-black, drifting slowly
+// into each other. The colours come from the patch playing (palette.ts: its objects'
+// categories, deepened), and drift over when another patch runs. Dark, so the white intro sheet
 // and the code stand out; easy on the eyes: no fine repeating pattern, no full rainbow, no
 // flashing. The sound makes it
 // breathe rather than flash:
@@ -13,6 +14,18 @@
 // The field is computed at a fraction of the screen's resolution and scaled up smoothly.
 
 const SCALE = 6; // screen pixels per field pixel
+
+type RGB = [number, number, number];
+// The three colours the field moves between, and where they are heading: setPalette()
+// changes the target, and each frame moves a little toward it, so a new patch's colours
+// drift in over a few seconds.
+const palette: RGB[] = [[0.25, 0.23, 0.42], [0.4, 0.23, 0.34], [0.15, 0.32, 0.36]];
+let wanted: RGB[] = palette.map((c) => [...c] as RGB);
+
+/** Ask the background to drift toward these three colours (RGB, 0..1). */
+export function setPalette(colours: RGB[]): void {
+  wanted = colours.slice(0, 3).map((c) => [...c] as RGB);
+}
 
 export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => AnalyserNode | null): () => void {
   const ctx = canvas.getContext('2d')!;
@@ -51,8 +64,7 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
   resize();
   window.addEventListener('resize', resize);
 
-  // Three deep colours the field moves between, and the near-black they fade toward (RGB, 0..1).
-  const LAVENDER = [0.25, 0.23, 0.42], PEACH = [0.4, 0.23, 0.34], MINT = [0.15, 0.32, 0.36];
+  // The near-black the colours fade toward (RGB, 0..1).
   const PAPER = [0.09, 0.09, 0.12];
 
   const frame = (now: number) => {
@@ -79,6 +91,9 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
     swell *= 0.993;
     tint += (tintTarget - tint) * 0.01;
 
+    for (let c = 0; c < 3; c++) for (let ch = 0; ch < 3; ch++) palette[c][ch] += (wanted[c][ch] - palette[c][ch]) * 0.015;
+    const [C0, C1, C2] = palette;
+
     // The field: two slow waves folding into each other, stirred a little by the sound.
     const d = img.data;
     const stir = 0.6 + 0.8 * level;
@@ -87,11 +102,11 @@ export function mountVisuals(canvas: HTMLCanvasElement, getAnalyser: () => Analy
       const u = ux[i], v = vy[i];
       const a = Math.sin(u * 1.1 + t * 0.12 + Math.sin(v * 0.9 - t * 0.09) * stir);
       const b = Math.sin(v * 1.3 - t * 0.1 + Math.sin(u * 0.7 + t * 0.07) * stir);
-      // Position in the palette: a smooth cycle indigo -> plum -> teal -> indigo.
+      // Position in the palette: a smooth cycle through its three colours.
       const s = ((((a + b) * 0.25 + tint) % 1) + 1) % 1;
       const seg = s * 3, k = Math.floor(seg), f = seg - k;
-      const c0 = k === 0 ? LAVENDER : k === 1 ? PEACH : MINT;
-      const c1 = k === 0 ? PEACH : k === 1 ? MINT : LAVENDER;
+      const c0 = k === 0 ? C0 : k === 1 ? C1 : C2;
+      const c1 = k === 0 ? C1 : k === 1 ? C2 : C0;
       const e = f * f * (3 - 2 * f); // eased, so the colours blend without edges
       for (let ch = 0; ch < 3; ch++) {
         const col = c0[ch] + (c1[ch] - c0[ch]) * e;

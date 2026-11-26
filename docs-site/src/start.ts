@@ -20,7 +20,8 @@ import { analyser, audioRunning, builtWidget, getVolume, onChange, play, playing
 import { compile, LoadError, lastLine, pythonLoaded } from './compiler';
 import { takeWarnings, wrapForChecks } from './checks';
 import { PatchPane } from './patchview';
-import { mountVisuals } from './visuals';
+import { mountVisuals, setPalette } from './visuals';
+import { paletteFor } from './palette';
 import sketchesFile from './generated/sketches.json';
 import examplesFile from './generated/examples.json';
 
@@ -97,6 +98,7 @@ let current: Built | null = null;
 const fromLink = readShared();
 const first = sketches[0];
 const editor = mountCode($('.code'), fromLink ?? first.code);
+setPalette(paletteFor(built.get((fromLink ?? first.code).trim()) ?? first.patch));
 
 function setStatus(text: string, kind: '' | 'ok' | 'warn' | 'error' = ''): void {
   statusEl.textContent = text;
@@ -122,6 +124,7 @@ async function run(): Promise<void> {
     }
     current = { code, patch };
     await play(KEY, patch);
+    setPalette(paletteFor(patch));
     showPatch();
     if (getVolume() === 0) setStatus('Playing, but the volume is at 0: drag the slider up to hear it.', 'warn');
     else if (!audioRunning()) setStatus('The browser is holding the sound back: press Run (or Ctrl+Enter) to start it.', 'warn');

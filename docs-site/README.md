@@ -24,8 +24,10 @@ sound in Max, are unchanged.
 ## The getting-started page
 
 `guide/getting-started.html` is a second page of this app, for live coding. A picture of the
-sound fills the screen (`src/visuals.ts`): broad, soft shapes in deep dusk colours
-(indigo, plum, teal over near-black) drifting into each other, with no fine pattern and no flashing. The
+sound fills the screen (`src/visuals.ts`): broad, soft shapes in three deep colours over
+near-black, drifting into each other. The colours come from the patch playing (`src/palette.ts`:
+its objects' category colours, weighted by count and deepened), and drift over when another
+patch runs, with no fine pattern and no flashing. The
 sound makes it breathe over about a second: loudness (relative to the sketch's loudest moment)
 deepens the colour and stirs the shapes, and each note slowly shifts the colours. With
 "reduce motion" set, it barely moves. A short sketch sits in a small
