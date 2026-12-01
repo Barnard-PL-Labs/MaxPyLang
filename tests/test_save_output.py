@@ -138,3 +138,48 @@ def test_check_still_prints_the_full_report(capsys):
     out = capsys.readouterr().out
     assert "PatchCheck: cords : 1 cord" in out
     assert "PatchCheck: graph : 0 hot loops" in out
+
+
+# Real Max 9.1.5 answers "plus: No such object" for each of these names typed in a box.
+# It was asked about every name in maxpylang/objects: these 17 are the operators it refused.
+MAX_REFUSES = {"plus": "+", "minus": "-", "times": "*", "div": "/", "modulo": "%",
+               "equals": "==", "notequals": "!=", "greaterthan": ">", "greaterthaneq": ">=",
+               "lessthan": "<", "lessthaneq": "<=", "logand": "&&", "logor": "||",
+               "bitand": "&", "bitor": "|", "shiftleft": "<<", "shiftright": ">>"}
+
+
+def test_spelled_out_operators_are_saved_as_max_types_them(tmp_path):
+    import json
+    import maxpylang as mp
+    from maxpylang import objects
+
+    patch = mp.MaxPatch(verbose=False)
+    placed = {name: patch.place(getattr(objects, name)(2), verbose=False)[0] for name in MAX_REFUSES}
+    patch.save(str(tmp_path / "ops"), verbose=False, check=False)
+    saved = json.loads((tmp_path / "ops.maxpat").read_text())
+    texts = {box["box"]["text"] for box in saved["patcher"]["boxes"]}
+    assert texts == {f"{symbol} 2" for symbol in MAX_REFUSES.values()}
+    # the object is still the same one: its name, inlets and outlets do not change
+    assert placed["plus"].name == "plus" and len(placed["plus"].ins) == 2
+
+
+def test_typed_spelling_and_audio_operators_are_left_alone():
+    import maxpylang as mp
+    from maxpylang.objects import times_tilde
+
+    patch = mp.MaxPatch(verbose=False)
+    texts = [patch.place(o, verbose=False)[0]._dict["box"]["text"]
+             for o in ("plus 3", "+ 3", times_tilde(0.5), "*~ 0.5", "sel 1 2", "t b i")]
+    assert texts == ["+ 3", "+ 3", "times~ 0.5", "*~ 0.5", "sel 1 2", "t b i"]
+
+
+def test_a_saved_operator_loads_back(tmp_path):
+    import maxpylang as mp
+    from maxpylang.objects import plus
+
+    patch = mp.MaxPatch(verbose=False)
+    patch.place(plus(5), verbose=False)
+    patch.save(str(tmp_path / "back"), verbose=False, check=False)
+    again = mp.MaxPatch(load_file=str(tmp_path / "back.maxpat"), verbose=False)
+    box = list(again.objs.values())[0]
+    assert box._dict["box"]["text"] == "+ 5" and len(box.ins) == 2 and not box.notknown()
