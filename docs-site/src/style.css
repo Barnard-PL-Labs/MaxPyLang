@@ -60,6 +60,8 @@ code { font-family: var(--mono); }
 }
 .chip:hover { --tint: color-mix(in srgb, var(--c) 50%, #fff); }
 .chip.active { --tint: var(--edge); color: #fff; }
+.chip .aka { color: var(--muted); font-size: 0.9em; }
+.chip.active .aka { color: rgba(255, 255, 255, 0.7); }
 .chip.max-only { color: #8b877f; border-style: dashed; border-color: #b8b4ab; background: transparent; }
 
 /* The open object. */

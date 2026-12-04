@@ -61,17 +61,25 @@ const search = document.getElementById('search') as HTMLInputElement;
 function renderList(filter = ''): void {
   const q = filter.trim().toLowerCase();
   catsEl.innerHTML = categories().map((c) => {
-    const entries = q
-      ? c.entries.filter((e) => e.name.toLowerCase().includes(q) || e.digest.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
-      : c.entries;
-    if (!entries.length) return '';
-    const chips = entries.map((e) => {
+    // Two names for one object (rminus~ and !-~) share one box: the name whose examples
+    // they are comes first, the other follows in grey. The alias keeps its own page.
+    const here = new Set(c.entries.map((e) => e.name));
+    const groups = c.entries
+      .filter((e) => !(e.sameAs && here.has(e.sameAs)))
+      .map((e) => ({ e, names: [e.name, ...c.entries.filter((x) => x.sameAs === e.name).map((x) => x.name)] }));
+    const shown = q
+      ? groups.filter(({ e, names }) => names.some((n) => n.toLowerCase().includes(q)) || e.digest.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
+      : groups;
+    if (!shown.length) return '';
+    const chips = shown.map(({ e, names }) => {
       const cls = e.playable ? 'chip' : 'chip max-only';
-      const tip = esc(e.digest + (e.playable ? '' : ' (Max only)'));
-      return `<a class="${cls}" style="--c:${e.color}" href="${route(e.name)}" title="${tip}">${esc(e.name)}</a>`;
+      const also = names.slice(1);
+      const tip = esc(e.digest + (e.playable ? '' : ' (Max only)') + (also.length ? ` Also called ${also.join(', ')}.` : ''));
+      const aka = also.map((n) => ` <span class="aka">${esc(n)}</span>`).join('');
+      return `<a class="${cls}" style="--c:${e.color}" href="${route(e.name)}" title="${tip}" data-names="${esc(names.join(' '))}">${esc(e.name)}${aka}</a>`;
     }).join('');
     const open = !c.collapsed || q ? ' open' : '';
-    return `<details class="cat" style="--cat:${c.color}"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${entries.length}</span></summary>
+    return `<details class="cat" style="--cat:${c.color}"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${shown.length}</span></summary>
       <p class="blurb">${esc(c.blurb)}</p><div class="chips">${chips}</div></details>`;
   }).join('');
 }
@@ -132,7 +140,8 @@ function showPanel(name: string, index: number): void {
   stopScope?.(); stopScope = null;
   pane?.destroy(); pane = null;
   document.querySelectorAll('.chip.active').forEach((c) => c.classList.remove('active'));
-  document.querySelectorAll(`.chip[href="${CSS.escape(route(entry.name))}"]`).forEach((c) => c.classList.add('active'));
+  // The box for this object, which may carry it as its second name (!-~ in rminus~'s box).
+  document.querySelectorAll(`.chip[data-names~="${CSS.escape(entry.name)}"]`).forEach((c) => c.classList.add('active'));
 
   const tabs = entry.examples.map((x) => {
     const edited = edits.has(`${entry.name}/${x.index}`);
