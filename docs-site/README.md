@@ -3,6 +3,13 @@
 The front page of the MaxPyLang docs: Max objects grouped by category, each with a maxpylang
 example you can play, edit and run in the browser.
 
+The front page opens with a big statement on a blueprint grid and a mosaic of the object
+categories (`src/mosaic.ts`): one tile per category, sized by how many objects it holds, with
+a line drawing of what it does. A tile goes dark and redraws its drawing on hover, and opens
+its category in the list below on click. Headings use Archivo at its widest; the layout idea
+of section tiles over a blueprint grid comes from brand-guideline sites, the drawings and
+colours are our own.
+
 Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black on
 off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a
 calm full-screen field of soft, deep colour on the getting-started page, which breathes with

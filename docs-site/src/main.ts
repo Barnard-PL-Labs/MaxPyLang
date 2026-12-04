@@ -10,6 +10,7 @@ import { compile, lastLine, LoadError, onStatus, pythonLoaded } from './compiler
 import { takeWarnings, wrapForChecks } from './checks';
 import { mountEditor } from './editor';
 import { mountScope } from './scope';
+import { renderMosaic } from './mosaic';
 import { PatchPane, layoutForReading } from './patchview';
 import { buildPermalink } from '../../web/src/ui/permalink';
 import notesFile from '../content/notes.json';
@@ -39,6 +40,12 @@ app.innerHTML = `
       <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
     </nav>
   </header>
+  <section class="hero" aria-label="MaxPyLang">
+    <h2 class="hero-line">Write Max patches<span class="cursor-tag" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M1 1 L11 5 L6 6 L5 11 Z"/></svg><span>patch.place()</span></span><br />in Python, and<br />hear them here.</h2>
+    <span class="measure" aria-hidden="true">${totalObjects().toLocaleString('en')} Max objects</span>
+    <p class="hero-sub">Every Max object below has a page: how to place it, and a real maxpylang example you can play, edit and run in the browser.</p>
+  </section>
+  <section class="mosaic" aria-label="Categories"></section>
   <main class="layout">
     <section class="list">
       <p class="intro">
@@ -53,6 +60,18 @@ app.innerHTML = `
     <aside class="panel" id="panel" hidden></aside>
   </main>`;
 
+
+renderMosaic(app.querySelector('.mosaic') as HTMLElement, categories(), (name) => {
+  // Open that category in the list and bring it into view.
+  search.value = '';
+  renderList();
+  const d = [...catsEl.querySelectorAll('details.cat')].find((x) => (x as HTMLElement).dataset.cat === name) as HTMLDetailsElement | undefined;
+  if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
+
+function totalObjects(): number {
+  return categories().reduce((n, c) => n + c.entries.length, 0);
+}
 
 const catsEl = document.getElementById('cats')!;
 const panel = document.getElementById('panel')!;
@@ -82,7 +101,7 @@ function renderList(filter = ''): void {
       return `<a class="${cls}" style="--c:${e.color}" href="${route(e.name)}" title="${tip}" data-names="${esc(names.join(' '))}">${esc(e.name)}${aka}</a>`;
     }).join('');
     const open = !c.collapsed || q ? ' open' : '';
-    return `<details class="cat" style="--cat:${c.color}"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${shown.length}</span></summary>
+    return `<details class="cat" data-cat="${esc(c.name)}" style="--cat:${c.color}"${open}><summary><h2>${esc(c.name)}</h2><span class="count">${shown.length}</span></summary>
       <p class="blurb">${esc(c.blurb)}</p><div class="chips">${chips}</div></details>`;
   }).join('');
 }
