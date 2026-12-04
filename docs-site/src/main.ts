@@ -5,7 +5,7 @@
 
 import './style.css';
 import { play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume, savedVolume } from './player';
-import { categories, findEntry, silentReason, pyArg, type Entry, type Example } from './entries';
+import { categories, findEntry, sharedBoxes, silentReason, pyArg, type Entry, type Example } from './entries';
 import { compile, lastLine, LoadError, onStatus, pythonLoaded } from './compiler';
 import { takeWarnings, wrapForChecks } from './checks';
 import { mountEditor } from './editor';
@@ -61,12 +61,13 @@ const search = document.getElementById('search') as HTMLInputElement;
 function renderList(filter = ''): void {
   const q = filter.trim().toLowerCase();
   catsEl.innerHTML = categories().map((c) => {
-    // Two names for one object (rminus~ and !-~) share one box: the name whose examples
-    // they are comes first, the other follows in grey. The alias keeps its own page.
-    const here = new Set(c.entries.map((e) => e.name));
+    // Names for one object (rminus~ and !-~, delay and del) share one box, wherever the
+    // names are filed: the name whose examples they are comes first, the others follow in
+    // grey (sharedBoxes in entries.ts). Each name keeps its own page.
+    const { merged, also } = sharedBoxes();
     const groups = c.entries
-      .filter((e) => !(e.sameAs && here.has(e.sameAs)))
-      .map((e) => ({ e, names: [e.name, ...c.entries.filter((x) => x.sameAs === e.name).map((x) => x.name)] }));
+      .filter((e) => !merged.has(e.name))
+      .map((e) => ({ e, names: [e.name, ...(also.get(e.name) ?? [])] }));
     const shown = q
       ? groups.filter(({ e, names }) => names.some((n) => n.toLowerCase().includes(q)) || e.digest.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
       : groups;
@@ -75,7 +76,9 @@ function renderList(filter = ''): void {
       const cls = e.playable ? 'chip' : 'chip max-only';
       const also = names.slice(1);
       const tip = esc(e.digest + (e.playable ? '' : ' (Max only)') + (also.length ? ` Also called ${also.join(', ')}.` : ''));
-      const aka = also.map((n) => ` <span class="aka">${esc(n)}</span>`).join('');
+      // At most two other names in the box (jit.op has about a hundred); the rest in the tooltip.
+      const aka = also.slice(0, 2).map((n) => ` <span class="aka">${esc(n)}</span>`).join('')
+        + (also.length > 2 ? ` <span class="aka">+${also.length - 2}</span>` : '');
       return `<a class="${cls}" style="--c:${e.color}" href="${route(e.name)}" title="${tip}" data-names="${esc(names.join(' '))}">${esc(e.name)}${aka}</a>`;
     }).join('');
     const open = !c.collapsed || q ? ' open' : '';
@@ -114,7 +117,11 @@ function usageHtml(e: Entry): string {
   if (e.stub) lines.push(`<p class="hint">from <code>maxpylang.objects</code>; or as text: <code>patch.place("${esc(e.name)}${e.args.length ? ' …' : ''}")</code></p>`);
   if (!e.known) lines.push(`<p class="warn">maxpylang has no data for <code>${esc(e.name)}</code> yet: <code>place()</code> gives an unknown object with no inlets. See <a href="${BASE}guide/known-issues.html">known issues</a>.</p>`);
   else if (e.required.length) lines.push(`<p class="hint">${e.required.map((r) => `<code>${esc(pyArg(r))}</code>`).join(' and ')} ${e.required.length > 1 ? 'are' : 'is'} required: without it, maxpylang places an empty object with no inlets or outlets.</p>`);
-  if (!e.playable) lines.push(`<p class="warn">Plays in Max, but not in this browser player yet.</p>`);
+  // An alias the browser player doesn't know by this name, of an object it does play (del, delay).
+  const box = sharedBoxes().merged.get(e.name);
+  const playsAs = !e.playable && box && findEntry(box)?.playable ? box : null;
+  if (playsAs) lines.push(`<p class="hint">This browser player knows it as <code>${esc(playsAs)}</code>, so the example uses that name; in Max both work.</p>`);
+  else if (!e.playable) lines.push(`<p class="warn">Plays in Max, but not in this browser player yet.</p>`);
   if (notes.note[e.name]) lines.push(`<p class="warn">${esc(notes.note[e.name])}</p>`);
   if (e.sameAs) lines.push(`<p class="hint"><code>${esc(e.name)}</code> and <code>${esc(e.sameAs)}</code> are two names for the same object, so they share examples.</p>`);
   return lines.join('');

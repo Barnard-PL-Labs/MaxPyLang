@@ -188,6 +188,51 @@ export function findEntry(name: string): Entry | undefined {
   return undefined;
 }
 
+// Max's alias tables, from both sources: manifest (aliasOf, and each object's aliases list)
+// and maxpylang's own data (aliasOf). Every name of an object maps to one name for it.
+const canonical = new Map<string, string>();
+for (const [name, m] of Object.entries(manifest)) {
+  if (m.aliasOf) canonical.set(name, m.aliasOf);
+  for (const a of (m as { aliases?: string[] }).aliases ?? []) if (!canonical.has(a)) canonical.set(a, name);
+}
+for (const [name, k] of Object.entries(known)) if (k.aliasOf && !canonical.has(name)) canonical.set(name, k.aliasOf);
+
+/** One name for the object a name refers to: 'del' -> 'delay', '!-~' -> 'rminus~'. */
+export function canonicalName(name: string): string {
+  let n = name;
+  for (let i = 0; i < 4 && canonical.has(n) && canonical.get(n) !== n; i++) n = canonical.get(n)!;
+  return n;
+}
+
+let boxes: { merged: Map<string, string>; also: Map<string, string[]> } | null = null;
+
+/**
+ * Which names share a box in the list. Names for one object are grouped; the box goes to
+ * the name that plays here, then one with its own examples, then one in a named category
+ * (not 'More objects …'), then the canonical name. `merged` maps every other name to that
+ * box's name; `also` lists, for each box, its other names.
+ */
+export function sharedBoxes(): { merged: Map<string, string>; also: Map<string, string[]> } {
+  if (boxes) return boxes;
+  const groups = new Map<string, { e: Entry; cat: string }[]>();
+  for (const c of categories()) for (const e of c.entries) {
+    const key = canonicalName(e.name);
+    groups.set(key, [...(groups.get(key) ?? []), { e, cat: c.name }]);
+  }
+  const merged = new Map<string, string>(), also = new Map<string, string[]>();
+  for (const [key, members] of groups) {
+    if (members.length < 2) continue;
+    const score = ({ e, cat }: { e: Entry; cat: string }) =>
+      (e.playable ? 8 : 0) + (e.examples.length && !e.sameAs ? 4 : 0) + (cat.startsWith('More objects') ? 0 : 2) + (e.name === key ? 1 : 0);
+    const holder = [...members].sort((a, b) => score(b) - score(a))[0].e.name;
+    const others = members.map((m) => m.e.name).filter((n) => n !== holder);
+    others.forEach((n) => merged.set(n, holder));
+    also.set(holder, others);
+  }
+  boxes = { merged, also };
+  return boxes;
+}
+
 /** A Python-friendly argument name: buffer-name -> buffer_name. */
 export const pyArg = (name: string): string => name.replace(/[^A-Za-z0-9_]/g, '_');
 
