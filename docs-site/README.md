@@ -6,7 +6,8 @@ example you can play, edit and run in the browser.
 The page has two parts, and shows the categories once as tiles and once as the list:
 
 1. **The landing** (`src/landing.ts`): a light window, nearly the screen's width, introducing
-   MaxPyLang in a sentence and three steps (install, run a six-line script, open the patch),
+   MaxPyLang in a sentence beside three steps to try it (install, run a seven-line script, open
+   the patch; one column on narrow screens),
    over a soft patchwork of the categories' colours. It is sized to fit the window; on a very
    short screen a scroll moves the text first, and a new scroll at its end zooms out. It has two states and nothing in
    between: one scroll, swipe or key press at the top plays the whole zoom out, and the

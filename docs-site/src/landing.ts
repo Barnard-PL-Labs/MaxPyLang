@@ -57,10 +57,19 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
         <div class="w-box">
           <div class="w-inner">
             <div class="w-full">
+              <div class="w-cols">
+              <div class="w-lead">
               <h1 class="w-title">maxpylang</h1>
               <p class="w-kicker">Max patches, written in Python</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
               <p class="w-text">Write Max patches in Python. A script places and connects objects, then saves a patch you open in Max.</p>
+              <p class="w-links">
+                <button class="w-go" type="button">Open the docs →</button>
+                <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
+              </p>
+              </div>
+              <div class="w-how">
+              <p class="w-label">Try it</p>
               <ol class="w-steps">
                 <li><code>pip install maxpylang</code></li>
                 <li>Run this script:
@@ -73,11 +82,8 @@ patch.connect((osc.outs[<span class="n">0</span>], dac.ins[<span class="n">0</sp
 patch.save(<span class="s">"hello"</span>)</pre></li>
                 <li>Open <code>hello.maxpat</code> in Max and click the speaker</li>
               </ol>
-              <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
-              <p class="w-links">
-                <button class="w-go" type="button">Open the docs →</button>
-                <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
-              </p>
+              </div>
+              </div>
             </div>
             <div class="w-compact" aria-hidden="true">
               <span class="w-title">maxpylang</span>

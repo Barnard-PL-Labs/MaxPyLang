@@ -93,6 +93,16 @@ code { font-family: var(--mono); }
 .w-full a:not(.w-go) { color: #161616; text-underline-offset: 3px; }
 .w-full a:not(.w-go):hover { color: #2f62c9; }
 .w-more { color: #6b6862 !important; }
+/* Two columns when there is room: what it is on the left, how to try it on the right. */
+.w-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-height: 100%; align-content: center; }
+.w-lead .w-text { margin-bottom: 22px; }
+.w-label { margin: 0 0 12px; font: 500 0.78em var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: #6b6862; }
+@media (min-width: 1000px) {
+  .w-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(36px, 4vw, 80px); align-items: center; }
+  .w-how { padding-left: clamp(28px, 3.5vw, 64px); border-left: 1px solid #e6e3dc; }
+  .w-lead .w-slash { max-width: 100%; }
+  .w-how .w-code { font-size: 0.74em; }
+}
 .w-links { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 .w-links a { color: #161616; text-underline-offset: 4px; }
 .w-links a:hover { color: #2f62c9; }
