@@ -137,17 +137,33 @@ type RefDoc = {
 };
 type Full = Entry & { messages: RefDoc['messages'] };
 let refdocs: Record<string, RefDoc> | null = null;
+// For each object with no example, code that places it and its patch (src/generated/starters.json).
+let starters: Record<string, { code: string; patch: unknown }> = {};
 let refLoading: Promise<void> | null = null;
-const loadRefdocs = () => (refLoading ??= import('../content/refdocs.json')
-  .then((m) => { refdocs = m.default as unknown as Record<string, RefDoc>; })
-  .catch(() => { refdocs = {}; })); // offline: the panel still works with what it has
+const loadRefdocs = () => (refLoading ??= Promise.all([
+  import('../content/refdocs.json').then((m) => { refdocs = m.default as unknown as Record<string, RefDoc>; }),
+  import('./generated/starters.json').then((m) => { starters = m.default as unknown as typeof starters; }),
+]).then(() => undefined)
+  .catch(() => { refdocs ??= {}; })); // offline: the panel still works with what it has
 ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => void loadRefdocs());
 
 /** Placeholder port text ("in 1") says nothing a reader can use. */
 const vague = (ps: { text: string }[]) => !ps.length || ps.every((p) => /^(in|out)(let)?\s*\d+$/i.test(p.text.trim()));
 
 /** The entry with each gap filled from Max's reference page, if it has one. */
-function withRef(e: Entry): Full {
+function withRef(found: Entry): Full {
+  // No worked example: the starter takes its place, so the panel has the same tabs.
+  // Filed under the object's own name, which may be another name in its box (mc.-~ is mc.minus~).
+  const { merged, also } = sharedBoxes();
+  const own = [found.name, merged.get(found.name) ?? '', ...(also.get(found.name) ?? [])].map((n) => starters[n]).find(Boolean);
+  const e: Entry = found.examples.length || !own ? found : {
+    ...found,
+    examples: [{
+      object: found.name, index: 0, starter: true, code: own.code, patch: own.patch, objects: [found.name],
+      title: 'A starting point',
+      note: `No worked example yet. This code places ${found.name} in a patch, ready to connect to other objects.`,
+    }],
+  };
   const r = refdocs?.[e.name];
   if (!r) return { ...e, messages: [] };
   const portsOf = (ours: Entry['inlets'], theirs: RefPort[]) => (vague(ours) && !vague(theirs) ? theirs : ours);
@@ -239,7 +255,8 @@ function showPanel(name: string, index: number): void {
     ${entry.description ? `<h3>About</h3><p class="desc">${esc(entry.description)}</p>` : ''}
     ${portsHtml(entry)}
     ${messagesHtml(entry)}`;
-  const silent = example ? silentReason(entry.name, example.patch) : null;
+  const starter = !!example?.starter;
+  const silent = example && !starter ? silentReason(entry.name, example.patch) : null;
   const viewTab = (v: Stage, label: string) =>
     `<button class="view-tab${v === stageView ? ' on' : ''}" role="tab" data-view="${v}" aria-selected="${v === stageView}">${label}</button>`;
   panel.innerHTML = `
@@ -255,10 +272,11 @@ function showPanel(name: string, index: number): void {
       </div>
       <div class="bar">
         ${entry.examples.length > 1 ? `<div class="tabs" title="Examples">${tabs}</div>` : ''}
-        <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
-        <label class="volume" title="Volume"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>
+        ${starter ? '<span class="bar-gap"></span>' : `<canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
+        <label class="volume" title="Volume"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>`}
         <div class="buttons">
-          <button class="play" title="Play / stop (Ctrl+Enter or ⌘+Enter)">▶</button>
+          ${starter ? '<button class="play run" title="Run the code and draw its patch (Ctrl+Enter or ⌘+Enter)">Run</button>'
+            : '<button class="play" title="Play / stop (Ctrl+Enter or ⌘+Enter)">▶</button>'}
           <button class="reset" title="Undo your edits">↺</button>
           <button class="copy" title="Copy the code">⧉</button>
           <button class="studio" title="Open this patch in MaxPyStudio">↗</button>
@@ -323,18 +341,19 @@ function showPanel(name: string, index: number): void {
       if (expanded?.key === key) expanded.showCode(text);
     },
   });
-  stopScope = mountScope(panel.querySelector('.scope') as HTMLCanvasElement, () => entry.color, () => playing() === key);
+  const scope = panel.querySelector('.scope') as HTMLCanvasElement | null;
+  if (scope) stopScope = mountScope(scope, () => entry.color, () => playing() === key);
 
-  const vol = panel.querySelector('.volume input') as HTMLInputElement;
-  vol.value = String(getVolume());
-  vol.addEventListener('input', () => {
-    setVolume(Number(vol.value));
+  const vol = panel.querySelector('.volume input') as HTMLInputElement | null;
+  if (vol) vol.value = String(getVolume());
+  vol?.addEventListener('input', () => {
+    setVolume(Number(vol!.value));
     try { localStorage.setItem('reference-volume', vol.value); } catch { /* private mode: just don't remember */ }
   });
 
   const playBtn = panel.querySelector('.play') as HTMLButtonElement;
   const syncButton = () => {
-    playBtn.textContent = playing() === key ? '■' : '▶';
+    if (!starter) playBtn.textContent = playing() === key ? '■' : '▶';
     pane?.refreshWidgets();
   };
   syncButton();
@@ -362,6 +381,13 @@ function showPanel(name: string, index: number): void {
       }
       showWarnings(found);
       shown.patch = patch;
+      if (example!.starter) {
+        // One object on its own makes no sound: running a starter only builds it.
+        if (playing()) await stop();
+        setStatus(`Built: the patch is under Patch.${found.length ? ` maxpylang's checks found ${found.length === 1 ? 'a problem' : `${found.length} problems`}:` : ''}`,
+          found.length ? 'warn-status' : 'ok');
+        return;
+      }
       const silent = silentReason(entry!.name, patch);
       if (silent) {
         // Graph-only: the patch is real maxpylang output, but the browser can't run part of it.

@@ -104,6 +104,11 @@ npm run dev                             # http://localhost:5173
 `build_examples.py` needs a Python with this repo's `maxpylang` installed
 (`pip install -e ..`).
 
+An object with no example yet gets a starter in its place (`src/generated/starters.json`, also
+built by `build_examples.py`): a few lines of maxpylang that place it, with any arguments it
+requires, and the patch they make. Its panel has the same Reference / Code / Patch tabs, and **Run**
+in place of ▶, since one object on its own makes no sound.
+
 Every object's panel also shows Max's own reference (summary, description, inlets, outlets,
 arguments and the messages it accepts) from `content/refdocs.json`, so objects with no
 example still have their basic documentation. That file is built from Max's reference pages,

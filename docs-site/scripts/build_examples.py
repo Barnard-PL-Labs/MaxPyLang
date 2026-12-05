@@ -24,6 +24,7 @@ src/generated/wheel.json.
 Writes src/generated/examples.json, plus two files the page uses for every entry:
   stubs.json  Max object name -> Python name in maxpylang.objects ("cycle~": "cycle_tilde")
   known.json  objects maxpylang can place, with the arguments it requires
+and starters.json: for every object with no example, a few lines that place it and its patch.
 """
 
 import ast
@@ -176,6 +177,83 @@ def parse_docstring(source):
     return lines[0].strip(), " ".join(line.strip() for line in lines[1:]).strip()
 
 
+# Values for the arguments some objects require, so a starter places a working object.
+ARG_VALUES = {"host": "localhost", "port": 7400, "expression": "$i1 + 1", "name": "myname"}
+# Objects whose argument has a grammar of its own.
+OBJECT_ARGS = {"if": ["$i1 > 0 then bang"]}
+
+
+def placeholder(arg):
+    """A plain value for a required argument, by its name or else its type."""
+    name, types = arg.get("name") or "", arg.get("type") or []
+    for key, value in ARG_VALUES.items():
+        if key in name.lower():
+            return value
+    if "int" in types:
+        return 1
+    if "float" in types or "number" in types:
+        return 1.0
+    if "list" in types:
+        return "1 2 3"
+    return "myname"
+
+
+def required_args(name):
+    path = next((ROOT / "maxpylang" / "data" / "OBJ_INFO").glob(f"*/{name}.json"), None)
+    if path is None:
+        return []
+    args = json.loads(path.read_text()).get("args", {})
+    if isinstance(args, str):
+        args = ast.literal_eval(args)
+    return [a for a in args.get("required", []) if isinstance(a, dict)]
+
+
+def starter_source(name, stub, ins=1, outs=1):
+    """A few lines that place one object, with the arguments it needs, ready to connect."""
+    values = OBJECT_ARGS.get(name) or [placeholder(a) for a in required_args(name)]
+    if stub and not any(isinstance(v, str) and " " in v for v in values):
+        call = f"{stub}({', '.join(repr(v) for v in values)})" if values else stub
+        lines = [f"from maxpylang.objects import {stub}", "", "patch = mp.MaxPatch()",
+                 f"obj = patch.place({call})[0]"]
+    else:
+        text = " ".join([name] + [str(v) for v in values])
+        lines = ["", "patch = mp.MaxPatch()", f"obj = patch.place({text!r})[0]"]
+    return "\n".join(["import maxpylang as mp", *lines,
+                      ("# connect it: patch.connect((obj.outs[0], other.ins[0]))" if outs else
+                       "# connect it: patch.connect((other.outs[0], obj.ins[0]))" if ins else
+                       "# it has no inlets or outlets: it works on its own"),
+                      f"patch.save({(stub or 'patch')!r})", ""])
+
+
+def starters(examples, stubs):
+    """A starting point for every object with no example: code that places it, and its patch.
+
+    The page shows these where an example would be (Code and Patch tabs), so every object
+    has the same panel. A lone object can't make sound, so these are never played, and a
+    starter that maxpylang can't build is left out (the object then shows its reference only).
+    """
+    have = {e["object"] for e in examples}
+    alias = aliases()
+    out, skipped = {}, []
+    for name in sorted(known_objects()):
+        if name in alias or name in have or any(alias.get(o) == name for o in have):
+            continue
+        source = starter_source(name, stubs.get(name))
+        try:
+            patch, problems = compile_example(source)
+        except Exception as exc:
+            skipped.append(f"{name} ({type(exc).__name__})")
+            continue
+        if patch is None or any(p.startswith(("UnknownObjectWarning", "ConnectionWarning")) for p in problems):
+            skipped.append(name)
+            continue
+        box = patch["patcher"]["boxes"][0]["box"]
+        # The hint under the object names a cord it can really take.
+        source = starter_source(name, stubs.get(name), box.get("numinlets", 0), box.get("numoutlets", 0))
+        out[name] = {"code": source, "patch": patch}
+    return out, skipped
+
+
 def build_wheel():
     """A wheel of this checkout's maxpylang, for Python in the browser."""
     dest = SITE / "public" / "py"
@@ -274,6 +352,9 @@ def main():
     (OUT / "stubs.json").write_text(json.dumps(stubs, indent=1, sort_keys=True))
     (OUT / "known.json").write_text(json.dumps(known_objects(), indent=1, sort_keys=True))
     (OUT / "digests.json").write_text(json.dumps(digests(), indent=1, sort_keys=True))
+    starter, skipped = starters(examples, stubs)
+    (OUT / "starters.json").write_text(json.dumps(starter, separators=(",", ":"), sort_keys=True))
+    print(f"{len(starter)} starters for objects with no example" + (f"; {len(skipped)} left out: {' '.join(skipped)}" if skipped else ""))
     # playlist~ in the browser fetches its sounds from <site>/samples/ (web's drum kit).
     samples = SITE / "public" / "samples"
     shutil.rmtree(samples, ignore_errors=True)

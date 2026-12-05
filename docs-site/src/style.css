@@ -317,6 +317,8 @@ code { font-family: var(--mono); }
   background: var(--window); color: var(--ink);
 }
 .buttons button:hover, .expanded header button:hover { border-color: var(--ink); }
+.bar-gap { flex: 1; }
+.buttons .play.run { width: auto; padding: 0 14px; font: 500 13px var(--sans); }
 .buttons .play, .expanded header .play { width: 46px; background: var(--ink); color: var(--window); border-color: var(--ink); }
 .buttons .play:hover, .expanded header .play:hover { background: transparent; color: var(--ink); }
 /* The example's title on its own line, then what it does, in a calmer size. */

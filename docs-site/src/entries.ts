@@ -26,6 +26,8 @@ export interface Example {
   code: string;
   objects: string[];
   patch: unknown;
+  /** Not a worked example: a few lines that place the object (build_examples.py, starters). */
+  starter?: boolean;
 }
 
 export interface Port {
