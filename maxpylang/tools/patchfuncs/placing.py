@@ -21,6 +21,9 @@ from __future__ import annotations
 
 import copy
 import random
+
+import numpy as np
+
 from maxpylang.maxobject import MaxObject
 
 # for user usage
