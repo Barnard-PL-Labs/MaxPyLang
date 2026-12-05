@@ -5,17 +5,17 @@ example you can play, edit and run in the browser.
 
 The page has two parts, and shows the categories once as tiles and once as the list:
 
-1. **The landing** (`src/landing.ts`): a dark window in the middle of the screen introducing
-   MaxPyLang, over a soft patchwork of the categories' colours. Scrolling zooms the view out; the
-   patchwork sharpens into one tile per category, with its drawing (`src/icons.ts`), until the
-   window is one tile in a mosaic of the 14 main categories, big and small tiles laid out by hand
-   (the rest are in the list below); as a tile it shows the
-   MaxPyLang fish standing in a little light-blue water (`src/assets/`). The zoom eases toward the
-   scroll position, so a mouse wheel's jumps become a glide in either direction. The window's text
-   is scaled back by the zoom, so it is always drawn at its real size and stays sharp. A tile turns to
-   its colour at full strength and redraws its drawing on hover, and opens its category in the list on click. "Open the
-   docs" skips straight to the docs, and a link to an object (`#objects/...`) starts there. With
-   "reduce motion" the landing shows the finished mosaic.
+1. **The landing** (`src/landing.ts`): a light window, nearly the screen's width, introducing
+   MaxPyLang over a soft patchwork of the categories' colours. It has two states and nothing in
+   between: one scroll, swipe or key press at the top plays the whole zoom out, and the
+   patchwork sharpens into a mosaic of the 14 main categories (big and small tiles laid out by
+   hand, drawings in `src/icons.ts`; the rest are in the list below), with the window as one
+   tile showing the MaxPyLang fish standing in a little water (`src/assets/`). Only then does the
+   page scroll on into the docs; scrolling back up past the top zooms in again. The window's
+   text is scaled back by the zoom, so it is always drawn at its real size and stays sharp. A
+   tile turns to its colour at full strength and redraws its drawing on hover, and opens its
+   category in the list on click. "Open the docs" zooms out and goes to the docs, and a link to
+   an object (`#objects/...`) starts there. With "reduce motion" the switch is instant.
 2. **The docs**: the header, then the list of objects by category beside the object's panel.
 
 The page lists exactly the objects maxpylang can place by name (`src/generated/known.json`):

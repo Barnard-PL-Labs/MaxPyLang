@@ -64,7 +64,7 @@ function openCategory(name: string): void {
 // The landing above the docs (landing.ts). A link straight to an object skips it.
 const docsTop = app.querySelector('header.top') as HTMLElement;
 const toDocs = (smooth = true) => window.scrollTo({ top: docsTop.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
-mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), openCategory, () => toDocs());
+const zoomOut = mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), (name) => openCategory(name), () => toDocs());
 
 function totalObjects(): number {
   return categories().reduce((n, c) => n + c.entries.length, 0);
@@ -420,5 +420,5 @@ if (saved !== null) setVolume(saved);
 
 renderList();
 window.addEventListener('hashchange', onRoute);
-if (/^#objects\//.test(location.hash)) { history.scrollRestoration = 'manual'; toDocs(false); }
+if (/^#objects\//.test(location.hash)) { history.scrollRestoration = 'manual'; void zoomOut(true); toDocs(false); }
 onRoute();

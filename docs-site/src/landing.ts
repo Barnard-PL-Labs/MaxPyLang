@@ -40,7 +40,7 @@ const BOX = { wide: '2/3/4/5', narrow: '3/2/7/4' };
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
-export function mountLanding(stage: HTMLElement, cats: Category[], total: number, onPick: (category: string) => void, toDocs: () => void): void {
+export function mountLanding(stage: HTMLElement, cats: Category[], total: number, onPick: (category: string) => void, toDocs: () => void): (instant?: boolean) => Promise<void> {
   const byName = new Map(cats.map((c) => [c.name, c]));
   const shown = TILES.flatMap(([name, wide, narrow]) => {
     const c = byName.get(name);
@@ -91,15 +91,17 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   const tileEls = [...stage.querySelectorAll('.w-tile')] as HTMLElement[];
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-  // How much to scale the world so the box fills the screen, and how far each tile is from the
-  // box (tiles nearer the box fill first).
+  // How much to scale the world so the window fills the screen, how much wider than its tile
+  // the window starts (so the opening view uses the screen's width), and how far each tile is
+  // from the window (tiles nearer it fill first).
   let start = 1;
   let delays: number[] = [];
   const measure = () => {
     world.style.transform = 'none';
     world.style.setProperty('--g', '1');
     const v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
-    start = Math.max(1, Math.min((v.width * 0.82) / b.width, (v.height * 0.84) / b.height));
+    start = Math.max(1, Math.min((v.width * 0.9) / b.width, (v.height * 0.86) / b.height));
+    world.style.setProperty('--bleed', `${Math.max(0, ((v.width * 0.9) / start - b.width) / 2)}px`);
     const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     const far = Math.hypot(v.width, v.height) / 2;
     delays = tileEls.map((t) => {
@@ -109,25 +111,11 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     draw();
   };
 
-  // p: 0 at the top of the page, 1 once the stage has scrolled through.
-  const progress = () => {
-    const span = stage.offsetHeight - window.innerHeight;
-    return span > 0 ? clamp(-stage.getBoundingClientRect().top / span) : 1;
-  };
-
-  // The picture follows the scroll a little behind, easing toward it, so each notch of a mouse
-  // wheel (which jumps the page) becomes a glide, in either direction.
-  let raf = 0;
-  let eased = still ? 1 : progress();
+  // Two states, as on a brand site: zoomed in on the window (0) or zoomed out to the mosaic (1),
+  // and never in between. A scroll, swipe or key at the top of the page plays the whole move
+  // from one to the other; only once zoomed out does the page scroll on into the docs.
+  let z = 0, state = 0, animating = false, lockedUntil = 0;
   const draw = () => {
-    cancelAnimationFrame(raf); // one loop at a time, however draw was called
-    raf = 0;
-    const target = still ? 1 : progress();
-    eased += (target - eased) * 0.14;
-    if (Math.abs(target - eased) < 0.0004) eased = target;
-    else raf = requestAnimationFrame(draw);
-    const p = eased;
-    const z = ease(clamp((p - 0.08) / 0.72)); // the zoom runs from 8% to 80% of the stage
     const s = Math.pow(start, 1 - z); // even steps in zoom, as a camera pulls back
     world.style.transform = `scale(${s})`;
     world.style.setProperty('--s', String(s));
@@ -143,18 +131,84 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     });
     stage.classList.toggle('zoomed', z > 0.95);
   };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
+  const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const go = (to: 0 | 1): Promise<void> => new Promise((done) => {
+    state = to;
+    if (still) { z = to; draw(); done(); return; }
+    animating = true;
+    const from = z, t0 = performance.now(), ms = 1100 * Math.abs(to - from) + 1;
+    const step = (now: number) => {
+      const k = clamp((now - t0) / ms);
+      z = from + (to - from) * inOut(k);
+      draw();
+      if (k < 1) requestAnimationFrame(step);
+      else { animating = false; lockedUntil = performance.now() + 700; done(); }
+    };
+    requestAnimationFrame(step);
+  });
+
+  const atTop = () => window.scrollY <= 1;
+  let pull = 0, pullAt = 0, topSince = atTop() ? 0 : Infinity;
+  window.addEventListener('wheel', (e) => {
+    if (animating || performance.now() < lockedUntil) { if (atTop()) e.preventDefault(); return; }
+    if (!atTop()) return;
+    if (state === 0) {
+      e.preventDefault();
+      if (e.deltaY > 2) void go(1);
+    } else if (e.deltaY < 0 && performance.now() - topSince > 400) {
+      // Back up past the top: zoom in again, after a deliberate pull (not a fling's leftovers).
+      if (performance.now() - pullAt > 250) pull = 0;
+      pull += e.deltaY; pullAt = performance.now();
+      if (pull < -40) { e.preventDefault(); pull = 0; void go(0); }
+    }
+  }, { passive: false });
+
+  let touchY = 0;
+  window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (!atTop()) return;
+    const dy = touchY - e.touches[0].clientY; // > 0: swiping up, to go down the page
+    if (animating) { e.preventDefault(); return; }
+    if (state === 0 && dy > 0) { e.preventDefault(); if (dy > 30) void go(1); }
+    else if (state === 1 && dy < -60 && performance.now() > lockedUntil) { e.preventDefault(); void go(0); }
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (!atTop() || animating || (e.target as HTMLElement).closest?.('input, textarea, .cm-editor')) return;
+    const down = ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key);
+    const up = ['ArrowUp', 'PageUp', 'Home'].includes(e.key);
+    if (state === 0 && down) { e.preventDefault(); void go(1); }
+    else if (state === 1 && up) { e.preventDefault(); void go(0); }
+  });
+
+  window.addEventListener('scroll', () => {
+    if (atTop()) { if (topSince === Infinity) topSince = performance.now(); }
+    else {
+      topSince = Infinity;
+      // Got below the landing some other way (the scroll bar, a link): be zoomed out there.
+      if (state === 0 && !animating) { state = 1; z = 1; draw(); }
+    }
+  }, { passive: true });
+
+  if (!atTop()) { state = 1; z = 1; }
   measure();
-  window.addEventListener('scroll', ask, { passive: true });
   window.addEventListener('resize', measure);
   document.fonts?.ready.then(measure);
 
-  stage.querySelector('.w-go')!.addEventListener('click', toDocs);
+  // "Open the docs" plays the zoom out first, then scrolls down to the docs.
+  stage.querySelector('.w-go')!.addEventListener('click', () => { void go(1).then(toDocs); });
   // Once the window is a tile, the whole tile opens the docs.
   box.addEventListener('click', (e) => { if (stage.classList.contains('zoomed') && !(e.target as HTMLElement).closest('a')) toDocs(); });
   stage.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest('.w-tile') as HTMLElement | null;
     if (t?.dataset.cat && Number(t.style.getPropertyValue('--f')) > 0.5) onPick(t.dataset.cat);
   });
+
+  /** Zoom out (playing the move unless told not to). */
+  return (instant = false) => {
+    if (state === 1 && z === 1) return Promise.resolve();
+    if (instant) { state = 1; z = 1; draw(); return Promise.resolve(); }
+    return go(1);
+  };
 }

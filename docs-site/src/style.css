@@ -24,7 +24,7 @@ a { color: var(--link); text-underline-offset: 2px; }
 code { font-family: var(--mono); }
 
 /* ---------- Landing: a box in the middle that zooms out into a mosaic (landing.ts) ---------- */
-.stage { position: relative; height: 320vh; }
+.stage { position: relative; height: 100vh; }
 .stage-view { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--paper); }
 .world {
   --g: 0; --s: 1;
@@ -54,7 +54,10 @@ code { font-family: var(--mono); }
 /* Hover: the tile's own colour at full strength (no grey mixed in, which turned yellows brown). */
 .stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: var(--cat); color: color-mix(in srgb, var(--cat) 30%, #141414); outline: none; }
 .stage.zoomed .w-tile:hover .tile-icon path { animation: redraw 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
-.w-box { grid-area: var(--box); position: relative; z-index: 1; background: #fffefb; color: #161616; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 50px rgba(40,40,60,.14); }
+.w-box { grid-area: var(--box); position: relative; z-index: 1;
+  /* Wider than its tile while zoomed in (--bleed, set by landing.ts), its tile's width once out. */
+  margin-inline: calc(var(--bleed, 0px) * (var(--g) - 1));
+  background: #fffefb; color: #161616; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 50px rgba(40,40,60,.14); }
 .stage.zoomed .w-box { cursor: pointer; }
 .stage.zoomed .w-full { visibility: hidden; }
 /* Scaled back by the world's zoom, so the text inside is drawn at its real size. */
@@ -101,9 +104,6 @@ code { font-family: var(--mono); }
 .w-fish { z-index: 1; }
 .w-water { z-index: 2; mix-blend-mode: multiply; }
 .stage.zoomed .w-box:hover .w-open { text-decoration: underline; text-underline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) {
-  .stage { height: 100vh; }
-}
 @media (max-width: 700px) {
   .world { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); }
   .w-tile { padding: 8px; }
