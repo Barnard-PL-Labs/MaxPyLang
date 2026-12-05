@@ -62,7 +62,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <h1 class="w-title">maxpylang</h1>
               <p class="w-kicker">Max patches, written in Python</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
-              <p class="w-text">Write Max patches in Python. A script places and connects objects, then saves a patch you open in Max.</p>
+              <p class="w-text">Describe a patch in a short Python script: place objects, connect them, and save. maxpylang writes the <code>.maxpat</code> file, ready to open in Max.</p>
               <p class="w-links">
                 <button class="w-go" type="button">Open the docs →</button>
                 <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
