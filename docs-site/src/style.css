@@ -125,7 +125,7 @@ code { font-family: var(--mono); }
 }
 
 /* Header: the links share the full width as equal cells, divided by hairlines. */
-.top { border-bottom: 1px solid var(--rule); }
+.top { margin-top: clamp(56px, 6vw, 88px); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); } /* the same room above the links as below them */
 .top nav { display: grid; grid-template-columns: repeat(6, 1fr); }
 .top nav a {
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 22px 12px;
