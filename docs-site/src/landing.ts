@@ -133,8 +133,10 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     world.style.transform = `scale(${s})`;
     world.style.setProperty('--s', String(s));
     world.style.setProperty('--g', String(z));
-    // The full introduction while the window is big, the short one once it is a tile.
-    world.style.setProperty('--full', String(clamp((0.8 - z) / 0.35)));
+    // The full introduction while the window is big, the short one once it is a tile: one fades
+    // out completely before the other fades in, so they never show on top of each other.
+    world.style.setProperty('--full', String(clamp((0.5 - z) / 0.25)));
+    world.style.setProperty('--compact', String(clamp((z - 0.6) / 0.25)));
     tileEls.forEach((t, i) => {
       const f = ease(clamp((z - delays[i]) / 0.45));
       t.style.setProperty('--f', f.toFixed(3));

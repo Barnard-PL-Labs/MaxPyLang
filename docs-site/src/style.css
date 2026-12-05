@@ -82,7 +82,7 @@ code { font-family: var(--mono); }
 .w-go:hover, .w-go:focus-visible { background: transparent; color: #161616; outline: none; }
 .w-compact {
   position: absolute; inset: 0; padding: 30px 36px 34px; display: flex; flex-direction: column; gap: 6px;
-  opacity: calc(1 - var(--full, 1)); pointer-events: none;
+  opacity: var(--compact, 0); pointer-events: none;
 }
 .w-compact .w-title { font: 600 26px/1 var(--display); }
 .w-compact .w-kicker { margin: 0; font-size: 12px; }
