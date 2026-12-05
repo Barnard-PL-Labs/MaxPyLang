@@ -189,7 +189,7 @@ function showPanel(name: string, index: number): void {
     <p class="digest">${esc(entry.digest)}</p>
     ${example ? `
       <div class="views" role="tablist" aria-label="Show">${viewTab('patch', 'Patch')}${viewTab('code', 'Code')}${viewTab('ref', 'Reference')}</div>
-      <div class="stage">
+      <div class="ex-stage">
         <div class="view" data-view="patch" role="tabpanel"><div class="patch-host" aria-label="The example's patch"></div></div>
         <div class="view" data-view="code" role="tabpanel"><div class="editor"></div></div>
         <div class="view ref" data-view="ref" role="tabpanel">${reference}</div>

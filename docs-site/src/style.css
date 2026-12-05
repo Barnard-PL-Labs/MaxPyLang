@@ -284,7 +284,7 @@ code { font-family: var(--mono); }
 }
 .view-tab:hover { color: var(--ink); }
 .view-tab.on { color: var(--ink); background: var(--code-bg); border-color: var(--rule); position: relative; top: 1px; }
-.stage {
+.ex-stage {
   height: clamp(230px, calc(100vh - 420px), 440px); border: 1px solid var(--rule); background: var(--code-bg);
   position: relative; overflow: hidden;
 }
