@@ -249,8 +249,13 @@ code { font-family: var(--mono); }
   background: var(--window); border-top: 3px solid var(--c);
   box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(40,40,60,.06);
   --pad-top: clamp(20px, 2.2vw, 32px); --pad-side: clamp(22px, 3vw, 44px);
-  padding: var(--pad-top) var(--pad-side) 40px;
+  padding: var(--pad-top) var(--pad-side);
+  /* As tall as the screen allows: the example's box takes whatever room the rest leaves, so
+     the space above the title and below the last line stay equal. */
+  display: flex; flex-direction: column; height: calc(100vh - 32px);
 }
+.panel[hidden] { display: none; }
+.panel > * { flex: none; }
 /* A band of the panel's paper that stays at its top as it scrolls, so the text never runs up
    against the coloured rule. It sits in the top padding, so nothing moves before you scroll. */
 .panel::before {
@@ -289,7 +294,7 @@ code { font-family: var(--mono); }
 .view-tab:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
 .view-tab.on { color: var(--ink); border-bottom-color: var(--c, var(--ink)); }
 .ex-stage {
-  height: clamp(230px, calc(100vh - 420px), 440px); border: 1px solid var(--rule); background: var(--code-bg);
+  flex: 1 1 auto; min-height: 230px; border: 1px solid var(--rule); background: var(--code-bg);
   position: relative; overflow: hidden;
 }
 .view { display: none; height: 100%; }
@@ -353,7 +358,8 @@ code { font-family: var(--mono); }
   .top nav a.gh span { width: 20px; height: 20px; }
   .top nav a.home span { width: 20px; height: 20px; }
   .layout { padding: 16px 16px 48px; grid-template-columns: minmax(0, 1fr); }
-  .panel { position: relative; max-height: none; order: -1; } /* relative: keeps the close button inside it */
+  .panel { position: relative; max-height: none; height: auto; order: -1; } /* relative: keeps the close button inside it */
+  .panel .ex-stage { flex: none; height: clamp(260px, 55vh, 440px); }
   .volume input { width: 56px; }
   .buttons button { width: 30px; }
   .buttons .play { width: 40px; }
