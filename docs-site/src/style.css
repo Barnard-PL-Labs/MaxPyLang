@@ -147,8 +147,12 @@ code { font-family: var(--mono); }
 
 .layout {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 5vw, 88px);
-  padding: clamp(56px, 6vw, 88px) clamp(32px, 4vw, 64px) 96px; max-width: 1500px; margin: 0 auto; align-items: start;
+  padding: clamp(56px, 6vw, 88px) clamp(32px, 4vw, 64px) 16px; max-width: 1500px; margin: 0 auto; align-items: start;
 }
+/* The room at the foot of the page is the list's, not the layout's: the sticky panel can only sit
+   within its row, so with the room outside the row it was pushed up, cut off, at the very bottom
+   of the page, and jumped back when opening a group made the page longer. */
+.list { padding-bottom: 80px; }
 .intro { font: 400 15.5px / 1.7 var(--sans); color: var(--body); max-width: 60ch; margin: 0 0 28px; }
 #search {
   width: 100%; max-width: 520px; margin: 0 0 36px; padding: 12px 14px; font: 15px var(--mono);
