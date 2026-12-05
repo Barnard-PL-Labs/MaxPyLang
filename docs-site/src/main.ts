@@ -42,6 +42,9 @@ app.innerHTML = `
   </header>
   <main class="layout">
     <section class="list">
+      <h2 class="list-title">Objects</h2>
+      <p class="kicker">${totalObjects().toLocaleString('en')} Max objects in ${categories().length} groups</p>
+      <p class="slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
       <p class="intro">
         Every Max object, grouped as on the front page. Click an object to see how to place it, then press ▶ to hear the example. Every example is real
         maxpylang code: edit it and run it again.
@@ -177,6 +180,7 @@ function showPanel(name: string, index: number): void {
     <a class="close" href="#" title="Close">✖</a>
     <h2 class="name">${esc(entry.name)}</h2>
     <p class="digest">${esc(entry.digest)}</p>
+    <p class="slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
     <h3>Usage</h3>
     ${usageHtml(entry)}
     ${example ? `
