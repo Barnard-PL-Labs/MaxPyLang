@@ -168,10 +168,10 @@ export function categories(): Category[] {
     entries: rest.filter(pick).sort(byName).map((o) => entryFor(o.info, o.name, name, color)),
   });
   out.push(group('Multichannel', '#c26b95',
-    'One box, many channels. Here they play as one channel.',
+    'One box, many channels. In this browser they play as one channel.',
     (o) => o.name.startsWith('mc.')));
   out.push(group('Other objects', '#a9a59c',
-    'Everything else. Most play only in Max.',
+    'Everything else maxpylang can place. Most play only in Max.',
     (o) => !o.name.startsWith('mc.')));
   cache = out;
   return out;

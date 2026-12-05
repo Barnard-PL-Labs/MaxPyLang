@@ -44,7 +44,7 @@ app.innerHTML = `
   </header>
   <main class="layout">
     <section class="list">
-      <p class="intro">Every object maxpylang can place. Click one to see its code, then press ▶ to hear it.</p>
+      <p class="intro">maxpylang can place ${totalObjects().toLocaleString('en-US')} Max objects, grouped below by what they do: sound sources, effects, timing and control, MIDI, interface and more. Click an object to see its usage and an example you can play, edit and run. (For more, see the <a href="${BASE}guide/getting-started.html">getting started guide</a>, the <a href="${BASE}tutorial.html">tutorial</a> or the <a href="${BASE}API/API.html">API reference</a>.)</p>
       <input id="search" type="search" placeholder="Search objects (cycle~, filter, metro…)" autocomplete="off" />
       <div id="cats"></div>
     </section>

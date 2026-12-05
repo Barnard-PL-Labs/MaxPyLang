@@ -28,7 +28,7 @@
     {
       "name": "Output",
       "color": "#cb4d4d",
-      "blurb": "Where sound leaves the patch. Here, use ezdac~.",
+      "blurb": "Where sound leaves the patch. In this browser, only ezdac~ plays.",
       "objects": [
         "ezdac~",
         "gain~"
@@ -123,7 +123,7 @@
     {
       "name": "Samples",
       "color": "#6dcb4d",
-      "blurb": "Recorded sound. Files don't load here.",
+      "blurb": "Play and record sound in buffers. Sound files don't load in this browser.",
       "objects": [
         "playlist~",
         "buffer~",
@@ -347,7 +347,7 @@
     {
       "name": "Random",
       "color": "#4d4dcb",
-      "blurb": "Chance and variation.",
+      "blurb": "Random numbers, walks and choices.",
       "objects": [
         "random",
         "drunk",
@@ -358,7 +358,7 @@
     {
       "name": "MIDI",
       "color": "#6d4dcb",
-      "blurb": "Notes and controllers.",
+      "blurb": "Notes and controllers, in and out.",
       "objects": [
         "makenote",
         "stripnote",
@@ -374,7 +374,7 @@
     {
       "name": "Interface",
       "color": "#8c4dcb",
-      "blurb": "Knobs, sliders and buttons, played from the patch.",
+      "blurb": "Knobs, sliders, buttons and number boxes you click and drag.",
       "objects": [
         "slider",
         "dial",
