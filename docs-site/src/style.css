@@ -425,6 +425,8 @@ code { font-family: var(--mono); }
 /* Quieter controls: only ▶ is a solid button; the rest are bare icons until hovered, and the
    patch's zoom buttons show while the pointer is over the patch. */
 .buttons button:not(.play) { border-color: transparent; color: var(--muted); }
+.buttons button:focus { outline: none; }
+.buttons button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .buttons button:not(.play):hover { border-color: var(--rule); color: var(--ink); }
 .status:empty { display: none; }
 @media (hover: hover) {

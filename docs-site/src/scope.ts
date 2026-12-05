@@ -23,21 +23,18 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
 
     const a = analyser();
     if (a && active()) {
-      g.fillStyle = '#141414';
-      g.beginPath();
-      g.roundRect(0, 0, w, h, 3);
-      g.fill();
-      // spectrum: low frequencies on the left, on a log-ish scale
+      // In the page's own look: no backdrop; a faint spectrum in the category's colour, and
+      // the wave as a thin ink line over it.
       a.getByteFrequencyData(freq);
-      const shift = (performance.now() / 1000 * 30) % 360;
-      const bars = 96;
+      const bars = 64;
+      g.fillStyle = color();
+      g.globalAlpha = 0.28;
       for (let i = 0; i < bars; i++) {
         const bin = Math.floor(Math.pow(i / bars, 2) * (freq.length - 1));
         const v = freq[bin] / 255;
-        const x = (i / bars) * w;
-        g.fillStyle = `hsla(${(shift + (i / bars) * 360) % 360}, 95%, 58%, ${0.25 + 0.45 * v})`;
-        g.fillRect(x, h - v * h, w / bars - 1, v * h);
+        g.fillRect((i / bars) * w, h - v * h, w / bars - 1, v * h);
       }
+      g.globalAlpha = 1;
       // waveform, started at an upward zero crossing so it stands still
       a.getFloatTimeDomainData(time);
       let start = 0;
@@ -48,14 +45,10 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
       // Scale quiet sounds up so their shape is visible; the spectrum shows true level.
       let peak = 0;
       for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(time[start + i]));
-      const gain = 0.9 / Math.max(peak, 0.05);
-      // The wave in a rainbow that drifts with time, glowing.
-      const grad = g.createLinearGradient(0, 0, w, 0);
-      for (let i = 0; i <= 6; i++) grad.addColorStop(i / 6, `hsl(${(shift + i * 60) % 360}, 95%, 62%)`);
-      g.strokeStyle = grad;
-      g.shadowColor = color();
-      g.shadowBlur = 8;
-      g.lineWidth = 2.5;
+      const gain = 0.85 / Math.max(peak, 0.05);
+      g.strokeStyle = '#141414';
+      g.lineWidth = 1.5;
+      g.lineJoin = 'round';
       g.beginPath();
       for (let i = 0; i < n; i++) {
         const x = (i / (n - 1)) * w;
@@ -63,7 +56,6 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
         i ? g.lineTo(x, y) : g.moveTo(x, y);
       }
       g.stroke();
-      g.shadowBlur = 0;
     } else {
       // Silent: a flat line, the wave at rest.
       g.strokeStyle = '#cfcbc2';
