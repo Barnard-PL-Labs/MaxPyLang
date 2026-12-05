@@ -249,7 +249,7 @@ code { font-family: var(--mono); }
   background: var(--window); border-top: 3px solid var(--c);
   box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(40,40,60,.06);
   --pad-top: clamp(20px, 2.2vw, 32px); --pad-side: clamp(22px, 3vw, 44px);
-  padding: var(--pad-top) var(--pad-side) 36px;
+  padding: var(--pad-top) var(--pad-side) 40px;
 }
 /* A band of the panel's paper that stays at its top as it scrolls, so the text never runs up
    against the coloured rule. It sits in the top padding, so nothing moves before you scroll. */
@@ -285,7 +285,7 @@ code { font-family: var(--mono); }
 .view-tab:hover { color: var(--ink); }
 .view-tab.on { color: var(--ink); background: var(--code-bg); border-color: var(--rule); position: relative; top: 1px; }
 .ex-stage {
-  height: clamp(230px, calc(100vh - 420px), 440px); border: 1px solid var(--rule); background: var(--code-bg);
+  height: clamp(230px, calc(100vh - 460px), 440px); border: 1px solid var(--rule); background: var(--code-bg);
   position: relative; overflow: hidden;
 }
 .view { display: none; height: 100%; }
@@ -298,7 +298,7 @@ code { font-family: var(--mono); }
 .view.ref { overflow: auto; padding: 4px 18px 18px; background: var(--window); }
 .view.ref h3:first-child { margin-top: 14px; }
 .scope { display: block; width: 100%; height: 44px; background: #111; border: 1px solid var(--rule); border-top: 0; }
-.bar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
+.bar { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
 .tabs { display: flex; gap: 4px; }
 .tab { font: 13px var(--mono); padding: 3px 9px; color: var(--muted); text-decoration: none; border: 1px solid var(--hair); }
 .tab:hover { color: var(--ink); border-color: var(--rule); }
@@ -314,9 +314,11 @@ code { font-family: var(--mono); }
 .buttons button:hover, .expanded header button:hover { border-color: var(--ink); }
 .buttons .play, .expanded header .play { width: 46px; background: var(--ink); color: var(--window); border-color: var(--ink); }
 .buttons .play:hover, .expanded header .play:hover { background: transparent; color: var(--ink); }
-.ex-title { margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--body); }
+/* The example's title on its own line, then what it does, in a calmer size. */
+.ex-title { margin: 22px 0 0; max-width: 64ch; font-size: 14.5px; line-height: 1.65; color: var(--body); }
+.ex-title b { display: block; margin-bottom: 4px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
 .editor { background: var(--code-bg); border: 1px solid var(--hair); }
-.status { margin: 8px 0 0; font-size: 13.5px; min-height: 1.4em; color: var(--muted); }
+.status { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 13px; min-height: 1.4em; color: var(--muted); }
 .status.error { color: #a1001a; font-family: var(--mono); font-size: 13px; }
 .status.ok { color: #2c6a3f; }
 .status.warn-status { color: #7a4a00; }
