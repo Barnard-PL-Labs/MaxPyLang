@@ -40,8 +40,9 @@ export function mountScope(canvas: HTMLCanvasElement, _color: () => string, acti
       for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(time[start + i]));
       // Room above and below, so a flattened wave (overdrive~, clip~) doesn't run along the edges.
       const gain = 0.7 / Math.max(peak, 0.05);
-      g.strokeStyle = '#141414';
-      g.lineWidth = 1.5;
+      // The selected object's box colour (style.css sets it as the canvas's `color`).
+      g.strokeStyle = getComputedStyle(canvas).color;
+      g.lineWidth = 2;
       g.lineJoin = 'round';
       g.beginPath();
       for (let i = 0; i < n; i++) {

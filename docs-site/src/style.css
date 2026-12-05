@@ -302,7 +302,7 @@ code { font-family: var(--mono); }
 .view.ref { overflow: auto; padding: 4px 18px 18px; background: var(--window); }
 .view.ref h3:first-child { margin-top: 14px; }
 /* The live picture of the sound, in the play bar's free space: a flat line until it plays. */
-.bar .scope { flex: 1; min-width: 40px; height: 34px; display: block; }
+.bar .scope { flex: 1; min-width: 40px; height: 34px; display: block; color: color-mix(in srgb, var(--c) 55%, #333); } /* the wave: the open object's box colour (.chip.active) */
 .bar { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
 .tabs { display: flex; gap: 4px; }
 .tab { font: 13px var(--mono); padding: 3px 9px; color: var(--muted); text-decoration: none; border: 1px solid var(--hair); }
