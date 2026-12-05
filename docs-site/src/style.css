@@ -60,7 +60,10 @@ code { font-family: var(--mono); }
   /* Wider than its tile while zoomed in (--bleed, set by landing.ts), its tile's width once out. */
   margin-inline: calc(var(--bleed, 0px) * (var(--g) - 1));
   background: #fffefb; color: #161616; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 50px rgba(40,40,60,.14); }
-.stage.zoomed .w-box { cursor: pointer; outline: 3px solid transparent; outline-offset: -3px; transition: outline-color 0.2s; }
+/* The outline is there, transparent, in both states: added only on zooming out, it would fade
+   in from the text colour and flash black. */
+.w-box { outline: 3px solid transparent; outline-offset: -3px; transition: outline-color 0.2s; }
+.stage.zoomed .w-box { cursor: pointer; }
 .stage.zoomed .w-box:hover { outline-color: var(--paper); }
 .stage.zoomed .w-full { visibility: hidden; }
 /* Scaled back by the world's zoom, so the text inside is drawn at its real size. */
@@ -141,18 +144,11 @@ code { font-family: var(--mono); }
 /* Header: the links share the full width as equal cells, divided by hairlines. */
 .top { border-bottom: 1px solid var(--rule); }
 .top nav { display: grid; grid-template-columns: 76px repeat(5, 1fr); }
-/* Home: a small square of the landing's patchwork with a house on it. */
+/* Home: a black house, filling its cell. */
 .top nav a.home { padding: 0; }
-.top nav a.home span {
-  position: relative; width: 34px; height: 34px; border-radius: 3px;
-  background: conic-gradient(from 90deg, #e3a5c5 0 25%, #e3c5a5 0 50%, #a5c5e3 0 75%, #a5e3c5 0);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); transition: transform .15s;
-}
-.top nav a.home span::after {
-  content: ""; position: absolute; inset: 8px; background: var(--ink);
-  -webkit-mask: var(--house) center / contain no-repeat; mask: var(--house) center / contain no-repeat;
-}
-.top nav a.home:hover span { transform: scale(1.08); }
+.top nav a.home span { width: 26px; height: 26px; background: var(--ink); transition: transform .15s;
+  -webkit-mask: var(--house) center / contain no-repeat; mask: var(--house) center / contain no-repeat; }
+.top nav a.home:hover span { transform: scale(1.1); }
 .top { --house: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 1.5 1 8.5h2.5V16h4.25v-4.75h2.5V16h4.25V8.5H17z'/%3E%3C/svg%3E"); }
 .top nav a {
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 22px 12px;
@@ -284,8 +280,7 @@ code { font-family: var(--mono); }
 @media (max-width: 900px) {
   .top nav a { padding: 14px 4px; font-size: 14px; }
   .top nav { grid-template-columns: 44px repeat(5, 1fr); }
-  .top nav a.home span { width: 26px; height: 26px; }
-  .top nav a.home span::after { inset: 6px; }
+  .top nav a.home span { width: 20px; height: 20px; }
   .layout { padding: 16px 16px 48px; grid-template-columns: minmax(0, 1fr); }
   .panel { position: relative; max-height: none; order: -1; } /* relative: keeps the close button inside it */
 }

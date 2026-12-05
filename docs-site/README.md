@@ -24,7 +24,7 @@ The page has two parts, and shows the categories once as tiles and once as the l
 2. **The docs**: the header, then the list of objects by category beside the object's panel.
    Back (or a reload) returns to the view you left: each history entry keeps how far down the
    page you were and which groups were open. In the bar of links, "Objects" goes to the list (scroll
-   up for the landing) and the patchwork square with a house on its left reloads the page at its top.
+   up for the landing) and the house on its left reloads the page at its top.
 
 The page lists exactly the objects maxpylang can place by name (`src/generated/known.json`):
 22 hand-made categories, then every other `mc.*` object under Multichannel and the rest under
