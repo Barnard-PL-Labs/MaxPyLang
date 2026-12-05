@@ -207,7 +207,8 @@ code { font-family: var(--mono); }
 
 .layout {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 5vw, 88px);
-  padding: clamp(32px, 4vw, 64px) clamp(32px, 4vw, 64px) 16px; /* as much room under the links as at the sides */ max-width: 1500px; margin: 0 auto; align-items: start;
+  --lay-pad: clamp(32px, 4vw, 64px);
+  padding: var(--lay-pad) var(--lay-pad) 16px; /* as much room under the links as at the sides */ max-width: 1500px; margin: 0 auto; align-items: start;
 }
 /* The room at the foot of the page is the list's, not the layout's: the sticky panel can only sit
    within its row, so with the room outside the row it was pushed up, cut off, at the very bottom
@@ -254,6 +255,10 @@ code { font-family: var(--mono); }
   /* As tall as the screen allows: the example's box takes whatever room the rest leaves, so
      the space above the title and below the last line stay equal. */
   display: flex; flex-direction: column; height: calc(100vh - 32px);
+  /* Start where it sticks (16px below the layout's top), not lower with the list's padding:
+     otherwise the panel slid up by that padding while the top of the list scrolled away, and the
+     title seemed to move between objects. */
+  margin-top: calc(16px - var(--lay-pad));
 }
 .panel[hidden] { display: none; }
 .panel > * { flex: none; }
@@ -360,7 +365,7 @@ code { font-family: var(--mono); }
   .top nav a.gh.yt span { width: 24px; height: 24px; }
   .top nav a.home span { width: 20px; height: 20px; }
   .layout { padding: 16px 16px 48px; grid-template-columns: minmax(0, 1fr); }
-  .panel { position: relative; max-height: none; height: auto; order: -1; } /* relative: keeps the close button inside it */
+  .panel { position: relative; max-height: none; height: auto; order: -1; margin-top: 0; } /* relative: keeps the close button inside it */
   .panel .ex-stage { flex: none; height: clamp(260px, 55vh, 440px); }
   .volume input { width: 56px; }
   .buttons button { width: 30px; }
