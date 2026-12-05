@@ -204,7 +204,15 @@ code { font-family: var(--mono); }
   position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto;
   background: var(--window); border-top: 3px solid var(--c);
   box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 50px rgba(40,40,60,.14);
-  padding: clamp(24px, 3vw, 44px) clamp(22px, 3vw, 44px) 36px;
+  --pad-top: clamp(24px, 3vw, 44px); --pad-side: clamp(22px, 3vw, 44px);
+  padding: var(--pad-top) var(--pad-side) 36px;
+}
+/* A band of the panel's paper that stays at its top as it scrolls, so the text never runs up
+   against the coloured rule. It sits in the top padding, so nothing moves before you scroll. */
+.panel::before {
+  content: ""; display: block; position: sticky; top: calc(-1 * var(--pad-top)); z-index: 5;
+  height: 24px; margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-side)) calc(var(--pad-top) - 24px);
+  background: var(--window);
 }
 .panel .close {
   position: absolute; right: 14px; top: 12px; display: grid; place-items: center; width: 30px; height: 30px;
