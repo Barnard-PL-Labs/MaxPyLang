@@ -151,7 +151,7 @@ function portsHtml(e: Entry): string {
 
 /** Which part of the example fills the panel's stage; kept as you move between objects. */
 type Stage = 'patch' | 'code' | 'ref';
-let stageView: Stage = 'patch';
+let stageView: Stage = 'ref';
 
 function showPanel(name: string, index: number): void {
   const entry = findEntry(name);
@@ -188,7 +188,7 @@ function showPanel(name: string, index: number): void {
     <h2 class="name">${esc(entry.name)}</h2>
     <p class="digest">${esc(entry.digest)}</p>
     ${example ? `
-      <div class="views" role="tablist" aria-label="Show">${viewTab('patch', 'Patch')}${viewTab('code', 'Code')}${viewTab('ref', 'Reference')}</div>
+      <div class="views" role="tablist" aria-label="Show">${viewTab('ref', 'Reference')}${viewTab('code', 'Code')}${viewTab('patch', 'Patch')}</div>
       <div class="ex-stage">
         <div class="view" data-view="patch" role="tabpanel"><div class="patch-host" aria-label="The example's patch"></div></div>
         <div class="view" data-view="code" role="tabpanel"><div class="editor"></div></div>

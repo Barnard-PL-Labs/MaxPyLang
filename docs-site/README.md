@@ -79,8 +79,8 @@ edited code is compiled in the browser.
 
 ## The visual patch
 
-An object's panel fits on one screen: tabs above its example switch the space between the patch
-(**Patch**), the editable code (**Code**) and the usage, description and inlets (**Reference**),
+An object's panel fits on one screen: tabs above its example switch the space between the usage,
+description and inlets (**Reference**, shown first), the editable code (**Code**) and the patch (**Patch**),
 with ▶ and the example's numbered tabs always below. Each example shows the patch its code makes, as in
 [maxpy-studio](https://github.com/Barnard-PL-Labs/maxpy-studio), drawn by MaxPyStudio's own
 canvas (`web/src/ui/patcher.ts`, used read-only), so it looks the way it will after
