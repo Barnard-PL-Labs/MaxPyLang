@@ -253,9 +253,9 @@ function showPanel(name: string, index: number): void {
         <div class="view" data-view="code" role="tabpanel"><div class="editor"></div></div>
         <div class="view ref" data-view="ref" role="tabpanel">${reference}</div>
       </div>
-      <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
       <div class="bar">
-        <div class="tabs" title="Examples">${tabs}</div>
+        ${entry.examples.length > 1 ? `<div class="tabs" title="Examples">${tabs}</div>` : ''}
+        <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
         <label class="volume" title="Volume"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>
         <div class="buttons">
           <button class="play" title="Play / stop (Ctrl+Enter or ⌘+Enter)">▶</button>
@@ -266,7 +266,7 @@ function showPanel(name: string, index: number): void {
       </div>
       <p class="ex-title"><b>${esc(example.title)}</b> ${esc(example.note)}</p>
       ${silent ? `<p class="warn graph-only">${esc(silent)}</p>` : ''}
-      <p class="status">${silent ? 'Press ▶ (or Ctrl+Enter, ⌘+Enter) to build it and run maxpylang\'s checks. Edit it under Code.' : 'Press ▶ to hear it (or Ctrl+Enter, ⌘+Enter). Edit it under Code.'}</p>
+      <p class="status">${silent ? 'Press ▶ to build it and run maxpylang\'s checks.' : ''}</p>
       <ul class="warnings" hidden></ul>`
     : `<p class="none">${esc(notes.noExample[entry.name] ?? 'No example for this object yet.')}</p>${reference}`}`;
   panel.dataset.view = stageView;
@@ -372,7 +372,7 @@ function showPanel(name: string, index: number): void {
         return;
       }
       await play(key, patch);
-      setStatus(!edited ? 'Playing. Edit it under Code, then ▶ or Ctrl+Enter (⌘+Enter) runs your version.'
+      setStatus(!edited ? 'Playing.'
         : found.length ? `Playing your edited code. maxpylang's checks found ${found.length === 1 ? 'a problem' : `${found.length} problems`}:`
         : "Playing your edited code. maxpylang's checks found no problems.", found.length ? 'warn-status' : 'ok');
       if (getVolume() === 0 && !found.length) setStatus('Playing, but the volume is at 0: drag the slider up to hear it.', 'warn-status');

@@ -14,16 +14,19 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
     if (stopped) return;
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (canvas.width !== Math.round(w * dpr)) {
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#141414';
-    g.fillRect(0, 0, w, h);
+    g.clearRect(0, 0, w, h);
 
     const a = analyser();
     if (a && active()) {
+      g.fillStyle = '#141414';
+      g.beginPath();
+      g.roundRect(0, 0, w, h, 3);
+      g.fill();
       // spectrum: low frequencies on the left, on a log-ish scale
       a.getByteFrequencyData(freq);
       const shift = (performance.now() / 1000 * 30) % 360;
@@ -62,11 +65,13 @@ export function mountScope(canvas: HTMLCanvasElement, color: () => string, activ
       g.stroke();
       g.shadowBlur = 0;
     } else {
-      g.fillStyle = '#8a8a8a';
-      g.font = '13px "IBM Plex Mono", ui-monospace, Menlo, monospace';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText('press ▶ to hear it', w / 2, h / 2);
+      // Silent: a flat line, the wave at rest.
+      g.strokeStyle = '#cfcbc2';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(0, Math.round(h / 2) + 0.5);
+      g.lineTo(w, Math.round(h / 2) + 0.5);
+      g.stroke();
     }
     frame = requestAnimationFrame(draw);
   };

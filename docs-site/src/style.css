@@ -286,10 +286,10 @@ code { font-family: var(--mono); }
 }
 .view-tab:hover { color: var(--ink); }
 .view-tab:focus { outline: none; }
-.view-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.view-tab:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
 .view-tab.on { color: var(--ink); border-bottom-color: var(--c, var(--ink)); }
 .ex-stage {
-  height: clamp(230px, calc(100vh - 460px), 440px); border: 1px solid var(--rule); background: var(--code-bg);
+  height: clamp(230px, calc(100vh - 420px), 440px); border: 1px solid var(--rule); background: var(--code-bg);
   position: relative; overflow: hidden;
 }
 .view { display: none; height: 100%; }
@@ -301,7 +301,8 @@ code { font-family: var(--mono); }
 .view .editor .cm-editor { height: 100%; }
 .view.ref { overflow: auto; padding: 4px 18px 18px; background: var(--window); }
 .view.ref h3:first-child { margin-top: 14px; }
-.scope { display: block; width: 100%; height: 44px; background: #111; border: 1px solid var(--rule); border-top: 0; }
+/* The live picture of the sound, in the play bar's free space: a flat line until it plays. */
+.bar .scope { flex: 1; min-width: 40px; height: 34px; display: block; }
 .bar { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
 .tabs { display: flex; gap: 4px; }
 .tab { font: 13px var(--mono); padding: 3px 9px; color: var(--muted); text-decoration: none; border: 1px solid var(--hair); }
@@ -322,7 +323,7 @@ code { font-family: var(--mono); }
 .ex-title { margin: 22px 0 0; max-width: 64ch; font-size: 14.5px; line-height: 1.65; color: var(--body); }
 .ex-title b { display: block; margin-bottom: 4px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
 .editor { background: var(--code-bg); border: 1px solid var(--hair); }
-.status { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 13px; min-height: 1.4em; color: var(--muted); }
+.status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .status.error { color: #a1001a; font-family: var(--mono); font-size: 13px; }
 .status.ok { color: #2c6a3f; }
 .status.warn-status { color: #7a4a00; }
@@ -419,4 +420,14 @@ code { font-family: var(--mono); }
 }
 @media (max-width: 900px) {
   .expanded .cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
+/* Quieter controls: only ▶ is a solid button; the rest are bare icons until hovered, and the
+   patch's zoom buttons show while the pointer is over the patch. */
+.buttons button:not(.play) { border-color: transparent; color: var(--muted); }
+.buttons button:not(.play):hover { border-color: var(--rule); color: var(--ink); }
+.status:empty { display: none; }
+@media (hover: hover) {
+  .ref-patch .patch-tools { opacity: 0; transition: opacity 0.15s; }
+  .ref-patch:hover .patch-tools, .ref-patch:focus-within .patch-tools { opacity: 1; }
 }
