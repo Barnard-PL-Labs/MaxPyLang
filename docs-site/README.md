@@ -8,9 +8,10 @@ The page has two parts, and shows the categories once as tiles and once as the l
 1. **The landing** (`src/landing.ts`): a dark window in the middle of the screen introducing
    MaxPyLang, over a soft patchwork of the categories' colours. Scrolling zooms the view out; the
    patchwork sharpens into one tile per category, with its drawing (`src/icons.ts`), until the
-   window is one tile in the mosaic, the biggest categories taking two cells. The window's text
-   is scaled back by the zoom, so it is always drawn at its real size and stays sharp. A tile goes
-   dark and redraws its drawing on hover, and opens its category in the list on click. "Open the
+   window is one tile in the mosaic, the biggest categories taking two cells; as a tile it shows the
+   MaxPyLang fish and the lab's logo (`src/assets/`). The window's text
+   is scaled back by the zoom, so it is always drawn at its real size and stays sharp. A tile darkens to
+   a deep shade of its colour and redraws its drawing on hover, and opens its category in the list on click. "Open the
    docs" skips straight to the docs, and a link to an object (`#objects/...`) starts there. With
    "reduce motion" the landing shows the finished mosaic.
 2. **The docs**: the header, then the list of objects by category beside the object's panel.

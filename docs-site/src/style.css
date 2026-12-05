@@ -48,7 +48,8 @@ code { font-family: var(--mono); }
 .w-tile .tile-name { font-size: clamp(14px, 1.35vw, 20px); }
 .w-tile .tile-icon { opacity: calc(var(--f) * 5); } /* hides the round caps of an undrawn line */
 .w-tile .tile-icon path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--f)); }
-.stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: #161515; color: var(--face); outline: none; }
+/* Hover: the tile's own colour, darker, with white type (as a selected object chip). */
+.stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: color-mix(in srgb, var(--cat) 55%, #333); color: #fff; outline: none; }
 .stage.zoomed .w-tile:hover .tile-icon path { animation: redraw 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
 .w-box { grid-area: var(--box); position: relative; z-index: 1; background: #fffefb; color: #161616; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 50px rgba(40,40,60,.14); }
 .stage.zoomed .w-box { cursor: pointer; }
@@ -82,7 +83,13 @@ code { font-family: var(--mono); }
 }
 .w-compact .w-title { font: 600 26px/1 var(--display); }
 .w-compact .w-kicker { margin: 0; font-size: 12px; }
-.w-open { margin-top: auto; font: 500 13px var(--sans); }
+.w-open { font: 500 13px var(--sans); }
+.w-lab { margin-top: auto; margin-bottom: 10px; width: 76px; height: auto; }
+.w-fish {
+  position: absolute; right: 4%; bottom: 6%; height: 78%; width: auto; transform: rotate(-4deg);
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.stage.zoomed .w-box:hover .w-fish { transform: rotate(4deg) translateY(-4px); }
 .stage.zoomed .w-box:hover .w-open { text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .stage { height: 100vh; }
@@ -101,6 +108,8 @@ code { font-family: var(--mono); }
   .w-slash { margin: 14px 0; }
   .w-compact { padding: 12px; }
   .w-compact .w-title { font-size: 18px; }
+  .w-fish { height: 38%; right: 6%; bottom: 14%; }
+  .w-lab { width: 36px; }
 }
 
 /* Header: a slim bar of links (the name is on the landing just above). */
