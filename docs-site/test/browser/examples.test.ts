@@ -13,50 +13,10 @@
 // (currentTime stays near 0), so a live AnalyserNode keeps returning its first buffer.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '../../../web/src/objects';
-import { Engine } from '../../../web/src/engine/engine';
-import { parseMaxPat } from '../../../web/src/parser/maxpat';
-import { preloadWorklets } from '../../../web/src/runtime/worklet';
 import examples from '../../src/generated/examples.json';
-import { loadClip, playTrack } from '../../src/player';
+import { render, seeded, SR } from './helpers/render';
 
-// The real timer, kept before vi.useFakeTimers replaces it: playlist~ fetches and decodes
-// its samples asynchronously, in real time, which an offline render would race past.
-const realSetTimeout = globalThis.setTimeout.bind(globalThis);
-const SAMPLE_WAIT_MS = 1500;
-
-const SR = 44100;
-const SECONDS = 2.5;
-const STEP = 0.01; // seconds of audio per clock step
 const WINDOW = 0.1; // seconds per analysis window
-
-async function render(patch: unknown, waitForSamples = false): Promise<Float32Array> {
-  const ctx = new OfflineAudioContext(2, Math.round(SR * SECONDS), SR);
-  const engine = new Engine(ctx);
-  await preloadWorklets(ctx);
-  engine.build(parseMaxPat(patch));
-  // An audio effect (plugin~) hears a clip played into it, as on the page.
-  const boxes = (patch as { patcher: { boxes: { box: { text?: string } }[] } }).patcher.boxes;
-  if (boxes.some(({ box }) => (box.text ?? '').split(' ')[0] === 'plugin~')) playTrack(ctx, await loadClip(ctx));
-  await engine.start(); // arms the scheduler: timed objects fire on the (fake) clock
-  for (let t = STEP; t < SECONDS; t += STEP) {
-    const at = Math.round(t * SR / 128) * 128 / SR; // suspend on a render-quantum boundary
-    const first = t === STEP;
-    ctx.suspend(at).then(async () => {
-      // Before the first beat, give sample files real time to arrive and decode.
-      if (first && waitForSamples) await new Promise((r) => realSetTimeout(r, SAMPLE_WAIT_MS));
-      vi.advanceTimersByTime(STEP * 1000);
-      void ctx.resume();
-    });
-  }
-  try {
-    const buffer = await ctx.startRendering();
-    return buffer.getChannelData(0).slice();
-  } finally {
-    await engine.stop();
-    engine.clear();
-  }
-}
 
 /** Per-window RMS and zero-crossing rate (a rough pitch), skipping the first window. */
 function analyse(x: Float32Array) {
@@ -95,16 +55,6 @@ const PITCH: Record<string, number> = {
   '*~/0': 330,
 };
 
-// Random examples (random, drunk, urn, decide…) draw from Math.random. A fixed sequence
-// makes every run render the same patch the same way, so a test can't pass or fail by luck.
-function seeded(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 beforeEach(() => { vi.spyOn(Math, 'random').mockImplementation(seeded(1)); });
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 

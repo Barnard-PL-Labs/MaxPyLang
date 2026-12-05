@@ -51,10 +51,23 @@ differently from Max, the fixes are proposed to the engine's owner as their own 
 
 ## Listening comfort
 
-Both pages play through an ear guard (`src/player.ts`): a high shelf (-6 dB above 1.5 kHz),
-a low-pass at 5 kHz and a limiter, after the analyser and before the volume, which starts at
-70%. It softens hiss and piercing tones on headphones; the patches themselves, and how they
-sound in Max, are unchanged.
+Both pages play through the same output chain (`outputChain` in `src/player.ts`), after the
+analyser and before the volume:
+
+- an ear guard: a high shelf (-6 dB above 1.5 kHz) and a low-pass at 5 kHz, which soften hiss
+  and piercing tones on headphones;
+- a leveler (`src/leveler.ts`, an AudioWorklet) that brings every example to about the same
+  loudness, -20 LUFS as it measures it (ITU-R BS.1770). Raw, the examples span about 30 dB,
+  from -44 to -13 LUFS; a square wave was many times louder than a filtered noise at the same
+  volume. It cuts within milliseconds, lifts quiet sounds by at most 8 dB and slowly, and
+  hears 40 ms ahead, so a loud start is turned down before it is heard. No sample leaves it
+  above -12 dBFS.
+
+The volume slider (starting at 70%) is squared, as most volume controls are: a quarter of the
+way up is -24 dB. `test/browser/loudness.test.ts` renders every example through the chain and
+fails if one is louder than -17 LUFS or peaks above -12 dBFS (run it with
+`VITE_LOUDNESS_REPORT=1` to print each one's level). The patches themselves, and how they sound
+in Max, are unchanged.
 
 ## The getting-started page
 

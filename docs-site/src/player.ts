@@ -6,44 +6,54 @@
 //
 // The tap: ezdac~ is the only object that connects to ctx.destination. TapAudioContext
 // returns a GainNode from its `destination` getter instead, which feeds an AnalyserNode
-// (for the oscilloscope) and the real speakers. The engine needs no change.
+// (for the oscilloscope) and, through the output chain, the real speakers. The engine needs
+// no change.
 
 import '../../web/src/objects'; // registers every object implementation (side effect)
 import { Engine } from '../../web/src/engine/engine';
 import { preloadWorklets } from '../../web/src/runtime/worklet';
 import { parseMaxPat } from '../../web/src/parser/maxpat';
 import { hostBus } from '../../web/src/runtime/host';
+import { createLeveler } from './leveler';
 
 const nativeDestination = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'destination')!.get!;
+
+/** The page's output chain, from what the patch sends "to the speakers" to the speakers:
+ *  ear guard (highs softened), the leveler (every example at about the same loudness, and
+ *  no peak above its ceiling: see leveler.ts), then the volume. Shared with the loudness test, so the test
+ *  hears what a listener hears. */
+export async function outputChain(ctx: BaseAudioContext, speakers: AudioNode, input = new GainNode(ctx)) {
+  // On headphones, sharp tones and hiss hurt: piercing highs are softened.
+  const shelf = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 1500, gain: -6 });
+  const lowpass = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 5000, Q: 0.7 });
+  const leveler = await createLeveler(ctx);
+  // (No DynamicsCompressorNode: Chrome's adds its own make-up gain, which undid the leveling.
+  // The leveler limits peaks itself.)
+  const out = new GainNode(ctx);
+  input.connect(shelf).connect(lowpass).connect(leveler).connect(out).connect(speakers);
+  return { input, leveler, out };
+}
+
+/** The slider's position (0..1) to a gain. Squared, like most volume controls: ears hear
+ *  level in decibels, so a linear slider puts nearly all the change in its bottom tenth, and
+ *  a quarter of the way up was still loud. Now a quarter up is -24 dB, half -12 dB. */
+export const volumeGain = (v: number): number => v * v;
 
 export class TapAudioContext extends AudioContext {
   readonly analyser: AnalyserNode;
   /** Everything the patch sends to the speakers passes through this, at full level. */
   readonly tap: GainNode;
-  /** The volume, between the tap and the speakers. The analyser listens before it, so the
-   *  pictures of the sound still move with the volume turned down. */
-  readonly out: GainNode;
-  /** Ear guard, before the volume: piercing highs and sudden peaks are softened for
-   *  listening on this page (on headphones, sharp tones and hiss hurt). The patches as
-   *  written, and as they sound in Max, are unchanged. */
-  readonly guard: AudioNode[];
+  /** The rest of the chain, once its worklet has loaded (see outputChain). The analyser
+   *  listens at the tap, before it, so the pictures of the sound don't depend on the volume. */
+  readonly chain: ReturnType<typeof outputChain>;
 
   constructor() {
     super();
     const speakers = nativeDestination.call(this) as AudioDestinationNode;
     this.tap = new GainNode(this);
-    this.out = new GainNode(this);
     this.analyser = new AnalyserNode(this, { fftSize: 2048, smoothingTimeConstant: 0.6 });
     this.tap.connect(this.analyser);
-    const shelf = new BiquadFilterNode(this, { type: 'highshelf', frequency: 1500, gain: -6 });
-    const lowpass = new BiquadFilterNode(this, { type: 'lowpass', frequency: 5000, Q: 0.7 });
-    const limiter = new DynamicsCompressorNode(this, { threshold: -12, knee: 6, ratio: 12, attack: 0.003, release: 0.15 });
-    this.guard = [shelf, lowpass, limiter];
-    this.tap.connect(shelf);
-    shelf.connect(lowpass);
-    lowpass.connect(limiter);
-    limiter.connect(this.out);
-    this.out.connect(speakers);
+    this.chain = outputChain(this, speakers, this.tap);
   }
 
   // Everything the engine wires "to the speakers" passes through the tap.
@@ -59,7 +69,7 @@ let volume = 0.7;
 export function setVolume(v: number): void {
   volume = Math.min(1, Math.max(0, v));
   const ctx = engine?.ctx as TapAudioContext | undefined;
-  ctx?.out.gain.setTargetAtTime(volume, ctx.currentTime, 0.02); // smooth: no clicks
+  void ctx?.chain.then(({ out }) => out.gain.setTargetAtTime(volumeGain(volume), ctx.currentTime, 0.02)); // smooth: no clicks
 }
 
 export const getVolume = (): number => volume;
@@ -79,7 +89,7 @@ const listeners = new Set<(playing: string | null) => void>();
 function audio(): Promise<Engine> {
   ready ??= (async () => {
     const ctx = new TapAudioContext();
-    ctx.out.gain.value = volume;
+    (await ctx.chain).out.gain.value = volumeGain(volume);
     engine = new Engine(ctx);
     await preloadWorklets(ctx);
     return engine;
@@ -135,6 +145,7 @@ export async function play(key: string, patch: unknown): Promise<void> {
   await eng.stop();
   stopTrack();
   eng.build(parseMaxPat(patch));
+  (await (eng.ctx as TapAudioContext).chain).leveler.port.postMessage('reset'); // level this one afresh
   if (usesTrack(patch)) track = playTrack(eng.ctx, await loadClip(eng.ctx));
   await eng.start();
   current = key;
