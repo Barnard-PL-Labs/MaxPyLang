@@ -149,10 +149,6 @@ code { font-family: var(--mono); }
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px;
   padding: 32px 32px 72px; max-width: 1500px; margin: 0 auto; align-items: start;
 }
-/* The list's head, set like the landing window: a big title, a spaced-out kicker, a line of slashes. */
-.list-title { margin: 0; font: 600 clamp(36px, 4.2vw, 60px) / 1 var(--display); letter-spacing: -0.01em; }
-.kicker { margin: 10px 0 0; font: 500 clamp(12px, 1vw, 15px) var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.slash { margin: 22px 0; font: 15px/1 var(--mono); letter-spacing: -0.06em; color: #b9b5ac; white-space: nowrap; overflow: hidden; max-width: 34em; }
 .intro { font: 400 clamp(15px, 1.2vw, 18px) / 1.6 var(--sans); color: var(--body); max-width: 60ch; margin: 0 0 22px; }
 #search {
   width: 100%; max-width: 440px; margin: 0 0 22px; padding: 10px 12px; font: 15px var(--mono);
@@ -166,7 +162,6 @@ code { font-family: var(--mono); }
 .cat summary::-webkit-details-marker { display: none; }
 .cat summary::before { content: ""; width: 8px; height: 8px; background: var(--cat); flex: none; align-self: center; }
 .cat summary h2 { margin: 0; font: 600 22px var(--display); letter-spacing: -0.005em; }
-.cat summary .count { margin-left: auto; font: 500 13px var(--sans); letter-spacing: 0.08em; color: var(--muted); }
 .cat:not([open]) summary h2::after { content: " +"; color: var(--muted); font-weight: 400; }
 .blurb { margin: 6px 0 12px 18px; font-size: 15px; line-height: 1.5; color: var(--body); }
 
@@ -198,7 +193,6 @@ code { font-family: var(--mono); }
 .panel .close:hover { color: var(--ink); }
 .panel .name { margin: 0; font: 600 clamp(36px, 3.6vw, 54px) / 1 var(--display); letter-spacing: -0.01em; }
 .panel .digest { margin: 12px 0 0; font: 500 clamp(12px, 1vw, 15px) var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.panel .slash { margin: 20px 0 4px; }
 .panel h3 { margin: 28px 0 10px; font: 500 13px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .usage {
   display: block; background: var(--code-bg); padding: 10px 12px; font: 14.5px var(--mono); overflow-x: auto;
