@@ -149,6 +149,10 @@ function portsHtml(e: Entry): string {
   return `<table class="ports">${row('in', e.inlets)}${row('out', e.outlets)}</table>`;
 }
 
+/** Which part of the example fills the panel's stage; kept as you move between objects. */
+type Stage = 'patch' | 'code' | 'ref';
+let stageView: Stage = 'patch';
+
 function showPanel(name: string, index: number): void {
   const entry = findEntry(name);
   if (!entry) { panel.hidden = true; return; }
@@ -172,19 +176,27 @@ function showPanel(name: string, index: number): void {
 
   panel.hidden = false;
   panel.style.setProperty('--c', entry.color);
+  const reference = `<h3>Usage</h3>
+    ${usageHtml(entry)}
+    ${entry.description ? `<h3>About</h3><p class="desc">${esc(entry.description)}</p>` : ''}
+    ${portsHtml(entry)}`;
+  const silent = example ? silentReason(entry.name, example.patch) : null;
+  const viewTab = (v: Stage, label: string) =>
+    `<button class="view-tab${v === stageView ? ' on' : ''}" role="tab" data-view="${v}" aria-selected="${v === stageView}">${label}</button>`;
   panel.innerHTML = `
     <a class="close" href="#" title="Close">✖</a>
     <h2 class="name">${esc(entry.name)}</h2>
     <p class="digest">${esc(entry.digest)}</p>
     ${example ? `
-      <h3 class="first">Example</h3>
-      <div class="visual">
-        <div class="patch-host" aria-label="The example's patch"></div>
-        <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
+      <div class="views" role="tablist" aria-label="Show">${viewTab('patch', 'Patch')}${viewTab('code', 'Code')}${viewTab('ref', 'Reference')}</div>
+      <div class="stage">
+        <div class="view" data-view="patch" role="tabpanel"><div class="patch-host" aria-label="The example's patch"></div></div>
+        <div class="view" data-view="code" role="tabpanel"><div class="editor"></div></div>
+        <div class="view ref" data-view="ref" role="tabpanel">${reference}</div>
       </div>
-      <p class="patch-note">The patch this code makes.</p>
+      <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
       <div class="bar">
-        <div class="tabs">${tabs}</div>
+        <div class="tabs" title="Examples">${tabs}</div>
         <label class="volume" title="Volume"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>
         <div class="buttons">
           <button class="play" title="Play / stop (Ctrl+Enter or ⌘+Enter)">▶</button>
@@ -194,15 +206,17 @@ function showPanel(name: string, index: number): void {
         </div>
       </div>
       <p class="ex-title"><b>${esc(example.title)}</b> ${esc(example.note)}</p>
-      ${silentReason(entry.name, example.patch) ? `<p class="warn graph-only">${esc(silentReason(entry.name, example.patch)!)}</p>` : ''}
-      <div class="editor"></div>
-      <p class="status">${silentReason(entry.name, example.patch) ? 'Edit the code and press ▶ or Ctrl+Enter (⌘+Enter) to build it and run maxpylang\'s checks.' : 'Edit the code and press ▶ or Ctrl+Enter (⌘+Enter) to run it.'}</p>
+      ${silent ? `<p class="warn graph-only">${esc(silent)}</p>` : ''}
+      <p class="status">${silent ? 'Press ▶ (or Ctrl+Enter, ⌘+Enter) to build it and run maxpylang\'s checks. Edit it under Code.' : 'Press ▶ to hear it (or Ctrl+Enter, ⌘+Enter). Edit it under Code.'}</p>
       <ul class="warnings" hidden></ul>`
-    : `<p class="none">${esc(notes.noExample[entry.name] ?? 'No example for this object yet.')}</p>`}
-    <h3>Usage</h3>
-    ${usageHtml(entry)}
-    ${entry.description ? `<h3>About</h3><p class="desc">${esc(entry.description)}</p>` : ''}
-    ${portsHtml(entry)}`;
+    : `<p class="none">${esc(notes.noExample[entry.name] ?? 'No example for this object yet.')}</p>${reference}`}`;
+  panel.dataset.view = stageView;
+  panel.querySelectorAll<HTMLButtonElement>('.view-tab').forEach((b) => b.addEventListener('click', () => {
+    stageView = b.dataset.view as Stage;
+    panel.dataset.view = stageView;
+    panel.querySelectorAll('.view-tab').forEach((t) => { t.classList.toggle('on', t === b); t.setAttribute('aria-selected', String(t === b)); });
+    if (stageView === 'code') editor?.requestMeasure();
+  }));
 
   panel.querySelector('.close')!.addEventListener('click', (ev) => { ev.preventDefault(); closePanel(); });
   if (!example) return;
@@ -224,7 +238,6 @@ function showPanel(name: string, index: number): void {
   // Box ids (obj-1, obj-2…) repeat across patches, so mount the engine's live widgets
   // only while this example is the one playing.
   pane = new PatchPane(panel.querySelector('.patch-host') as HTMLElement, {
-    fitHeight: { min: 120, max: 340, maxLive: 560 },
     widgetFor: (id) => (playing() === key ? builtWidget(id) : undefined),
     onExpand: () => openExpanded(entry, key, () => shown?.code ?? example.code, () => shown?.patch ?? example.patch),
   });
@@ -294,13 +307,13 @@ function showPanel(name: string, index: number): void {
       if (silent) {
         // Graph-only: the patch is real maxpylang output, but the browser can't run part of it.
         if (playing()) await stop();
-        setStatus(`Built${edited ? ' your edited code' : ''}: the patch is drawn above. ${edited ? silent : 'It plays in Max, not here.'}`
+        setStatus(`Built${edited ? ' your edited code' : ''}: the patch is under Patch. ${edited ? silent : 'It plays in Max, not here.'}`
           + (edited ? (found.length ? ` maxpylang's checks found ${found.length === 1 ? 'a problem' : `${found.length} problems`}:` : " maxpylang's checks found no problems.") : ''),
           found.length ? 'warn-status' : '');
         return;
       }
       await play(key, patch);
-      setStatus(!edited ? 'Playing. Edit the code and press ▶ or Ctrl+Enter (⌘+Enter) to run it.'
+      setStatus(!edited ? 'Playing. Edit it under Code, then ▶ or Ctrl+Enter (⌘+Enter) runs your version.'
         : found.length ? `Playing your edited code. maxpylang's checks found ${found.length === 1 ? 'a problem' : `${found.length} problems`}:`
         : "Playing your edited code. maxpylang's checks found no problems.", found.length ? 'warn-status' : 'ok');
       if (getVolume() === 0 && !found.length) setStatus('Playing, but the volume is at 0: drag the slider up to hear it.', 'warn-status');
