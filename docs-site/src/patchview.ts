@@ -114,6 +114,8 @@ export interface PatchPaneOptions {
 
 /** Room under the patch for the zoom buttons, which sit over the bottom right corner. */
 const TOOLS_H = 44;
+/** How far fitting may enlarge a small patch. */
+const MAX_FIT = 1.75;
 
 /** A pannable, zoomable, read-only view of one patch, with its own small toolbar. */
 export class PatchPane {
@@ -143,13 +145,13 @@ export class PatchPane {
       const act = (e.target as HTMLElement).closest('button')?.dataset.act;
       if (act === 'in') this.zoomBy(1.25);
       else if (act === 'out') this.zoomBy(0.8);
-      else if (act === 'fit') { this.touched = false; this.view?.fit(PAD); }
+      else if (act === 'fit') { this.touched = false; this.fitView(); }
       else if (act === 'expand') this.opts.onExpand?.();
     });
     this.canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
     this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
 
-    this.resize = new ResizeObserver(() => { if (!this.touched) this.view?.fit(PAD); });
+    this.resize = new ResizeObserver(() => { if (!this.touched) this.fitView(); });
     this.resize.observe(this.canvas);
   }
 
@@ -163,7 +165,7 @@ export class PatchPane {
     this.view = new PatcherView(this.canvas, { doc: this.doc, widgetFor: this.opts.widgetFor });
     this.view.setMode('run');
     this.touched = false;
-    requestAnimationFrame(() => this.view?.fit(PAD));
+    requestAnimationFrame(() => this.fitView());
   }
 
   /** With fitHeight, make the host as tall as the patch at full size (fit never enlarges it). */
@@ -206,13 +208,36 @@ export class PatchPane {
       this.host.style.height = `${Math.round(Math.min(max, Math.max(range.min, content + 2 * PAD + TOOLS_H)))}px`;
     }
     this.touched = false;
-    requestAnimationFrame(() => this.view?.fit(PAD));
+    requestAnimationFrame(() => this.fitView());
   }
 
   destroy(): void {
     this.resize.disconnect();
     this.view?.destroy();
     this.el.remove();
+  }
+
+  /**
+   * Fit the whole patch into the view, centred. Unlike PatcherView.fit, which stops at full
+   * size, a small patch is enlarged (up to MAX_FIT) so a few boxes don't sit tiny in a big
+   * view. The bottom strip is left for the zoom buttons.
+   */
+  private fitView(): void {
+    const view = this.view;
+    if (!view) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const id of this.ids) {
+      const g = view.boxGeom(id);
+      if (!g) continue;
+      minX = Math.min(minX, g.x); minY = Math.min(minY, g.y);
+      maxX = Math.max(maxX, g.x + g.w); maxY = Math.max(maxY, g.y + g.h);
+    }
+    const r = this.canvas.getBoundingClientRect();
+    if (!Number.isFinite(minX) || r.width < 1 || r.height < 1) { view.fit(PAD); return; }
+    const w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY);
+    const room = r.height - TOOLS_H;
+    const zoom = Math.max(0.15, Math.min(MAX_FIT, (r.width - 2 * PAD) / w, (room - 2 * PAD) / h));
+    view.setViewport({ x: (r.width - w * zoom) / 2 - minX * zoom, y: (room - h * zoom) / 2 - minY * zoom, zoom });
   }
 
   private zoomBy(f: number, clientX?: number, clientY?: number): void {
