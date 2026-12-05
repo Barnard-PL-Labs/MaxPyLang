@@ -31,7 +31,6 @@ const app = document.getElementById('app')!;
 app.innerHTML = `
   <section class="stage" aria-label="MaxPyLang"></section>
   <header class="top">
-    <h1><a href="${BASE}">MaxPyLang</a></h1>
     <nav>
       <a href="${BASE}guide/getting-started.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>

@@ -1,4 +1,4 @@
-// The front page: a dark window in the middle of the screen saying what MaxPyLang is, over a
+// The front page: a light window in the middle of the screen saying what MaxPyLang is, over a
 // soft field of the categories' colours. Scrolling zooms out: the field sharpens into one tile
 // per category, with its drawing, until the window is one tile in the mosaic; then the page
 // scrolls on into the docs. "Open the docs" goes straight there; a filled tile opens its category.
@@ -42,7 +42,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
         <div class="w-box">
           <div class="w-inner">
             <div class="w-full">
-              <h2 class="w-title">maxpylang</h2>
+              <h1 class="w-title">maxpylang</h1>
               <p class="w-kicker">Max patches, written in Python</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
               <p class="w-text">MaxPyLang uses Python to generate and edit Max patches, so you can move freely between code and the patcher: place a hundred objects in a loop, wire them by rule, make random patches, or have a coding agent build one for you.</p>
