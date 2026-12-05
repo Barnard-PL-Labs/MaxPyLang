@@ -355,6 +355,8 @@ function showPanel(name: string, index: number): void {
   const playBtn = panel.querySelector('.play') as HTMLButtonElement;
   const syncButton = () => {
     if (!starter) playBtn.textContent = playing() === key ? '■' : '▶';
+    // "Playing…" is wrong once it stops; the line stays (empty), so nothing moves.
+    if (playing() !== key && status.textContent?.startsWith('Playing')) setStatus('');
     pane?.refreshWidgets();
   };
   syncButton();

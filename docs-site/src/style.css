@@ -336,7 +336,7 @@ code { font-family: var(--mono); }
 .ex-title { margin: 22px 0 0; max-width: 64ch; font-size: 14.5px; line-height: 1.65; color: var(--body); }
 .ex-title b { display: block; margin-bottom: 4px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
 .editor { background: var(--code-bg); border: 1px solid var(--hair); }
-.status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.status { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .status.error { color: #a1001a; font-family: var(--mono); font-size: 13px; }
 .status.ok { color: #2c6a3f; }
 .status.warn-status { color: #7a4a00; }
@@ -443,7 +443,9 @@ code { font-family: var(--mono); }
 .buttons button:focus { outline: none; }
 .buttons button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .buttons button:not(.play):hover { border-color: var(--rule); color: var(--ink); }
-.status:empty { display: none; }
+/* The status line keeps its room when empty: "Playing." appearing would otherwise take a line
+   from the example's box (the panel's height is fixed) and shift everything above it. */
+.status:empty::before { content: "\200b"; }
 @media (hover: hover) {
   .ref-patch .patch-tools { opacity: 0; transition: opacity 0.15s; }
   .ref-patch:hover .patch-tools, .ref-patch:focus-within .patch-tools { opacity: 1; }
