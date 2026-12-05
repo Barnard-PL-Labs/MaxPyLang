@@ -331,6 +331,8 @@ code { font-family: var(--mono); }
 .ports td:first-child { font-family: var(--mono); white-space: nowrap; color: var(--muted); }
 .rate { font: 11px var(--mono); padding: 0 5px; border: 1px solid #9db4e0; color: #23498f; }
 .rate.signal { border-color: #d6b467; color: #7a5200; }
+.messages td:first-child { white-space: normal; color: var(--ink); min-width: 9em; }
+.messages .opt { color: #8b877f; }
 
 @media (max-width: 900px) {
   .top nav a { padding: 14px 4px; font-size: 14px; }

@@ -33,6 +33,13 @@
   "jit.pwindow": "Uses your camera: your browser will ask first.",
   "jit.brcosa": "Uses your camera. The browser player ignores @brightness, @contrast and @saturation, so here the picture is unchanged; in Max it turns black and white.",
   "jit.scalebias": "Uses your camera. The browser player ignores @scale and @bias, so here the picture is unchanged; in Max it fades to grey.",
-  "jit.3m": "Uses your camera. Written for the browser player, whose jit.3m sends one brightness value per outlet; Max sends a list per plane, in a different order."
+  "jit.3m": "Uses your camera. Written for the browser player, whose jit.3m sends one brightness value per outlet; Max sends a list per plane, in a different order.",
+  "hostcontrol~": "An older object: maxpylang can still place it, but current Max has no reference page for it, and it may not load in new versions of Max.",
+  "hostphasor~": "An older object: maxpylang can still place it, but current Max has no reference page for it, and it may not load in new versions of Max.",
+  "hostsync~": "An older object: maxpylang can still place it, but current Max has no reference page for it, and it may not load in new versions of Max.",
+  "jit.gl.imageunit": "An older object: maxpylang can still place it, but current Max has no reference page for it, and it may not load in new versions of Max.",
+  "jit.gl.text2d": "An older object: maxpylang can still place it, but current Max has no reference page for it, and it may not load in new versions of Max.",
+  "jit.gl.text3d": "An older object: maxpylang can still place it, but current Max has no reference page for it, and it may not load in new versions of Max.",
+  "rewire~": "An older object: maxpylang can still place it, but current Max has no reference page for it, and it may not load in new versions of Max."
  }
 }

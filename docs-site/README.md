@@ -104,6 +104,12 @@ npm run dev                             # http://localhost:5173
 `build_examples.py` needs a Python with this repo's `maxpylang` installed
 (`pip install -e ..`).
 
+Every object's panel also shows Max's own reference (summary, description, inlets, outlets,
+arguments and the messages it accepts) from `content/refdocs.json`, so objects with no
+example still have their basic documentation. That file is built from Max's reference pages,
+which aren't in this repo, so it is committed; rebuild it after a Max update with
+`python scripts/build_refdocs.py [/Applications/Max.app]`.
+
 ## Add an example
 
 1. Write `content/examples/<stub>/<n>.py`, where `<stub>` is the object's Python name in

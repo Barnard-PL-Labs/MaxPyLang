@@ -124,12 +124,57 @@ function saveEdits(): void {
   try { sessionStorage.setItem(EDITS_KEY, JSON.stringify(Object.fromEntries([...edits].map(([k, e]) => [k, e.code])))); } catch { /* ignore */ }
 }
 
+// ---------- Max's reference pages, for what the other data leaves out ----------
+// content/refdocs.json (scripts/build_refdocs.py): summary, description, inlets, outlets,
+// arguments and messages for every object, from Max's *.maxref.xml. It is large, so it is
+// its own file, fetched when the page is idle or the first panel opens.
+
+type RefPort = { index: number; text: string; domain: string };
+type RefDoc = {
+  digest: string; description: string; inlets: RefPort[]; outlets: RefPort[];
+  args: { name: string; type: string; optional: boolean; text: string }[];
+  messages: { name: string; args: string[]; text: string }[];
+};
+type Full = Entry & { messages: RefDoc['messages'] };
+let refdocs: Record<string, RefDoc> | null = null;
+let refLoading: Promise<void> | null = null;
+const loadRefdocs = () => (refLoading ??= import('../content/refdocs.json')
+  .then((m) => { refdocs = m.default as unknown as Record<string, RefDoc>; })
+  .catch(() => { refdocs = {}; })); // offline: the panel still works with what it has
+('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => void loadRefdocs());
+
+/** Placeholder port text ("in 1") says nothing a reader can use. */
+const vague = (ps: { text: string }[]) => !ps.length || ps.every((p) => /^(in|out)(let)?\s*\d+$/i.test(p.text.trim()));
+
+/** The entry with each gap filled from Max's reference page, if it has one. */
+function withRef(e: Entry): Full {
+  const r = refdocs?.[e.name];
+  if (!r) return { ...e, messages: [] };
+  const portsOf = (ours: Entry['inlets'], theirs: RefPort[]) => (vague(ours) && !vague(theirs) ? theirs : ours);
+  return {
+    ...e,
+    digest: e.digest || r.digest,
+    description: e.description || r.description,
+    inlets: portsOf(e.inlets, r.inlets),
+    outlets: portsOf(e.outlets, r.outlets),
+    args: e.args.length ? e.args : r.args.map((a) => ({ name: a.name, type: a.type, optional: a.optional })),
+    messages: r.messages,
+  };
+}
+
+function messagesHtml(e: Full): string {
+  if (!e.messages.length) return '';
+  const rows = e.messages.map((m) =>
+    `<tr><td>${esc(m.name)}${m.args.length ? ` <span class="opt">${esc(m.args.join(' '))}</span>` : ''}</td><td>${esc(m.text)}</td></tr>`).join('');
+  return `<h3>Messages</h3><table class="ports messages">${rows}</table>`;
+}
+
 function usageHtml(e: Entry): string {
   const args = e.args.map((a) => {
     const n = esc(pyArg(a.name));
     return a.optional ? `<span class="opt" title="optional, ${esc(a.type)}">${n}</span>` : `<span title="${esc(a.type)}">${n}</span>`;
   }).join(', ');
-  const call = e.stub ? `${esc(e.stub)}( ${args} )` : `patch.place("${esc(e.name)}${e.args.length ? ' …' : ''}")`;
+  const call = e.stub ? `${esc(e.stub)}(${args ? ` ${args} ` : ''})` : `patch.place("${esc(e.name)}${e.args.length ? ' …' : ''}")`;
   const lines = [`<code class="usage">${call}</code>`];
   if (e.stub) lines.push(`<p class="hint">from <code>maxpylang.objects</code>; or as text: <code>patch.place("${esc(e.name)}${e.args.length ? ' …' : ''}")</code></p>`);
   if (!e.known) lines.push(`<p class="warn">maxpylang has no data for <code>${esc(e.name)}</code> yet: <code>place()</code> gives an unknown object with no inlets. See <a href="${BASE}guide/known-issues.html">known issues</a>.</p>`);
@@ -138,7 +183,8 @@ function usageHtml(e: Entry): string {
   const box = sharedBoxes().merged.get(e.name);
   const playsAs = !e.playable && box && findEntry(box)?.playable ? box : null;
   if (playsAs) lines.push(`<p class="hint">This browser player knows it as <code>${esc(playsAs)}</code>, so the example uses that name; in Max both work.</p>`);
-  else if (!e.playable) lines.push(`<p class="warn">Plays in Max, but not in this browser player yet.</p>`);
+  // An object Max no longer documents gets its own note (notes.json), not this one.
+  else if (!e.playable && !(refdocs && Object.keys(refdocs).length && !refdocs[e.name])) lines.push(`<p class="warn">Plays in Max, but not in this browser player yet.</p>`);
   if (notes.note[e.name]) lines.push(`<p class="warn">${esc(notes.note[e.name])}</p>`);
   if (e.sameAs) lines.push(`<p class="hint"><code>${esc(e.name)}</code> and <code>${esc(e.sameAs)}</code> are two names for the same object, so they share examples.</p>`);
   return lines.join('');
@@ -146,7 +192,7 @@ function usageHtml(e: Entry): string {
 
 function portsHtml(e: Entry): string {
   const row = (kind: string, ps: Entry['inlets']) => ps.map((p) =>
-    `<tr><td>${kind} ${p.index}</td><td><span class="rate ${p.domain}">${p.domain === 'signal' ? 'audio' : p.domain}</span></td><td>${esc(p.text)}</td></tr>`).join('');
+    `<tr><td>${kind} ${p.index}</td><td>${p.domain ? `<span class="rate ${p.domain}">${p.domain === 'signal' ? 'audio' : p.domain}</span>` : ''}</td><td>${esc(p.text)}</td></tr>`).join('');
   if (!e.inlets.length && !e.outlets.length) return '';
   return `<table class="ports">${row('in', e.inlets)}${row('out', e.outlets)}</table>`;
 }
@@ -155,9 +201,13 @@ function portsHtml(e: Entry): string {
 type Stage = 'patch' | 'code' | 'ref';
 let stageView: Stage = 'ref';
 
+let panelToken = 0;
 function showPanel(name: string, index: number): void {
-  const entry = findEntry(name);
-  if (!entry) { panel.hidden = true; return; }
+  const token = ++panelToken;
+  if (!refdocs) { void loadRefdocs().then(() => { if (token === panelToken) showPanel(name, index); }); return; }
+  const found = findEntry(name);
+  if (!found) { panel.hidden = true; return; }
+  const entry = withRef(found);
   const example = entry.examples[index] ?? entry.examples[0] ?? null;
   const key = example ? `${entry.name}/${example.index}` : entry.name;
   const kept = edits.get(key);
@@ -181,7 +231,8 @@ function showPanel(name: string, index: number): void {
   const reference = `<h3>Usage</h3>
     ${usageHtml(entry)}
     ${entry.description ? `<h3>About</h3><p class="desc">${esc(entry.description)}</p>` : ''}
-    ${portsHtml(entry)}`;
+    ${portsHtml(entry)}
+    ${messagesHtml(entry)}`;
   const silent = example ? silentReason(entry.name, example.patch) : null;
   const viewTab = (v: Stage, label: string) =>
     `<button class="view-tab${v === stageView ? ' on' : ''}" role="tab" data-view="${v}" aria-selected="${v === stageView}">${label}</button>`;
