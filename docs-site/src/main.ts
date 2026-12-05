@@ -65,8 +65,10 @@ const docsTop = app.querySelector('header.top') as HTMLElement;
 const toDocs = (smooth = true) => window.scrollTo({ top: docsTop.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
 const zoomOut = mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), (name) => openCategory(name), () => toDocs());
 
+/** Objects, not names: two names for one object (+~ and plus~) share a box and count once. */
 function totalObjects(): number {
-  return categories().reduce((n, c) => n + c.entries.length, 0);
+  const { merged } = sharedBoxes();
+  return categories().reduce((n, c) => n + c.entries.filter((e) => !merged.has(e.name)).length, 0);
 }
 
 const catsEl = document.getElementById('cats')!;
