@@ -277,13 +277,17 @@ code { font-family: var(--mono); }
 
 /* The example's stage: one of patch, code or reference fills it, chosen by the tabs above, so
    the whole example (with ▶) fits on one screen. */
-.views { display: flex; gap: 2px; margin: 22px 0 0; }
+.views { display: flex; gap: 26px; margin: 22px 0 0; }
+/* Plain words, the first lined up with the title; the open one is darker and underlined. */
 .view-tab {
   font: 500 12px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-  padding: 8px 14px 7px; background: none; border: 1px solid transparent; border-bottom: 0; cursor: pointer;
+  padding: 8px 0 9px; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
+  margin-bottom: -1px; /* the underline sits on the box's top edge */
 }
 .view-tab:hover { color: var(--ink); }
-.view-tab.on { color: var(--ink); background: var(--code-bg); border-color: var(--rule); position: relative; top: 1px; }
+.view-tab:focus { outline: none; }
+.view-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.view-tab.on { color: var(--ink); border-bottom-color: var(--c, var(--ink)); }
 .ex-stage {
   height: clamp(230px, calc(100vh - 460px), 440px); border: 1px solid var(--rule); background: var(--code-bg);
   position: relative; overflow: hidden;

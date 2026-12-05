@@ -170,7 +170,13 @@ function messagesHtml(e: Full): string {
 }
 
 function usageHtml(e: Entry): string {
-  const args = e.args.map((a) => {
+  // Max's data can list one argument twice, once per type it takes (overdrive~: int, float).
+  const seen = new Map<string, Entry['args'][number]>();
+  for (const a of e.args) {
+    const had = seen.get(a.name);
+    seen.set(a.name, had ? { name: a.name, type: [...new Set([...had.type.split('/'), ...a.type.split('/')])].join('/'), optional: had.optional && a.optional } : a);
+  }
+  const args = [...seen.values()].map((a) => {
     const n = esc(pyArg(a.name));
     return a.optional ? `<span class="opt" title="optional, ${esc(a.type)}">${n}</span>` : `<span title="${esc(a.type)}">${n}</span>`;
   }).join(', ');
