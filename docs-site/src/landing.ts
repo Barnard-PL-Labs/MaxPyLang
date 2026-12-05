@@ -62,7 +62,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <h1 class="w-title">maxpylang</h1>
               <p class="w-kicker">Max patches, written in Python</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
-              <p class="w-text"><strong>maxpylang</strong> is a Python library for writing Max patches as code. It is free and open-source, and works with Max and Ableton Live.</p>
+              <p class="w-text"><span><strong>maxpylang</strong> writes Max patches from Python.</span> <span>It works with Max and Ableton Live.</span> <span>It is free and open-source.</span></p>
               <p class="w-links">
                 <button class="w-go" type="button">Open the docs →</button>
                 <a class="w-ext" href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub <span aria-hidden="true">↗</span></a>

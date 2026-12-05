@@ -114,7 +114,8 @@ code { font-family: var(--mono); }
 }
 .w-links { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .w-links a { color: #161616; text-underline-offset: 4px; }
-/* The sentence: only the name in bold. */
+/* The intro: three short sentences, one to a line, only the name in bold. */
+.w-text > span { display: block; }
 .w-text strong { font-weight: 600; color: #161616; }
 /* GitHub and MaxPyStudio leave the site: quieter than the button, with an arrow. */
 .w-full a.w-ext { font-weight: 500; font-size: 0.94em; text-decoration: none; white-space: nowrap; }
