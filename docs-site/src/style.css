@@ -18,6 +18,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; color: var(--ink); font-family: var(--sans); background: var(--paper); }
+/* No rubber-band bounce past the top of the landing (it showed a blank strip above it). */
+html, body { overscroll-behavior-y: none; }
 a { color: var(--link); text-underline-offset: 2px; }
 code { font-family: var(--mono); }
 
