@@ -10,7 +10,8 @@ The page has two parts, and shows the categories once as tiles and once as the l
    patchwork sharpens into one tile per category, with its drawing (`src/icons.ts`), until the
    window is one tile in a mosaic of the 14 main categories, big and small tiles laid out by hand
    (the rest are in the list below); as a tile it shows the
-   MaxPyLang fish (`src/assets/`). The window's text
+   MaxPyLang fish standing in a little light-blue water (`src/assets/`). The zoom eases toward the
+   scroll position, so a mouse wheel's jumps become a glide in either direction. The window's text
    is scaled back by the zoom, so it is always drawn at its real size and stays sharp. A tile darkens to
    a deep shade of its colour and redraws its drawing on hover, and opens its category in the list on click. "Open the
    docs" skips straight to the docs, and a link to an object (`#objects/...`) starts there. With

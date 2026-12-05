@@ -79,6 +79,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <span class="w-kicker">${total.toLocaleString('en')} Max objects</span>
               <span class="w-open">Open the docs →</span>
               <img class="w-fish" src="${fish}" alt="" />
+              <span class="w-water"></span>
             </div>
           </div>
         </div>
@@ -115,10 +116,18 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     return span > 0 ? clamp(-stage.getBoundingClientRect().top / span) : 1;
   };
 
+  // The picture follows the scroll a little behind, easing toward it, so each notch of a mouse
+  // wheel (which jumps the page) becomes a glide, in either direction.
   let raf = 0;
+  let eased = still ? 1 : progress();
   const draw = () => {
+    cancelAnimationFrame(raf); // one loop at a time, however draw was called
     raf = 0;
-    const p = still ? 1 : progress();
+    const target = still ? 1 : progress();
+    eased += (target - eased) * 0.14;
+    if (Math.abs(target - eased) < 0.0004) eased = target;
+    else raf = requestAnimationFrame(draw);
+    const p = eased;
     const z = ease(clamp((p - 0.08) / 0.72)); // the zoom runs from 8% to 80% of the stage
     const s = Math.pow(start, 1 - z); // even steps in zoom, as a camera pulls back
     world.style.transform = `scale(${s})`;

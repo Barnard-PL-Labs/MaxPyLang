@@ -40,8 +40,9 @@ code { font-family: var(--mono); }
   position: relative; overflow: hidden; padding: 12px 14px; border: none; text-align: left;
   display: flex; align-items: flex-start; cursor: pointer; color: var(--deep);
   background: color-mix(in srgb, var(--face) calc((0.6 + 0.4 * var(--f)) * 100%), var(--paper));
-  transition: color 0.25s, background-color 0.25s;
 }
+/* Ease into the hover colour only once zoomed out; while zooming, the colour follows the scroll. */
+.stage.zoomed .w-tile { transition: color 0.25s, background-color 0.25s; }
 .w-tile { grid-area: var(--a); }
 .w-tile { flex-direction: column; }
 .w-tile .tile-name, .w-tile .tile-count { opacity: var(--f); }
@@ -85,9 +86,19 @@ code { font-family: var(--mono); }
 .w-compact .w-kicker { margin: 0; font-size: 12px; }
 .w-open { margin-top: auto; font: 500 13px var(--sans); }
 .w-fish {
-  position: absolute; right: 22%; bottom: 8%; height: 78%; width: auto; transform: rotate(-4deg);
+  position: absolute; right: 7%; bottom: 9%; height: 42%; width: auto; transform: rotate(-4deg);
   transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
+/* A little light-blue water along the bottom of the tile, for the fish to stand in. */
+.w-water {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 24%; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(150, 200, 235, 0.5), rgba(150, 200, 235, 0.22));
+  -webkit-mask: var(--wave) top / 120px 14px repeat-x, linear-gradient(#000, #000) 0 13px / 100% 100% no-repeat;
+  mask: var(--wave) top / 120px 14px repeat-x, linear-gradient(#000, #000) 0 13px / 100% 100% no-repeat;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 7 C20 0 40 0 60 7 S100 14 120 7 V14 H0Z'/%3E%3C/svg%3E");
+}
+.w-fish { z-index: 1; }
+.w-water { z-index: 2; mix-blend-mode: multiply; }
 .stage.zoomed .w-box:hover .w-fish { transform: rotate(4deg) translateY(-4px); }
 .stage.zoomed .w-box:hover .w-open { text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
@@ -106,7 +117,8 @@ code { font-family: var(--mono); }
   .w-slash { margin: 14px 0; }
   .w-compact { padding: 12px; }
   .w-compact .w-title { font-size: 18px; }
-  .w-fish { height: 38%; right: 6%; bottom: 14%; }
+  .w-fish { height: 22%; right: 8%; bottom: 6%; }
+  .w-water { height: 14%; }
 }
 
 /* Header: a slim bar of links (the name is on the landing just above). */
