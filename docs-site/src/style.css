@@ -79,15 +79,14 @@ code { font-family: var(--mono); }
 }
 .w-go:hover, .w-go:focus-visible { background: transparent; color: #161616; outline: none; }
 .w-compact {
-  position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;
+  position: absolute; inset: 0; padding: 30px 36px 34px; display: flex; flex-direction: column; gap: 6px;
   opacity: calc(1 - var(--full, 1)); pointer-events: none;
 }
 .w-compact .w-title { font: 600 26px/1 var(--display); }
 .w-compact .w-kicker { margin: 0; font-size: 12px; }
 .w-open { margin-top: auto; font: 500 13px var(--sans); }
 .w-fish {
-  position: absolute; right: 7%; bottom: 9%; height: 42%; width: auto; transform: rotate(-4deg);
-  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  position: absolute; right: 9%; bottom: 9%; height: 42%; width: auto; transform: rotate(-4deg);
 }
 /* A little light-blue water along the bottom of the tile, for the fish to stand in. */
 .w-water {
@@ -99,7 +98,6 @@ code { font-family: var(--mono); }
 }
 .w-fish { z-index: 1; }
 .w-water { z-index: 2; mix-blend-mode: multiply; }
-.stage.zoomed .w-box:hover .w-fish { transform: rotate(4deg) translateY(-4px); }
 .stage.zoomed .w-box:hover .w-open { text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .stage { height: 100vh; }
@@ -115,7 +113,7 @@ code { font-family: var(--mono); }
   .w-full { padding: 24px 20px; font-size: 14.5px; }
   .w-kicker { font-size: 12px; }
   .w-slash { margin: 14px 0; }
-  .w-compact { padding: 12px; }
+  .w-compact { padding: 16px 18px 20px; }
   .w-compact .w-title { font-size: 18px; }
   .w-fish { height: 22%; right: 8%; bottom: 6%; }
   .w-water { height: 14%; }
