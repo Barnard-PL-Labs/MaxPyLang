@@ -66,7 +66,7 @@ function openCategory(name: string): void {
 // The landing above the docs (landing.ts). A link straight to an object skips it.
 const docsTop = app.querySelector('header.top') as HTMLElement;
 const toDocs = (smooth = true) => window.scrollTo({ top: docsTop.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
-mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), openCategory, () => toDocs());
+mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), BASE, openCategory, () => toDocs());
 
 function totalObjects(): number {
   return categories().reduce((n, c) => n + c.entries.length, 0);

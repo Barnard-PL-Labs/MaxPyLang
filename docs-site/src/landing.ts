@@ -1,28 +1,29 @@
-// The front page: one white box in the middle of the screen saying what MaxPyLang is, with the
-// outlines of empty cells around it. Scrolling zooms out: the cells around the box fill with the
-// categories' colours and drawings, until the box is one tile in a mosaic; then the page scrolls
-// on into the docs. A click on the box goes straight to the docs, a click on a filled tile opens
-// that category.
+// The front page: a dark window in the middle of the screen saying what MaxPyLang is, over a
+// soft field of the categories' colours. Scrolling zooms out: the field sharpens into one tile
+// per category, with its drawing, until the window is one tile in the mosaic; then the page
+// scrolls on into the docs. "Open the docs" goes straight there; a filled tile opens its category.
 //
-// The "world" is a grid the size of the screen with the box at its centre. It starts scaled up
-// so the box fills the screen and scales down to 1 as you scroll; the scroll only sets a few CSS
-// variables, so the browser does the drawing.
+// The "world" is a grid the size of the screen with the window at its centre. It starts scaled
+// up so the window fills most of the screen and scales down to 1 as you scroll. The window's
+// own contents are scaled back by the same amount, so its text is always drawn at its real size
+// and stays sharp; it shows the full introduction while big and a short one once small.
 
 import type { Category } from './entries';
 import { ICONS, MORE } from './icons';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-// The box sits in the middle 2 x 2 of a 6 x 6 grid (4 x 8 on phones); every category gets a
-// tile around it, in order, and the biggest categories take two cells, so the tiles fill the grid
-// exactly: 32 cells around the box on wide screens, 28 on phones.
-const BOX = { wide: '3/3/5/5', narrow: '4/2/6/4' };
-const CELLS = { wide: 32, narrow: 28 };
+// The window sits in the middle 2 x 2 of a 6 x 6 grid (the middle 2 x 4 of a 4 x 8 grid on
+// phones, so it is tall enough for its text); every category gets a tile around it, in order,
+// and the biggest categories take two cells, so the tiles fill the grid exactly: 32 cells around
+// the window on wide screens, 24 on phones.
+const BOX = { wide: '3/3/5/5', narrow: '3/2/7/4' };
+const CELLS = { wide: 32, narrow: 24 };
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
-export function mountLanding(stage: HTMLElement, cats: Category[], total: number, onPick: (category: string) => void, toDocs: () => void): void {
+export function mountLanding(stage: HTMLElement, cats: Category[], total: number, base: string, onPick: (category: string) => void, toDocs: () => void): void {
   const bySize = cats.map((_, i) => i).sort((a, b) => cats[b].entries.length - cats[a].entries.length);
   // As many of the biggest categories take two cells side by side as there are cells to spare.
   const wides = Math.max(0, CELLS.wide - cats.length), narrows = Math.max(0, CELLS.narrow - cats.length);
@@ -39,12 +40,30 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
           <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true">${ICONS[c.name] ?? MORE}</svg>
         </button>`).join('')}
         <div class="w-box">
-          <span class="w-label">MaxPyLang <span class="w-count">· ${total.toLocaleString('en')} Max objects</span></span>
-          <p class="w-line">Write and edit Max patches in Python.</p>
-          <p class="w-sub">Move freely between code and the patcher: place a hundred objects in a loop, wire them by rule, or have a coding agent build the patch for you.</p>
-          <div class="w-foot">
-            <button class="w-go" type="button">Open the docs <span aria-hidden="true">→</span></button>
-            <span class="w-hint" aria-hidden="true">or scroll to zoom out ↓</span>
+          <div class="w-inner">
+            <div class="w-full">
+              <h2 class="w-title">maxpylang</h2>
+              <p class="w-kicker">Max patches, written in Python</p>
+              <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
+              <p class="w-text">MaxPyLang uses Python to generate and edit Max patches, so you can move freely between code and the patcher: place a hundred objects in a loop, wire them by rule, make random patches, or have a coding agent build one for you.</p>
+              <p class="w-text">To get started:</p>
+              <ol class="w-steps">
+                <li>Scroll down to see every kind of Max object</li>
+                <li>Click one and press ▶ to hear its example</li>
+                <li>Change a number in the code and run it again</li>
+              </ol>
+              <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
+              <p class="w-links">
+                <button class="w-go" type="button">Open the docs →</button>
+                <a href="${base}guide/getting-started.html">Getting started</a>
+                <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
+              </p>
+            </div>
+            <div class="w-compact" aria-hidden="true">
+              <span class="w-title">maxpylang</span>
+              <span class="w-kicker">${total.toLocaleString('en')} Max objects</span>
+              <span class="w-open">Open the docs →</span>
+            </div>
           </div>
         </div>
       </div>
@@ -64,7 +83,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     world.style.transform = 'none';
     world.style.setProperty('--g', '1');
     const v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
-    start = Math.max(1, Math.min((v.width * 0.94) / b.width, (v.height * 0.9) / b.height));
+    start = Math.max(1, Math.min((v.width * 0.82) / b.width, (v.height * 0.84) / b.height));
     const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     const far = Math.hypot(v.width, v.height) / 2;
     delays = tileEls.map((t) => {
@@ -89,7 +108,8 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     world.style.transform = `scale(${s})`;
     world.style.setProperty('--s', String(s));
     world.style.setProperty('--g', String(z));
-    world.style.setProperty('--hint', String(clamp(1 - p * 8)));
+    // The full introduction while the window is big, the short one once it is a tile.
+    world.style.setProperty('--full', String(clamp((0.8 - z) / 0.35)));
     tileEls.forEach((t, i) => {
       const f = ease(clamp((z - delays[i]) / 0.45));
       t.style.setProperty('--f', f.toFixed(3));
@@ -104,8 +124,9 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   window.addEventListener('resize', measure);
   document.fonts?.ready.then(measure);
 
-  stage.querySelector('.w-go')!.addEventListener('click', (e) => { e.stopPropagation(); toDocs(); });
-  box.addEventListener('click', toDocs);
+  stage.querySelector('.w-go')!.addEventListener('click', toDocs);
+  // Once the window is a tile, the whole tile opens the docs.
+  box.addEventListener('click', (e) => { if (stage.classList.contains('zoomed') && !(e.target as HTMLElement).closest('a')) toDocs(); });
   stage.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest('.w-tile') as HTMLElement | null;
     if (t?.dataset.cat && Number(t.style.getPropertyValue('--f')) > 0.5) onPick(t.dataset.cat);

@@ -28,18 +28,18 @@ code { font-family: var(--mono); }
   --g: 0; --s: 1;
   position: absolute; inset: 0; padding: calc(8px * var(--g));
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense;
-  gap: calc(8px * var(--g)); transform-origin: 50% 50%; will-change: transform;
+  gap: calc(8px * var(--g)); transform-origin: 50% 50%;
 }
-/* An empty cell to begin with: just its outline, a hairline at any zoom. As the camera pulls
-   back (--f, 0..1) it fills with its category's colour and its drawing draws itself. */
+/* To begin with, a pale wash of its category's colour, edge to edge with its neighbours, so the
+   window sits on a soft patchwork. As the camera pulls back (--f, 0..1) the colour deepens, the
+   tiles part, and the name and drawing appear. */
 .w-tile {
   --f: 0;
   --deep: color-mix(in srgb, var(--cat) 38%, #141414);
   --face: color-mix(in srgb, var(--cat) 72%, #fff);
   position: relative; overflow: hidden; padding: 12px 14px; border: none; text-align: left;
   display: flex; align-items: flex-start; cursor: pointer; color: var(--deep);
-  background: color-mix(in srgb, var(--face) calc(var(--f) * 100%), transparent);
-  outline: calc(1px / var(--s)) solid color-mix(in srgb, #2f62c9 calc((1 - var(--f)) * 22%), transparent); outline-offset: calc(-0.5px / var(--s));
+  background: color-mix(in srgb, var(--face) calc((0.6 + 0.4 * var(--f)) * 100%), var(--paper));
   transition: color 0.25s, background-color 0.25s;
 }
 .w-tile.w-wide { grid-column: span 2; }
@@ -50,22 +50,40 @@ code { font-family: var(--mono); }
 .w-tile .tile-icon path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--f)); }
 .stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: #161515; color: var(--face); outline: none; }
 .stage.zoomed .w-tile:hover .tile-icon path { animation: redraw 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
-.w-box {
-  grid-area: var(--box); position: relative; z-index: 1; display: flex; flex-direction: column;
-  padding: clamp(18px, 2.2vw, 30px); background: #fffefb; cursor: pointer; color: #2f62c9;
-  outline: calc(1px / var(--s)) solid rgba(47, 98, 201, 0.22); outline-offset: calc(-0.5px / var(--s));
+.w-box { grid-area: var(--box); position: relative; z-index: 1; background: #0e0e10; color: #f3f2ef; overflow: hidden; }
+.stage.zoomed .w-box { cursor: pointer; }
+.stage.zoomed .w-full { visibility: hidden; }
+/* Scaled back by the world's zoom, so the text inside is drawn at its real size. */
+.w-inner {
+  position: absolute; left: 0; top: 0; width: calc(100% * var(--s)); height: calc(100% * var(--s));
+  transform: scale(calc(1 / var(--s))); transform-origin: 0 0;
 }
-.w-label { font: 500 12px var(--mono); letter-spacing: 0.04em; }
-.w-count { opacity: 0.7; }
-.w-line { margin: 14px 0 0; font: 600 clamp(20px, 2.1vw, 30px) / 1.12 var(--display); font-stretch: 112%; letter-spacing: 0.005em; }
-.w-sub { margin: 12px 0 0; max-width: 36ch; font-size: clamp(11px, 0.95vw, 13.5px); line-height: 1.5; color: #4a5f8c; }
-.w-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.w-full {
+  position: absolute; inset: 0; overflow: auto; opacity: var(--full, 1); visibility: visible;
+  padding: clamp(32px, 7vh, 72px) clamp(24px, 7%, 96px); font: 400 clamp(15px, 1.35vw, 19px)/1.6 var(--sans);
+}
+.w-full .w-title { margin: 0; font: 600 clamp(44px, 6.2vw, 88px) / 1 var(--display); letter-spacing: -0.01em; }
+.w-kicker { margin: 12px 0 0; font: 500 clamp(13px, 1.25vw, 18px) var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: #cfcdc8; }
+.w-slash { margin: 1.4em 0; font: 1em/1 var(--mono); letter-spacing: -0.06em; color: #8b8984; white-space: nowrap; overflow: hidden; max-width: 34em; }
+.w-text { margin: 0 0 14px; max-width: 60ch; color: #e6e4df; }
+.w-steps { margin: 0; padding-left: 1.6em; color: #e6e4df; }
+.w-steps li { margin: 2px 0; }
+.w-links { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.w-links a { color: #f3f2ef; text-underline-offset: 4px; }
+.w-links a:hover { color: #fff; }
 .w-go {
-  padding: 6px 10px; border: 1px solid #2f62c9; border-radius: 2px; background: #2f62c9; color: #fff;
-  font: 500 12px var(--sans); cursor: pointer;
+  padding: 8px 14px; border: 1px solid #f3f2ef; border-radius: 2px; background: #f3f2ef; color: #0e0e10;
+  font: 500 0.9em var(--sans); cursor: pointer;
 }
-.w-go:hover, .w-go:focus-visible { background: #fff; color: #2f62c9; outline: none; }
-.w-hint { font: 11px var(--mono); color: #4a5f8c; opacity: var(--hint, 1); }
+.w-go:hover, .w-go:focus-visible { background: transparent; color: #f3f2ef; outline: none; }
+.w-compact {
+  position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;
+  opacity: calc(1 - var(--full, 1)); pointer-events: none;
+}
+.w-compact .w-title { font: 600 26px/1 var(--display); }
+.w-compact .w-kicker { margin: 0; font-size: 12px; }
+.w-open { margin-top: auto; font: 500 13px var(--sans); }
+.stage.zoomed .w-box:hover .w-open { text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .stage { height: 100vh; }
 }
@@ -74,13 +92,15 @@ code { font-family: var(--mono); }
   .w-tile { padding: 8px; }
   .w-tile.w-wide { grid-column: auto; }
   .w-tile.m-wide { grid-column: span 2; }
-  .w-tile .tile-name { font-size: 12px; }
+  .w-tile .tile-name { font-size: 12px; overflow-wrap: anywhere; }
   .w-tile .tile-count { display: none; }
   .w-tile .tile-icon { width: 34px; right: 8px; bottom: 8px; }
-  .w-count { display: none; }
-  .w-box { grid-area: var(--mbox); padding: 14px; }
-  .w-line { font-size: 17px; margin-top: 10px; }
-  .w-sub { display: none; }
+  .w-box { grid-area: var(--mbox); }
+  .w-full { padding: 24px 20px; font-size: 14.5px; }
+  .w-kicker { font-size: 12px; }
+  .w-slash { margin: 14px 0; }
+  .w-compact { padding: 12px; }
+  .w-compact .w-title { font-size: 18px; }
 }
 
 /* Header: a slim bar, name on the left, links on the right. */
