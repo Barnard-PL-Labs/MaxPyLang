@@ -98,10 +98,13 @@ code { font-family: var(--mono); }
   /* More room at the sides and between the parts; the title leads, the sentence and the button
      follow, and the steps sit apart on the right. */
   .w-full { padding-left: clamp(48px, 8%, 150px); padding-right: clamp(48px, 8%, 150px); }
-  .w-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: clamp(56px, 6vw, 128px); align-items: center; }
+  /* The left column is at least as wide as its longest line, so each sentence stays on one line. */
+  .w-cols { grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.35fr); gap: clamp(56px, 6vw, 128px); align-items: center; }
   .w-lead .w-title { font-size: clamp(52px, min(5vw, 9vh), 84px); }
   .w-lead .w-kicker { margin-top: 18px; font-size: 0.78em; }
   .w-lead .w-slash { max-width: calc(22 * 0.54em); margin: min(32px, 4vh) 0 min(28px, 3.5vh); }
+  .w-lead .w-text > span, .w-lead .w-links { white-space: nowrap; }
+  .w-lead .w-links { flex-wrap: nowrap; }
   .w-lead .w-text { font-size: 1em; line-height: 1.6; max-width: 30em; margin-bottom: min(32px, 4vh); }
   .w-lead .w-go { padding: 12px 20px; }
   .w-how { padding-left: clamp(40px, 4vw, 72px); border-left: 1px solid #e6e3dc; container-type: inline-size; }

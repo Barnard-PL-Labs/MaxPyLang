@@ -114,8 +114,12 @@ patch.save(<span class="s">"hello"</span>)</pre></li>
     world.style.transform = 'none';
     world.style.setProperty('--g', '1');
     const v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
-    start = Math.max(1, Math.min((v.width * 0.9) / b.width, (v.height * 0.86) / b.height));
-    world.style.setProperty('--bleed', `${Math.max(0, ((v.width * 0.9) / start - b.width) / 2)}px`);
+    // The opening window. In two columns (1200px and up, as in style.css) its text is short, so it
+    // takes most of the width but only about 70% of the height; stacked in one column it needs more.
+    const wide = window.matchMedia('(min-width: 1200px)').matches;
+    const W = wide ? 0.86 : 0.9, H = wide ? 0.7 : 0.86;
+    start = Math.max(1, Math.min((v.width * W) / b.width, (v.height * H) / b.height));
+    world.style.setProperty('--bleed', `${Math.max(0, ((v.width * W) / start - b.width) / 2)}px`);
     const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     const far = Math.hypot(v.width, v.height) / 2;
     delays = tileEls.map((t) => {
