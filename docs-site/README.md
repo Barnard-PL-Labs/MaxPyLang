@@ -10,8 +10,10 @@ The page has two parts, and shows the categories once as tiles and once as the l
    between: one scroll, swipe or key press at the top plays the whole zoom out, and the
    patchwork sharpens into a mosaic of the 14 main categories (big and small tiles laid out by
    hand, drawings in `src/icons.ts`; the rest are in the list below), with the window as one
-   tile showing the MaxPyLang fish standing in a little water (`src/assets/`). Only then does the
-   page scroll on into the docs; scrolling back up past the top zooms in again. The window's
+   tile showing the MaxPyLang fish standing in a little water (`src/assets/`). The zoom takes
+   about 0.6 s, and the scroll that started it stops there (a trackpad's momentum included), so
+   the whole mosaic stays on screen; a new scroll after that goes on into the docs, and
+   scrolling back up past the top zooms in again. The window's
    text is scaled back by the zoom, so it is always drawn at its real size and stays sharp. A
    tile turns to its colour at full strength and redraws its drawing on hover, and opens its
    category in the list on click. "Open the docs" zooms out and goes to the docs, and a link to

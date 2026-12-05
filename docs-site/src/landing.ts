@@ -115,6 +115,9 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   // and never in between. A scroll, swipe or key at the top of the page plays the whole move
   // from one to the other; only once zoomed out does the page scroll on into the docs.
   let z = 0, state = 0, animating = false, lockedUntil = 0;
+  // The gesture that started a zoom (a trackpad's momentum goes on long after the zoom ends)
+  // never carries on into scrolling the page: a new scroll has to start after a pause.
+  let gestureSpent = false, lastWheel = 0, touchSpent = false;
   const draw = () => {
     const s = Math.pow(start, 1 - z); // even steps in zoom, as a camera pulls back
     world.style.transform = `scale(${s})`;
@@ -135,15 +138,16 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const go = (to: 0 | 1): Promise<void> => new Promise((done) => {
     state = to;
+    gestureSpent = true; touchSpent = true;
     if (still) { z = to; draw(); done(); return; }
     animating = true;
-    const from = z, t0 = performance.now(), ms = 1100 * Math.abs(to - from) + 1;
+    const from = z, t0 = performance.now(), ms = 620 * Math.abs(to - from) + 1;
     const step = (now: number) => {
       const k = clamp((now - t0) / ms);
       z = from + (to - from) * inOut(k);
       draw();
       if (k < 1) requestAnimationFrame(step);
-      else { animating = false; lockedUntil = performance.now() + 700; done(); }
+      else { animating = false; lockedUntil = performance.now() + 250; done(); }
     };
     requestAnimationFrame(step);
   });
@@ -151,7 +155,10 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   const atTop = () => window.scrollY <= 1;
   let pull = 0, pullAt = 0, topSince = atTop() ? 0 : Infinity;
   window.addEventListener('wheel', (e) => {
-    if (animating || performance.now() < lockedUntil) { if (atTop()) e.preventDefault(); return; }
+    const now = performance.now(), quiet = now - lastWheel;
+    lastWheel = now;
+    if (gestureSpent && !animating && quiet > 220) gestureSpent = false; // a new gesture
+    if (animating || gestureSpent || now < lockedUntil) { if (atTop()) e.preventDefault(); return; }
     if (!atTop()) return;
     if (state === 0) {
       e.preventDefault();
@@ -165,11 +172,11 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   }, { passive: false });
 
   let touchY = 0;
-  window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; touchSpent = false; }, { passive: true });
   window.addEventListener('touchmove', (e) => {
     if (!atTop()) return;
     const dy = touchY - e.touches[0].clientY; // > 0: swiping up, to go down the page
-    if (animating) { e.preventDefault(); return; }
+    if (animating || touchSpent) { e.preventDefault(); return; }
     if (state === 0 && dy > 0) { e.preventDefault(); if (dy > 30) void go(1); }
     else if (state === 1 && dy < -60 && performance.now() > lockedUntil) { e.preventDefault(); void go(0); }
   }, { passive: false });
