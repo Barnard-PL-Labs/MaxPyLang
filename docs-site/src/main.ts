@@ -32,7 +32,7 @@ app.innerHTML = `
   <section class="stage" aria-label="MaxPyLang"></section>
   <header class="top">
     <nav>
-      <a href="${BASE}guide/getting-started.html">Guide</a>
+      <a href="${BASE}contents.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
       <a href="${BASE}app/">MaxPyStudio</a>
       <a href="${BASE}app/interactive-plugin.html" title="Build a Max for Live effect in the browser">Plugin generator</a>
@@ -44,8 +44,7 @@ app.innerHTML = `
     <section class="list">
       <p class="intro">
         Every Max object, grouped as on the front page. Click an object to see how to place it, then press ▶ to hear the example. Every example is real
-        maxpylang code: edit it and run it again. (New here? Start with the
-        <a href="${BASE}guide/getting-started.html">getting started guide</a>.)
+        maxpylang code: edit it and run it again.
       </p>
       <input id="search" type="search" placeholder="Search objects (cycle~, filter, metro…)" autocomplete="off" />
       <div id="cats"></div>
@@ -65,7 +64,7 @@ function openCategory(name: string): void {
 // The landing above the docs (landing.ts). A link straight to an object skips it.
 const docsTop = app.querySelector('header.top') as HTMLElement;
 const toDocs = (smooth = true) => window.scrollTo({ top: docsTop.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
-mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), BASE, openCategory, () => toDocs());
+mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), openCategory, () => toDocs());
 
 function totalObjects(): number {
   return categories().reduce((n, c) => n + c.entries.length, 0);

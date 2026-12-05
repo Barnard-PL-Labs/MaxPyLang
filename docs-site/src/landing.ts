@@ -40,7 +40,7 @@ const BOX = { wide: '2/3/4/5', narrow: '3/2/7/4' };
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
-export function mountLanding(stage: HTMLElement, cats: Category[], total: number, base: string, onPick: (category: string) => void, toDocs: () => void): void {
+export function mountLanding(stage: HTMLElement, cats: Category[], total: number, onPick: (category: string) => void, toDocs: () => void): void {
   const byName = new Map(cats.map((c) => [c.name, c]));
   const shown = TILES.flatMap(([name, wide, narrow]) => {
     const c = byName.get(name);
@@ -70,7 +70,6 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
               <p class="w-links">
                 <button class="w-go" type="button">Open the docs →</button>
-                <a href="${base}guide/getting-started.html">Getting started</a>
                 <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
               </p>
             </div>
