@@ -11,6 +11,7 @@ import { takeWarnings, wrapForChecks } from './checks';
 import { mountEditor } from './editor';
 import { mountScope } from './scope';
 import { renderMosaic } from './mosaic';
+import { mountLanding } from './landing';
 import { PatchPane, layoutForReading } from './patchview';
 import { buildPermalink } from '../../web/src/ui/permalink';
 import notesFile from '../content/notes.json';
@@ -29,6 +30,7 @@ const route = (name: string, i = 0) => `#objects/${encodeURIComponent(name)}/${i
 
 const app = document.getElementById('app')!;
 app.innerHTML = `
+  <section class="stage" aria-label="MaxPyLang"></section>
   <header class="top">
     <h1><a href="${BASE}">MaxPyLang</a></h1>
     <nav>
@@ -61,13 +63,19 @@ app.innerHTML = `
   </main>`;
 
 
-renderMosaic(app.querySelector('.mosaic') as HTMLElement, categories(), (name) => {
-  // Open that category in the list and bring it into view.
+/** Open a category in the list and bring it into view. */
+function openCategory(name: string): void {
   search.value = '';
   renderList();
   const d = [...catsEl.querySelectorAll('details.cat')].find((x) => (x as HTMLElement).dataset.cat === name) as HTMLDetailsElement | undefined;
   if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-});
+}
+renderMosaic(app.querySelector('.mosaic') as HTMLElement, categories(), openCategory);
+
+// The landing above the docs (landing.ts). A link straight to an object skips it.
+const docsTop = app.querySelector('header.top') as HTMLElement;
+const toDocs = (smooth = true) => window.scrollTo({ top: docsTop.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
+mountLanding(app.querySelector('.stage') as HTMLElement, categories(), openCategory, () => toDocs());
 
 function totalObjects(): number {
   return categories().reduce((n, c) => n + c.entries.length, 0);
@@ -423,4 +431,5 @@ if (saved !== null) setVolume(saved);
 
 renderList();
 window.addEventListener('hashchange', onRoute);
+if (/^#objects\//.test(location.hash)) { history.scrollRestoration = 'manual'; toDocs(false); }
 onRoute();

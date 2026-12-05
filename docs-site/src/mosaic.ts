@@ -8,7 +8,7 @@ import type { Category } from './entries';
 
 // Line drawings, 64 x 64, stroked. pathLength=1 lets CSS redraw any of them the same way.
 const I = (d: string) => `<path d="${d}" pathLength="1"/>`;
-const ICONS: Record<string, string> = {
+export const ICONS: Record<string, string> = {
   Oscillators: I('M2 32 C8 8 14 8 20 32 S32 56 38 32 50 8 56 32 62 44 62 44'),
   Noise: I('M2 34 L6 22 L9 40 L13 18 L16 44 L20 26 L23 38 L27 14 L30 46 L34 24 L37 36 L41 20 L44 42 L48 28 L51 34 L55 16 L58 40 L62 30'),
   Output: I('M8 24 H18 L32 12 V52 L18 40 H8 Z') + I('M42 22 Q50 32 42 42') + I('M48 14 Q62 32 48 50'),
@@ -33,7 +33,7 @@ const ICONS: Record<string, string> = {
   Video: I('M4 10 H60 V54 H4 Z') + I('M26 22 L42 32 L26 42 Z'),
   Multichannel: I('M2 18 C10 6 18 6 26 18 S42 30 50 18 62 6 62 6') + I('M2 34 C10 22 18 22 26 34 S42 46 50 34 62 22 62 22') + I('M2 50 C10 38 18 38 26 50 S42 62 50 50 62 38 62 38'),
 };
-const MORE = I('M12 32 h.1 M32 32 h.1 M52 32 h.1');
+export const MORE = I('M12 32 h.1 M32 32 h.1 M52 32 h.1');
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 

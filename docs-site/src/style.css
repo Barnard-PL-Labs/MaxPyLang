@@ -21,6 +21,58 @@ html, body { margin: 0; color: var(--ink); font-family: var(--sans); background:
 a { color: var(--link); text-underline-offset: 2px; }
 code { font-family: var(--mono); }
 
+/* ---------- Landing: a box in the middle that zooms out into a mosaic (landing.ts) ---------- */
+.stage { position: relative; height: 320vh; }
+.stage-view { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--paper); }
+.world {
+  --g: 0; --s: 1;
+  position: absolute; inset: 0; padding: calc(8px * var(--g));
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: calc(8px * var(--g)); transform-origin: 50% 50%; will-change: transform;
+}
+/* An empty cell to begin with: just its outline, a hairline at any zoom. As the camera pulls
+   back (--f, 0..1) it fills with its category's colour and its drawing draws itself. */
+.w-tile {
+  --f: 0;
+  --deep: color-mix(in srgb, var(--cat) 38%, #141414);
+  --face: color-mix(in srgb, var(--cat) 72%, #fff);
+  grid-area: var(--a); position: relative; overflow: hidden; padding: 14px 16px; border: none; text-align: left;
+  display: flex; align-items: flex-start; cursor: pointer; color: var(--deep);
+  background: color-mix(in srgb, var(--face) calc(var(--f) * 100%), transparent);
+  outline: calc(1px / var(--s)) solid color-mix(in srgb, #2f62c9 calc((1 - var(--f)) * 22%), transparent); outline-offset: calc(-0.5px / var(--s));
+  transition: color 0.25s, background-color 0.25s;
+}
+.w-tile .tile-name { opacity: var(--f); }
+.w-tile .tile-icon { opacity: calc(var(--f) * 5); } /* hides the round caps of an undrawn line */
+.w-tile .tile-icon path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--f)); }
+.stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: #161515; color: var(--face); outline: none; }
+.w-box {
+  grid-area: var(--box); position: relative; z-index: 1; display: flex; flex-direction: column;
+  padding: clamp(18px, 2.2vw, 30px); background: #fffefb; cursor: pointer; color: #2f62c9;
+  outline: calc(1px / var(--s)) solid rgba(47, 98, 201, 0.22); outline-offset: calc(-0.5px / var(--s));
+}
+.w-label { font: 500 12px var(--mono); letter-spacing: 0.04em; }
+.w-line { margin: 14px 0 0; font: 600 clamp(20px, 2.1vw, 30px) / 1.12 var(--display); font-stretch: 112%; letter-spacing: 0.005em; }
+.w-sub { margin: 12px 0 0; max-width: 36ch; font-size: clamp(11px, 0.95vw, 13.5px); line-height: 1.5; color: #4a5f8c; }
+.w-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.w-go {
+  padding: 6px 10px; border: 1px solid #2f62c9; border-radius: 2px; background: #2f62c9; color: #fff;
+  font: 500 12px var(--sans); cursor: pointer;
+}
+.w-go:hover, .w-go:focus-visible { background: #fff; color: #2f62c9; outline: none; }
+.w-hint { font: 11px var(--mono); color: #4a5f8c; opacity: var(--hint, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .stage { height: 100vh; }
+}
+@media (max-width: 700px) {
+  .world { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); }
+  .w-tile { grid-area: var(--ma); padding: 10px; }
+  .w-tile .tile-name { font-size: 13px; }
+  .w-box { grid-area: var(--mbox); padding: 14px; }
+  .w-line { font-size: 17px; margin-top: 10px; }
+  .w-sub { display: none; }
+}
+
 /* Header: a slim bar, name on the left, links on the right. */
 .top {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px;

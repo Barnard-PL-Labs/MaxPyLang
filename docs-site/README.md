@@ -3,7 +3,14 @@
 The front page of the MaxPyLang docs: Max objects grouped by category, each with a maxpylang
 example you can play, edit and run in the browser.
 
-The front page opens with a big statement and a mosaic of the object
+The front page opens on a landing (`src/landing.ts`): one white box in the middle of the screen
+saying what MaxPyLang is, with empty cell outlines around it. Scrolling zooms the view out; the
+cells fill with the categories' colours and drawings until the box is one tile in a mosaic, and
+the page goes on into the docs. "Open the docs" skips straight there, a filled tile opens its
+category, and a link to an object (`#objects/...`) starts at the docs. With "reduce motion" the
+landing shows the finished mosaic.
+
+Below it, the docs open with a big statement and a mosaic of the object
 categories (`src/mosaic.ts`): one tile per category, sized by how many objects it holds, with
 a line drawing of what it does. A tile goes dark and redraws its drawing on hover, and opens
 its category in the list below on click. Headings use Archivo, set wide; the layout idea
