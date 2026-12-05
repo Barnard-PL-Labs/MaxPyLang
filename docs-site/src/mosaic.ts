@@ -1,7 +1,7 @@
 // The front page's mosaic: one coloured tile per category of Max objects, sized by how many
 // objects it holds, its name top-left and a line drawing of what it does bottom-right. On
 // hover a tile goes dark and its drawing redraws itself; a click opens that category in the
-// list below. (The layout idea, a mosaic of section tiles over a blueprint grid, comes from
+// list below. (The layout idea, a mosaic of section tiles, comes from
 // brand-guideline sites; the drawings and colours are our own.)
 
 import type { Category } from './entries';

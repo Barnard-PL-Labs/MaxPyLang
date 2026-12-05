@@ -14,7 +14,6 @@
   --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   /* Wide, geometric display type for big statements (Archivo at its widest). */
   --display: "Archivo", "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --blueprint: rgba(48, 92, 190, 0.13);
   --annotate: #2f62c9;
 }
 * { box-sizing: border-box; }
@@ -33,25 +32,22 @@ code { font-family: var(--mono); }
 .top nav a { color: var(--ink); text-decoration: none; font: 400 14px var(--sans); }
 .top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* ---------- Hero: a big statement on a blueprint grid ---------- */
+/* ---------- Hero: a big statement on plain paper ---------- */
 .hero {
   position: relative; overflow: hidden;
   padding: clamp(40px, 8vw, 96px) max(32px, calc((100vw - 1500px) / 2 + 32px)) clamp(28px, 5vw, 56px);
-  background:
-    linear-gradient(var(--blueprint) 1px, transparent 1px) 0 0 / 100% 96px,
-    linear-gradient(90deg, var(--blueprint) 1px, transparent 1px) 0 0 / 160px 100%;
-  border-bottom: 1px solid var(--blueprint);
+  border-bottom: 1px solid var(--rule);
 }
 .hero-line {
-  margin: 0; font: 700 clamp(40px, 7vw, 96px) / 1.02 var(--display); font-stretch: 125%;
-  letter-spacing: -0.02em; color: var(--ink);
+  margin: 0; font: 600 clamp(38px, 6vw, 84px) / 1.12 var(--display); font-stretch: 112%;
+  letter-spacing: 0.005em; color: var(--ink);
 }
 .hero-sub { margin: 22px 0 0; max-width: 52ch; font-size: 17px; line-height: 1.5; color: var(--muted); }
 /* A collaborator's cursor on the headline, as in a design tool. */
 .cursor-tag {
   position: relative; top: -0.55em; margin-left: 0.1em; vertical-align: top;
   display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
-  font: 500 12px/1 var(--mono); color: #fff; pointer-events: none;
+  font: 500 12px/1 var(--mono); font-stretch: normal; letter-spacing: 0; color: #fff; pointer-events: none;
   animation: drift 7s ease-in-out infinite;
 }
 .cursor-tag svg { fill: var(--annotate); }
