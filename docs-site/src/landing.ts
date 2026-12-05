@@ -117,9 +117,10 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   let z = 0, state = 0, animating = false;
   // The gesture that started a zoom (a trackpad's momentum goes on long after the zoom ends)
   // never carries on into scrolling the page: a new scroll has to start after a pause.
-  // A scroll the other way is a new gesture at once (so you can zoom straight back); one the same
-  // way only after a pause, since a swipe speeds up and then coasts for a second or more.
-  let gestureSpent = false, lastWheel = 0, gestureDir = 0, touchSpent = false;
+  // A scroll the other way is a new gesture at once (so you can zoom straight back). One the same
+  // way is new after a pause, or, once the zoom is over, when it speeds up again: a swipe has
+  // done speeding up by then and only coasts, slowing down, so a jump in speed is a new swipe.
+  let gestureSpent = false, lastWheel = 0, gestureDir = 0, slowest = Infinity, touchSpent = false;
   const draw = () => {
     const s = Math.pow(start, 1 - z); // even steps in zoom, as a camera pulls back
     world.style.transform = `scale(${s})`;
@@ -152,7 +153,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
       z = from + (to - from) * inOut(k);
       draw();
       if (k < 1) requestAnimationFrame(step);
-      else { animating = false; done(); }
+      else { animating = false; slowest = Infinity; done(); }
     };
     requestAnimationFrame(step);
   });
@@ -161,7 +162,9 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   let pull = 0, pullAt = 0, topSince = atTop() ? 0 : Infinity;
   window.addEventListener('wheel', (e) => {
     const now = performance.now(), quiet = now - lastWheel, dir = Math.sign(e.deltaY);
-    const fresh = quiet > 160 || (dir !== 0 && dir !== gestureDir);
+    const abs = Math.abs(e.deltaY);
+    if (!animating) slowest = Math.min(slowest, abs);
+    const fresh = quiet > 160 || (dir !== 0 && dir !== gestureDir) || (!animating && abs > 6 && abs > slowest * 2.5 + 4);
     lastWheel = now;
     if (gestureSpent && fresh) gestureSpent = false;
     // Turning round mid-zoom plays it back the other way from where it is.
