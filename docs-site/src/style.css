@@ -91,8 +91,8 @@ code { font-family: var(--mono); }
 .w-full a:not(.w-go):hover { color: #2f62c9; }
 .w-more { color: #6b6862 !important; }
 /* Two columns when there is room: what it is on the left, how to try it on the right. */
-.w-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-height: 100%; align-content: center; }
-.w-lead .w-text { margin-bottom: 22px; }
+.w-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-height: 100%; align-content: center; }
+.w-lead .w-text { margin-bottom: 16px; }
 .w-label { margin: 0 0 12px; font: 500 0.78em var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: #6b6862; }
 @media (min-width: 1200px) {
   /* More room at the sides and between the parts; the title leads, the sentence and the button
