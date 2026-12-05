@@ -1,6 +1,6 @@
 // The front page: a light window in the middle of the screen saying what MaxPyLang is, over a
 // soft field of the categories' colours. Scrolling zooms out: the field sharpens into one tile
-// per category, with its drawing, until the window is one tile in the mosaic; then the page
+// per main category, with its drawing, until the window is one tile in the mosaic; then the page
 // scrolls on into the docs. "Open the docs" goes straight there; a filled tile opens its category.
 //
 // The "world" is a grid the size of the screen with the window at its centre. It starts scaled
@@ -15,28 +15,41 @@ import fish from './assets/fish.png';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-// The window sits in the middle 2 x 2 of a 6 x 6 grid (the middle 2 x 4 of a 4 x 8 grid on
-// phones, so it is tall enough for its text); every category gets a tile around it, in order,
-// and the biggest categories take two cells, so the tiles fill the grid exactly: 32 cells around
-// the window on wide screens, 24 on phones.
-const BOX = { wide: '3/3/5/5', narrow: '3/2/7/4' };
-const CELLS = { wide: 32, narrow: 24 };
+// Only the main categories get a tile, in a hand-made layout of big and small tiles around the
+// window; the rest are in the list below. Each tile's place is a grid-area (row/col/row/col) on a
+// 6 x 4 grid on wide screens, with the window in the middle 2 x 2, and on a 4 x 8 grid on phones,
+// with the window in the middle 2 x 4 so it is tall enough for its text.
+const TILES: [name: string, wide: string, narrow: string][] = [
+  ['Oscillators', '1/1/2/3', '1/1/2/3'],
+  ['Noise', '1/3/2/4', '1/3/2/4'],
+  ['Output', '1/4/2/6', '1/4/3/5'],
+  ['Max for Live', '1/6/3/7', '2/1/3/2'],
+  ['Signal math', '2/1/3/2', '2/2/3/4'],
+  ['Filters', '2/2/4/3', '3/1/5/2'],
+  ['Envelopes', '2/5/3/6', '3/4/5/5'],
+  ['Delay', '3/1/4/2', '5/1/7/2'],
+  ['Dynamics', '3/5/4/7', '5/4/7/5'],
+  ['Samples', '4/1/5/3', '7/1/8/3'],
+  ['Routing', '4/3/5/4', '7/3/8/4'],
+  ['Analysis', '4/4/5/5', '7/4/9/5'],
+  ['Math', '4/5/5/6', '8/1/9/2'],
+  ['Logic', '4/6/5/7', '8/2/9/4'],
+];
+const BOX = { wide: '2/3/4/5', narrow: '3/2/7/4' };
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
 export function mountLanding(stage: HTMLElement, cats: Category[], total: number, base: string, onPick: (category: string) => void, toDocs: () => void): void {
-  const bySize = cats.map((_, i) => i).sort((a, b) => cats[b].entries.length - cats[a].entries.length);
-  // As many of the biggest categories take two cells side by side as there are cells to spare.
-  const wides = Math.max(0, CELLS.wide - cats.length), narrows = Math.max(0, CELLS.narrow - cats.length);
-  const spanOf = (i: number) => {
-    const rank = bySize.indexOf(i);
-    return [rank < wides ? 'w-wide' : '', rank < narrows ? 'm-wide' : ''].join(' ');
-  };
+  const byName = new Map(cats.map((c) => [c.name, c]));
+  const shown = TILES.flatMap(([name, wide, narrow]) => {
+    const c = byName.get(name);
+    return c ? [{ c, wide, narrow }] : [];
+  });
   stage.innerHTML = `
     <div class="stage-view">
       <div class="world" style="--box:${BOX.wide};--mbox:${BOX.narrow}">
-        ${cats.map((c, i) => `<button class="w-tile ${spanOf(i)}" tabindex="-1" style="--cat:${c.color}" data-cat="${esc(c.name)}">
+        ${shown.map(({ c, wide, narrow }) => `<button class="w-tile" tabindex="-1" style="--cat:${c.color};--a:${wide};--ma:${narrow}" data-cat="${esc(c.name)}">
           <span class="tile-name">${esc(c.name)}</span>
           <span class="tile-count">${c.entries.length}</span>
           <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true">${ICONS[c.name] ?? MORE}</svg>

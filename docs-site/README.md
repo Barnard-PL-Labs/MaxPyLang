@@ -8,7 +8,8 @@ The page has two parts, and shows the categories once as tiles and once as the l
 1. **The landing** (`src/landing.ts`): a dark window in the middle of the screen introducing
    MaxPyLang, over a soft patchwork of the categories' colours. Scrolling zooms the view out; the
    patchwork sharpens into one tile per category, with its drawing (`src/icons.ts`), until the
-   window is one tile in the mosaic, the biggest categories taking two cells; as a tile it shows the
+   window is one tile in a mosaic of the 14 main categories, big and small tiles laid out by hand
+   (the rest are in the list below); as a tile it shows the
    MaxPyLang fish (`src/assets/`). The window's text
    is scaled back by the zoom, so it is always drawn at its real size and stays sharp. A tile darkens to
    a deep shade of its colour and redraws its drawing on hover, and opens its category in the list on click. "Open the
