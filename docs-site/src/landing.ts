@@ -117,9 +117,9 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   let z = 0, state = 0, animating = false;
   // The gesture that started a zoom (a trackpad's momentum goes on long after the zoom ends)
   // never carries on into scrolling the page: a new scroll has to start after a pause.
-  // Momentum only slows down and keeps its direction, so a scroll that turns round or speeds up
-  // is a new gesture at once.
-  let gestureSpent = false, lastWheel = 0, lastAbs = 0, gestureDir = 0, touchSpent = false;
+  // A scroll the other way is a new gesture at once (so you can zoom straight back); one the same
+  // way only after a pause, since a swipe speeds up and then coasts for a second or more.
+  let gestureSpent = false, lastWheel = 0, gestureDir = 0, touchSpent = false;
   const draw = () => {
     const s = Math.pow(start, 1 - z); // even steps in zoom, as a camera pulls back
     world.style.transform = `scale(${s})`;
@@ -160,9 +160,9 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   const atTop = () => window.scrollY <= 1;
   let pull = 0, pullAt = 0, topSince = atTop() ? 0 : Infinity;
   window.addEventListener('wheel', (e) => {
-    const now = performance.now(), quiet = now - lastWheel, abs = Math.abs(e.deltaY), dir = Math.sign(e.deltaY);
-    const fresh = quiet > 120 || (dir !== 0 && dir !== gestureDir) || (abs > 8 && abs > lastAbs * 1.4);
-    lastWheel = now; lastAbs = abs;
+    const now = performance.now(), quiet = now - lastWheel, dir = Math.sign(e.deltaY);
+    const fresh = quiet > 160 || (dir !== 0 && dir !== gestureDir);
+    lastWheel = now;
     if (gestureSpent && fresh) gestureSpent = false;
     // Turning round mid-zoom plays it back the other way from where it is.
     if (animating && !gestureSpent && atTop() && dir === -gestureDir) { e.preventDefault(); void go(state === 1 ? 0 : 1); return; }
