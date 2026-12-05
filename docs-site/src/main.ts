@@ -39,7 +39,7 @@ app.innerHTML = `
       <a href="${BASE}contents.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
       <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
-      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
       <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
     </nav>
   </header>

@@ -161,3 +161,6 @@ span.highlighted { background: #f3e7b8; }
 }
 
 div.body p, div.body dd, div.body li, div.body blockquote { hyphens: manual; -webkit-hyphens: manual; }
+
+/* A clicked icon link keeps no focus ring when you come back to the tab; the keyboard still gets one. */
+.top nav a:focus:not(:focus-visible), a.w-icon:focus:not(:focus-visible) { outline: none; }

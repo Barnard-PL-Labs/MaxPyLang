@@ -4,6 +4,8 @@
 {%- extends "basic/layout.html" %}
 
 {%- block extrahead %}
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
@@ -27,7 +29,7 @@
       <a href="{{ pathto('contents') }}"{% if tab == 'guide' %} class="on"{% endif %}>Guide</a>
       <a href="{{ pathto('API/API') }}"{% if tab == 'api' %} class="on"{% endif %}>API</a>
       <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
-      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
       <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
     </nav>
   </header>

@@ -455,3 +455,6 @@ a.w-icon span { width: 1.25em; height: 1.25em; background: currentColor; transit
   -webkit-mask: var(--gh) center / contain no-repeat; mask: var(--gh) center / contain no-repeat; }
 a.w-icon.yt span { width: 1.45em; height: 1.45em; -webkit-mask-image: var(--yt); mask-image: var(--yt); }
 a.w-icon:hover span { transform: scale(1.1); }
+
+/* A clicked icon link keeps no focus ring when you come back to the tab; the keyboard still gets one. */
+.top nav a:focus:not(:focus-visible), a.w-icon:focus:not(:focus-visible) { outline: none; }

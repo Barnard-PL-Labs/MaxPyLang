@@ -65,7 +65,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <p class="w-text"><span><strong>maxpylang</strong> turns Python scripts into Max patches.</span> <span>You place and connect objects in code, then save.</span> <span>The patch opens in Max, or as a device in Live.</span></p>
               <p class="w-links">
                 <button class="w-go" type="button">Open the docs →</button>
-                <a class="w-icon gh" href="https://github.com/Barnard-PL-Labs/MaxPyLang" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+                <a class="w-icon gh" href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
                 <a class="w-icon yt" href="https://www.youtube.com/@FishPyler" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
                 <a class="w-ext" href="https://www.maxpystudio.com/">MaxPyStudio <span aria-hidden="true">↗</span></a>
               </p>
