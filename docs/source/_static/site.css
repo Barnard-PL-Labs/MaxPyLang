@@ -23,7 +23,7 @@ a:hover { color: var(--ink); }
 
 /* The bar of links: as on the front page. */
 .top { border-bottom: 1px solid var(--rule); background: var(--window); }
-.top nav { display: grid; grid-template-columns: repeat(7, 1fr); }
+.top nav { display: grid; grid-template-columns: repeat(5, 1fr); }
 .top nav a {
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 22px 12px;
   color: var(--ink); text-decoration: none; font: 500 17px var(--sans); letter-spacing: 0.005em;
@@ -130,10 +130,7 @@ ul.search li { padding: 10px 0; border-bottom: 1px solid var(--hair); background
 span.highlighted { background: #f3e7b8; }
 
 @media (max-width: 900px) {
-  .top nav { grid-template-columns: repeat(4, 1fr); }
-  .top nav a { padding: 14px 8px; font-size: 15px; }
-  .top nav a:nth-child(4n + 1) { border-left: 0; }
-  .top nav a:nth-child(n + 5) { border-top: 1px solid var(--rule); }
+  .top nav a { padding: 14px 4px; font-size: 14px; }
   div.document { display: block; padding: 24px 16px 48px; }
   div.sphinxsidebar { position: static; max-height: none; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
 }

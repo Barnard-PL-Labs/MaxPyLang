@@ -6,9 +6,9 @@ example you can play, edit and run in the browser.
 The page has two parts, and shows the categories once as tiles and once as the list:
 
 1. **The landing** (`src/landing.ts`): a light window, nearly the screen's width, introducing
-   MaxPyLang as Hydra's editor does (what it is, how to install it and make a first patch, what
-   it is for, links), over a soft patchwork of the categories' colours. Its text is longer than
-   the window: a scroll moves the text first, and a new scroll at its end zooms out. It has two states and nothing in
+   MaxPyLang in a sentence and three steps (install, run a six-line script, open the patch),
+   over a soft patchwork of the categories' colours. It is sized to fit the window; on a very
+   short screen a scroll moves the text first, and a new scroll at its end zooms out. It has two states and nothing in
    between: one scroll, swipe or key press at the top plays the whole zoom out, and the
    patchwork sharpens into a mosaic of the 14 main categories (big and small tiles laid out by
    hand, drawings in `src/icons.ts`; the rest are in the list below), with the window as one
@@ -22,6 +22,8 @@ The page has two parts, and shows the categories once as tiles and once as the l
    category in the list on click. "Open the docs" zooms out and goes to the docs, and a link to
    an object (`#objects/...`) starts there. With "reduce motion" the switch is instant.
 2. **The docs**: the header, then the list of objects by category beside the object's panel.
+   Back (or a reload) returns to the view you left: each history entry keeps how far down the
+   page you were and which groups were open.
 
 The page lists exactly the objects maxpylang can place by name (`src/generated/known.json`):
 22 hand-made categories, then every other `mc.*` object under Multichannel and the rest under

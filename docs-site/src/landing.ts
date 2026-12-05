@@ -60,32 +60,19 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <h1 class="w-title">maxpylang</h1>
               <p class="w-kicker">Max patches, written in Python</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
-              <p class="w-text">MaxPyLang writes Max patches from Python. A script places objects and connects them, and saves a <code>.maxpat</code> that opens in Max like any patch you made by hand, or a device for Ableton Live. It is free and open source, for beginners and experts alike.</p>
-              <p class="w-text">To get started:</p>
+              <p class="w-text">Write Max patches in Python. A script places and connects objects, then saves a patch you open in Max.</p>
               <ol class="w-steps">
-                <li>Install it: <code>pip install maxpylang</code></li>
-                <li>Save this as <code>hello.py</code> and run <code>python hello.py</code>:
+                <li><code>pip install maxpylang</code></li>
+                <li>Run this script:
 <pre class="w-code"><span class="k">import</span> maxpylang <span class="k">as</span> mp
 <span class="k">from</span> maxpylang.objects <span class="k">import</span> cycle_tilde, ezdac_tilde
-
 patch = mp.MaxPatch()
 osc = patch.place(cycle_tilde(<span class="n">440</span>))[<span class="n">0</span>]
 dac = patch.place(ezdac_tilde)[<span class="n">0</span>]
 patch.connect((osc.outs[<span class="n">0</span>], dac.ins[<span class="n">0</span>]))
 patch.save(<span class="s">"hello"</span>)</pre></li>
-                <li>Open <code>hello.maxpat</code> in Max and click the speaker to hear 440 Hz</li>
+                <li>Open <code>hello.maxpat</code> in Max and click the speaker</li>
               </ol>
-              <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
-              <p class="w-text">Every Max object is a Python name with its inlets and outlets (<code>cycle~</code> is <code>cycle_tilde</code>), so your editor completes them and flags a wrong cord as you type. MaxPyLang can be used:</p>
-              <ul class="w-uses">
-                <li>to place and wire hundreds of objects in a loop</li>
-                <li>to make random patches, or patches built by a rule</li>
-                <li>to build Max for Live devices for Ableton Live</li>
-                <li>to open a patch it saved and keep editing it in code</li>
-                <li>with a coding agent (Claude Code, Cursor, Codex), which reads <a href="llms-full.txt">these docs as one file</a></li>
-              </ul>
-              <p class="w-text">Below are all ${total.toLocaleString('en')} objects it can place: click one and press ▶ to hear an example, then change the code and run it again.</p>
-              <p class="w-text w-more">More in the <a href="guide/getting-started.html">guide</a>, the <a href="tutorial.html">tutorial</a> and the <a href="API/API.html">API reference</a>. Made by the Barnard Programming Languages Lab; on <a href="https://pypi.org/project/maxpylang/">PyPI</a> and <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>.</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
               <p class="w-links">
                 <button class="w-go" type="button">Open the docs →</button>

@@ -28,7 +28,7 @@
     {
       "name": "Output",
       "color": "#cb4d4d",
-      "blurb": "Where sound leaves the patch. In this browser only ezdac~ reaches the speakers; dac~ is silent here.",
+      "blurb": "Where sound leaves the patch. Here, use ezdac~.",
       "objects": [
         "ezdac~",
         "gain~"
@@ -37,7 +37,7 @@
     {
       "name": "Max for Live",
       "color": "#cb6d4d",
-      "blurb": "A Max for Live device's audio input and output, and Live's own controls. Here an audio effect hears a looping guitar clip, as if it sat on a track in Live.",
+      "blurb": "A Live device's audio in and out, and Live's controls.",
       "objects": [
         "plugin~",
         "plugout~",
@@ -123,7 +123,7 @@
     {
       "name": "Samples",
       "color": "#6dcb4d",
-      "blurb": "Recorded sound. buffer~ does not load files in this browser, so these play silence here unless the example records into it.",
+      "blurb": "Recorded sound. Files don't load here.",
       "objects": [
         "playlist~",
         "buffer~",

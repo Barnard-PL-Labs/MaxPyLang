@@ -36,17 +36,12 @@ app.innerHTML = `
       <a href="${BASE}contents.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
       <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
-      <a href="${BASE}app/interactive-plugin.html" title="Build a Max for Live effect in the browser">Plugin generator</a>
-      <a href="${BASE}llms-full.txt" title="These docs as one Markdown file, for coding agents">llms-full.txt</a>
       <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
     </nav>
   </header>
   <main class="layout">
     <section class="list">
-      <p class="intro">
-        Every Max object, grouped as on the front page. Click an object to see how to place it, then press ▶ to hear the example. Every example is real
-        maxpylang code: edit it and run it again.
-      </p>
+      <p class="intro">Every object maxpylang can place. Click one to see its code, then press ▶ to hear it.</p>
       <input id="search" type="search" placeholder="Search objects (cycle~, filter, metro…)" autocomplete="off" />
       <div id="cats"></div>
     </section>
@@ -186,7 +181,7 @@ function showPanel(name: string, index: number): void {
         <div class="patch-host" aria-label="The example's patch"></div>
         <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
       </div>
-      <p class="patch-note">The patch this code makes. Sliders and dials are live while it plays.</p>
+      <p class="patch-note">The patch this code makes.</p>
       <div class="bar">
         <div class="tabs">${tabs}</div>
         <label class="volume" title="Volume"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input type="range" min="0" max="1" step="0.01" aria-label="Volume" /></label>
@@ -421,5 +416,27 @@ if (saved !== null) setVolume(saved);
 
 renderList();
 window.addEventListener('hashchange', onRoute);
-if (/^#objects\//.test(location.hash)) { history.scrollRestoration = 'manual'; void zoomOut(true); toDocs(false); }
+
+// Back (or a reload) returns to the view you left: as far down the page, with the same groups
+// open. The browser's own restoring can't do it: it runs before the list is built, and a page
+// left from an object (#objects/...) would otherwise open as a link to that object, at the top
+// of the docs. So each history entry keeps its view, saved as you scroll and when you leave.
+type View = { y: number; open: string[] };
+history.scrollRestoration = 'manual';
+const saveView = () => {
+  const open = [...catsEl.querySelectorAll<HTMLDetailsElement>('details.cat')].filter((d) => d.open).map((d) => d.dataset.cat!);
+  history.replaceState({ ...(history.state ?? {}), view: { y: Math.round(window.scrollY), open } satisfies View }, '');
+};
+let saveTimer = 0;
+window.addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = window.setTimeout(saveView, 150); }, { passive: true });
+catsEl.addEventListener('toggle', saveView, true);
+window.addEventListener('pagehide', saveView);
+
+const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+const view: View | undefined = history.state?.view;
 onRoute();
+if (view && (nav?.type === 'back_forward' || nav?.type === 'reload')) {
+  catsEl.querySelectorAll<HTMLDetailsElement>('details.cat').forEach((d) => { d.open = view.open.includes(d.dataset.cat!); });
+  if (view.y > 0) void zoomOut(true);
+  requestAnimationFrame(() => window.scrollTo(0, view.y));
+} else if (/^#objects\//.test(location.hash)) { void zoomOut(true); toDocs(false); }
