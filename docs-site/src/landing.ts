@@ -7,12 +7,11 @@
 // up so the window fills most of the screen and scales down to 1 as you scroll. The window's
 // own contents are scaled back by the same amount, so its text is always drawn at its real size
 // and stays sharp; it shows the full introduction while big and, once small, a short one with
-// the MaxPyLang fish and the lab's (Formal Methods & Reasoning Group) logo.
+// the MaxPyLang fish.
 
 import type { Category } from './entries';
 import { ICONS, MORE } from './icons';
 import fish from './assets/fish.png';
-import labLogo from './assets/lab-logo.png';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -65,7 +64,6 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
             <div class="w-compact" aria-hidden="true">
               <span class="w-title">maxpylang</span>
               <span class="w-kicker">${total.toLocaleString('en')} Max objects</span>
-              <img class="w-lab" src="${labLogo}" alt="" />
               <span class="w-open">Open the docs →</span>
               <img class="w-fish" src="${fish}" alt="" />
             </div>

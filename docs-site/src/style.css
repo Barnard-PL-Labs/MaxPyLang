@@ -83,10 +83,9 @@ code { font-family: var(--mono); }
 }
 .w-compact .w-title { font: 600 26px/1 var(--display); }
 .w-compact .w-kicker { margin: 0; font-size: 12px; }
-.w-open { font: 500 13px var(--sans); }
-.w-lab { margin-top: auto; margin-bottom: 10px; width: 76px; height: auto; }
+.w-open { margin-top: auto; font: 500 13px var(--sans); }
 .w-fish {
-  position: absolute; right: 4%; bottom: 6%; height: 78%; width: auto; transform: rotate(-4deg);
+  position: absolute; right: 22%; bottom: 8%; height: 78%; width: auto; transform: rotate(-4deg);
   transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .stage.zoomed .w-box:hover .w-fish { transform: rotate(4deg) translateY(-4px); }
@@ -109,7 +108,6 @@ code { font-family: var(--mono); }
   .w-compact { padding: 12px; }
   .w-compact .w-title { font-size: 18px; }
   .w-fish { height: 38%; right: 6%; bottom: 14%; }
-  .w-lab { width: 36px; }
 }
 
 /* Header: a slim bar of links (the name is on the landing just above). */
