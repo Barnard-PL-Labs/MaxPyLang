@@ -1,10 +1,5 @@
-// The front page's mosaic: one coloured tile per category of Max objects, sized by how many
-// objects it holds, its name top-left and a line drawing of what it does bottom-right. On
-// hover a tile goes dark and its drawing redraws itself; a click opens that category in the
-// list below. (The layout idea, a mosaic of section tiles, comes from
-// brand-guideline sites; the drawings and colours are our own.)
-
-import type { Category } from './entries';
+// One line drawing per category of Max objects, for the landing's tiles (landing.ts): 64 x 64,
+// stroked, our own drawings.
 
 // Line drawings, 64 x 64, stroked. pathLength=1 lets CSS redraw any of them the same way.
 const I = (d: string) => `<path d="${d}" pathLength="1"/>`;
@@ -34,29 +29,3 @@ export const ICONS: Record<string, string> = {
   Multichannel: I('M2 18 C10 6 18 6 26 18 S42 30 50 18 62 6 62 6') + I('M2 34 C10 22 18 22 26 34 S42 46 50 34 62 22 62 22') + I('M2 50 C10 38 18 38 26 50 S42 62 50 50 62 38 62 38'),
 };
 export const MORE = I('M12 32 h.1 M32 32 h.1 M52 32 h.1');
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
-/** Tile sizes by how many objects a category holds: a few big tiles, some tall, some wide. */
-function span(n: number): string {
-  if (n >= 25) return 'big';
-  if (n >= 14) return 'tall';
-  if (n >= 8) return 'wide';
-  return '';
-}
-
-export function renderMosaic(host: HTMLElement, cats: Category[], onPick: (category: string) => void): void {
-  host.innerHTML = cats.map((c) => {
-    const n = c.entries.length;
-    const more = c.name.startsWith('More objects');
-    return `<button class="tile ${more ? 'more' : span(n)}" style="--cat:${c.color}" data-cat="${esc(c.name)}">
-      <span class="tile-name">${esc(c.name)}</span>
-      <span class="tile-count">${n}</span>
-      <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true">${ICONS[c.name] ?? MORE}</svg>
-    </button>`;
-  }).join('');
-  host.addEventListener('click', (e) => {
-    const tile = (e.target as HTMLElement).closest('.tile') as HTMLElement | null;
-    if (tile?.dataset.cat) onPick(tile.dataset.cat);
-  });
-}

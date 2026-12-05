@@ -1,4 +1,4 @@
-// The landing: one white box in the middle of the screen saying what MaxPyLang is, with the
+// The front page: one white box in the middle of the screen saying what MaxPyLang is, with the
 // outlines of empty cells around it. Scrolling zooms out: the cells around the box fill with the
 // categories' colours and drawings, until the box is one tile in a mosaic; then the page scrolls
 // on into the docs. A click on the box goes straight to the docs, a click on a filled tile opens
@@ -9,30 +9,36 @@
 // variables, so the browser does the drawing.
 
 import type { Category } from './entries';
-import { ICONS, MORE } from './mosaic';
+import { ICONS, MORE } from './icons';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-// Where the 14 tiles sit around the box: grid-area on a 6 x 4 grid (wide screens) and on a
-// 4 x 6 grid (phones). The box takes the middle 2 x 2 in both.
-const WIDE = ['1/1/2/3', '1/3/2/4', '1/4/2/6', '1/6/3/7', '2/1/3/2', '2/2/4/3', '2/5/3/6', '3/1/4/2', '3/5/4/7', '4/1/5/3', '4/3/5/4', '4/4/5/5', '4/5/5/6', '4/6/5/7'];
-const NARROW = ['1/1/2/3', '1/3/2/4', '1/4/2/5', '2/1/3/2', '2/2/3/4', '2/4/4/5', '3/1/5/2', '4/4/5/5', '5/1/6/2', '5/2/6/3', '5/3/6/5', '6/1/7/3', '6/3/7/4', '6/4/7/5'];
-const BOX = { wide: '2/3/4/5', narrow: '3/2/5/4' };
+// The box sits in the middle 2 x 2 of a 6 x 6 grid (4 x 8 on phones); every category gets a
+// tile around it, in order, and the biggest categories take two cells, so the tiles fill the grid
+// exactly: 32 cells around the box for 25 categories on wide screens, 28 for 25 on phones.
+const BOX = { wide: '3/3/5/5', narrow: '4/2/6/4' };
+const WIDE_SPANS = 7; // the 7 biggest categories take two cells side by side
+const NARROW_SPANS = 3;
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
-export function mountLanding(stage: HTMLElement, cats: Category[], onPick: (category: string) => void, toDocs: () => void): void {
-  const tiles = cats.filter((c) => !c.name.startsWith('More objects') && c.name !== 'Max only').slice(0, WIDE.length);
+export function mountLanding(stage: HTMLElement, cats: Category[], total: number, onPick: (category: string) => void, toDocs: () => void): void {
+  const bySize = cats.map((_, i) => i).sort((a, b) => cats[b].entries.length - cats[a].entries.length);
+  const spanOf = (i: number) => {
+    const rank = bySize.indexOf(i);
+    return [rank < WIDE_SPANS ? 'w-wide' : '', rank < NARROW_SPANS ? 'm-wide' : ''].join(' ');
+  };
   stage.innerHTML = `
     <div class="stage-view">
       <div class="world" style="--box:${BOX.wide};--mbox:${BOX.narrow}">
-        ${tiles.map((c, i) => `<button class="w-tile" tabindex="-1" style="--cat:${c.color};--a:${WIDE[i]};--ma:${NARROW[i]}" data-cat="${esc(c.name)}">
+        ${cats.map((c, i) => `<button class="w-tile ${spanOf(i)}" tabindex="-1" style="--cat:${c.color}" data-cat="${esc(c.name)}">
           <span class="tile-name">${esc(c.name)}</span>
+          <span class="tile-count">${c.entries.length}</span>
           <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true">${ICONS[c.name] ?? MORE}</svg>
         </button>`).join('')}
         <div class="w-box">
-          <span class="w-label">MaxPyLang</span>
+          <span class="w-label">MaxPyLang <span class="w-count">· ${total.toLocaleString('en')} Max objects</span></span>
           <p class="w-line">Write and edit Max patches in Python.</p>
           <p class="w-sub">Move freely between code and the patcher: place a hundred objects in a loop, wire them by rule, or have a coding agent build the patch for you.</p>
           <div class="w-foot">

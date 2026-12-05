@@ -10,7 +10,6 @@ import { compile, lastLine, LoadError, onStatus, pythonLoaded } from './compiler
 import { takeWarnings, wrapForChecks } from './checks';
 import { mountEditor } from './editor';
 import { mountScope } from './scope';
-import { renderMosaic } from './mosaic';
 import { mountLanding } from './landing';
 import { PatchPane, layoutForReading } from './patchview';
 import { buildPermalink } from '../../web/src/ui/permalink';
@@ -42,17 +41,10 @@ app.innerHTML = `
       <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
     </nav>
   </header>
-  <section class="hero" aria-label="MaxPyLang">
-    <h2 class="hero-line">Write Max patches<span class="cursor-tag" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M1 1 L11 5 L6 6 L5 11 Z"/></svg><span>patch.place()</span></span><br />in Python, and<br />hear them here.</h2>
-    <span class="measure" aria-hidden="true">${totalObjects().toLocaleString('en')} Max objects</span>
-    <p class="hero-sub">Every Max object below has a page: how to place it, and a real maxpylang example you can play, edit and run in the browser.</p>
-  </section>
-  <section class="mosaic" aria-label="Categories"></section>
   <main class="layout">
     <section class="list">
       <p class="intro">
-        <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">MaxPyLang</a> writes Max patches from Python.
-        Click an object to see how to place it, then press ▶ to hear the example. Every example is real
+        Every Max object, grouped as on the front page. Click an object to see how to place it, then press ▶ to hear the example. Every example is real
         maxpylang code: edit it and run it again. (New here? Start with the
         <a href="${BASE}guide/getting-started.html">getting started guide</a>.)
       </p>
@@ -70,12 +62,11 @@ function openCategory(name: string): void {
   const d = [...catsEl.querySelectorAll('details.cat')].find((x) => (x as HTMLElement).dataset.cat === name) as HTMLDetailsElement | undefined;
   if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
-renderMosaic(app.querySelector('.mosaic') as HTMLElement, categories(), openCategory);
 
 // The landing above the docs (landing.ts). A link straight to an object skips it.
 const docsTop = app.querySelector('header.top') as HTMLElement;
 const toDocs = (smooth = true) => window.scrollTo({ top: docsTop.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
-mountLanding(app.querySelector('.stage') as HTMLElement, categories(), openCategory, () => toDocs());
+mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), openCategory, () => toDocs());
 
 function totalObjects(): number {
   return categories().reduce((n, c) => n + c.entries.length, 0);

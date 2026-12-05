@@ -27,7 +27,7 @@ code { font-family: var(--mono); }
 .world {
   --g: 0; --s: 1;
   position: absolute; inset: 0; padding: calc(8px * var(--g));
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense;
   gap: calc(8px * var(--g)); transform-origin: 50% 50%; will-change: transform;
 }
 /* An empty cell to begin with: just its outline, a hairline at any zoom. As the camera pulls
@@ -36,22 +36,27 @@ code { font-family: var(--mono); }
   --f: 0;
   --deep: color-mix(in srgb, var(--cat) 38%, #141414);
   --face: color-mix(in srgb, var(--cat) 72%, #fff);
-  grid-area: var(--a); position: relative; overflow: hidden; padding: 14px 16px; border: none; text-align: left;
+  position: relative; overflow: hidden; padding: 12px 14px; border: none; text-align: left;
   display: flex; align-items: flex-start; cursor: pointer; color: var(--deep);
   background: color-mix(in srgb, var(--face) calc(var(--f) * 100%), transparent);
   outline: calc(1px / var(--s)) solid color-mix(in srgb, #2f62c9 calc((1 - var(--f)) * 22%), transparent); outline-offset: calc(-0.5px / var(--s));
   transition: color 0.25s, background-color 0.25s;
 }
-.w-tile .tile-name { opacity: var(--f); }
+.w-tile.w-wide { grid-column: span 2; }
+.w-tile { flex-direction: column; }
+.w-tile .tile-name, .w-tile .tile-count { opacity: var(--f); }
+.w-tile .tile-name { font-size: clamp(14px, 1.35vw, 20px); }
 .w-tile .tile-icon { opacity: calc(var(--f) * 5); } /* hides the round caps of an undrawn line */
 .w-tile .tile-icon path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--f)); }
 .stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: #161515; color: var(--face); outline: none; }
+.stage.zoomed .w-tile:hover .tile-icon path { animation: redraw 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
 .w-box {
   grid-area: var(--box); position: relative; z-index: 1; display: flex; flex-direction: column;
   padding: clamp(18px, 2.2vw, 30px); background: #fffefb; cursor: pointer; color: #2f62c9;
   outline: calc(1px / var(--s)) solid rgba(47, 98, 201, 0.22); outline-offset: calc(-0.5px / var(--s));
 }
 .w-label { font: 500 12px var(--mono); letter-spacing: 0.04em; }
+.w-count { opacity: 0.7; }
 .w-line { margin: 14px 0 0; font: 600 clamp(20px, 2.1vw, 30px) / 1.12 var(--display); font-stretch: 112%; letter-spacing: 0.005em; }
 .w-sub { margin: 12px 0 0; max-width: 36ch; font-size: clamp(11px, 0.95vw, 13.5px); line-height: 1.5; color: #4a5f8c; }
 .w-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
@@ -65,9 +70,14 @@ code { font-family: var(--mono); }
   .stage { height: 100vh; }
 }
 @media (max-width: 700px) {
-  .world { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); }
-  .w-tile { grid-area: var(--ma); padding: 10px; }
-  .w-tile .tile-name { font-size: 13px; }
+  .world { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); }
+  .w-tile { padding: 8px; }
+  .w-tile.w-wide { grid-column: auto; }
+  .w-tile.m-wide { grid-column: span 2; }
+  .w-tile .tile-name { font-size: 12px; }
+  .w-tile .tile-count { display: none; }
+  .w-tile .tile-icon { width: 34px; right: 8px; bottom: 8px; }
+  .w-count { display: none; }
   .w-box { grid-area: var(--mbox); padding: 14px; }
   .w-line { font-size: 17px; margin-top: 10px; }
   .w-sub { display: none; }
@@ -84,69 +94,15 @@ code { font-family: var(--mono); }
 .top nav a { color: var(--ink); text-decoration: none; font: 400 14px var(--sans); }
 .top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* ---------- Hero: a big statement on plain paper ---------- */
-.hero {
-  position: relative; overflow: hidden;
-  padding: clamp(40px, 8vw, 96px) max(32px, calc((100vw - 1500px) / 2 + 32px)) clamp(28px, 5vw, 56px);
-  border-bottom: 1px solid var(--rule);
-}
-.hero-line {
-  margin: 0; font: 600 clamp(38px, 6vw, 84px) / 1.12 var(--display); font-stretch: 112%;
-  letter-spacing: 0.005em; color: var(--ink);
-}
-.hero-sub { margin: 22px 0 0; max-width: 52ch; font-size: 17px; line-height: 1.5; color: var(--muted); }
-/* A collaborator's cursor on the headline, as in a design tool. */
-.cursor-tag {
-  position: relative; top: -0.55em; margin-left: 0.1em; vertical-align: top;
-  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
-  font: 500 12px/1 var(--mono); font-stretch: normal; letter-spacing: 0; color: #fff; pointer-events: none;
-  animation: drift 7s ease-in-out infinite;
-}
-.cursor-tag svg { fill: var(--annotate); }
-.cursor-tag span { margin-left: 8px; padding: 4px 7px; background: var(--annotate); border-radius: 3px; }
-.measure {
-  position: absolute; right: max(32px, calc((100vw - 1500px) / 2 + 32px)); top: 24px;
-  font: 500 11px var(--mono); color: var(--annotate); padding-left: 18px;
-  background: linear-gradient(var(--annotate), var(--annotate)) 0 50% / 12px 1px no-repeat;
-}
-@keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, 8px); } }
-
-/* ---------- The mosaic: one tile per category ---------- */
-.mosaic {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 132px; grid-auto-flow: dense;
-  gap: 8px; padding: 8px max(32px, calc((100vw - 1500px) / 2 + 32px)) 40px;
-}
-.tile {
-  --deep: color-mix(in srgb, var(--cat) 38%, #141414);
-  --face: color-mix(in srgb, var(--cat) 72%, #fff);
-  position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
-  text-align: left; cursor: pointer; overflow: hidden;
-  border: none; padding: 14px 16px; background: var(--face); color: var(--deep);
-  transition: background 0.25s, color 0.25s;
-}
-.tile.big { grid-column: span 2; grid-row: span 2; }
-.tile.tall { grid-row: span 2; }
-.tile.wide { grid-column: span 2; }
-.tile.more { --face: #ebe8e1; --deep: #55524c; }
+/* The landing tiles' names, counts and drawings. */
 .tile-name { display: block; font: 650 clamp(16px, 1.6vw, 22px) / 1.1 var(--display); font-stretch: 115%; letter-spacing: -0.01em; }
 .tile-count { display: block; margin-top: 4px; font: 500 12px var(--mono); opacity: 0.7; }
 .tile-icon {
   position: absolute; right: 14px; bottom: 14px; width: clamp(44px, 32%, 84px); height: auto; max-height: 60%;
   fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
 }
-.tile-icon path { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.tile:hover, .tile:focus-visible { background: #161515; color: var(--face); outline: none; }
-.tile:hover .tile-icon path, .tile:focus-visible .tile-icon path { animation: redraw 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
 @keyframes redraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .cursor-tag { animation: none; }
-  .tile:hover .tile-icon path { animation: none; }
-}
-@media (max-width: 900px) {
-  .mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 112px; padding: 8px 16px 32px; }
-  .hero { padding-left: 16px; padding-right: 16px; }
-  .cursor-tag, .measure { display: none; }
-}
+@media (prefers-reduced-motion: reduce) { .stage.zoomed .w-tile:hover .tile-icon path { animation: none; } }
 
 .layout {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px;

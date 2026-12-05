@@ -3,19 +3,19 @@
 The front page of the MaxPyLang docs: Max objects grouped by category, each with a maxpylang
 example you can play, edit and run in the browser.
 
-The front page opens on a landing (`src/landing.ts`): one white box in the middle of the screen
-saying what MaxPyLang is, with empty cell outlines around it. Scrolling zooms the view out; the
-cells fill with the categories' colours and drawings until the box is one tile in a mosaic, and
-the page goes on into the docs. "Open the docs" skips straight there, a filled tile opens its
-category, and a link to an object (`#objects/...`) starts at the docs. With "reduce motion" the
-landing shows the finished mosaic.
+The page has two parts, and shows the categories once as tiles and once as the list:
 
-Below it, the docs open with a big statement and a mosaic of the object
-categories (`src/mosaic.ts`): one tile per category, sized by how many objects it holds, with
-a line drawing of what it does. A tile goes dark and redraws its drawing on hover, and opens
-its category in the list below on click. Headings use Archivo, set wide; the layout idea
-of section tiles comes from brand-guideline sites, the drawings and
-colours are our own.
+1. **The landing** (`src/landing.ts`): one white box in the middle of the screen saying what
+   MaxPyLang is, with empty cell outlines around it. Scrolling zooms the view out; the cells fill
+   with the categories' colours and drawings (`src/icons.ts`) until the box is one tile in a
+   mosaic of every category, the biggest taking two cells. A filled tile goes dark and redraws
+   its drawing on hover, and opens its category in the list on click. "Open the docs" skips
+   straight to the docs, and a link to an object (`#objects/...`) starts there. With "reduce
+   motion" the landing shows the finished mosaic.
+2. **The docs**: the header, then the list of objects by category beside the object's panel.
+
+Display type is Archivo, set wide; the layout idea of a mosaic of section tiles comes from
+brand-guideline sites, the drawings and colours are our own.
 
 Both pages share one look, quiet and typographic: IBM Plex Sans and Mono, black on
 off-white with hairline rules. Colour comes from the sound (`src/visuals.ts`, a
