@@ -6,7 +6,9 @@ example you can play, edit and run in the browser.
 The page has two parts, and shows the categories once as tiles and once as the list:
 
 1. **The landing** (`src/landing.ts`): a light window, nearly the screen's width, introducing
-   MaxPyLang over a soft patchwork of the categories' colours. It has two states and nothing in
+   MaxPyLang as Hydra's editor does (what it is, how to install it and make a first patch, what
+   it is for, links), over a soft patchwork of the categories' colours. Its text is longer than
+   the window: a scroll moves the text first, and a new scroll at its end zooms out. It has two states and nothing in
    between: one scroll, swipe or key press at the top plays the whole zoom out, and the
    patchwork sharpens into a mosaic of the 14 main categories (big and small tiles laid out by
    hand, drawings in `src/icons.ts`; the rest are in the list below), with the window as one
@@ -35,6 +37,9 @@ calm full-screen field of soft, deep colour on the getting-started page, which b
 the sound; and each example's scope on the reference) and from the object boxes, each filled with a muted tint
 of its category's colour (`content/categories.json`).
 
+The Sphinx guides (`../docs/source`) are set to match: Sphinx's plain theme with
+`_templates/layout.html` (the same bar of links) and `_static/site.css` (the same paper and type).
+
 It reuses the audio engine, the Python compiler and the patch canvas from [`../web`](../web)
 (MaxPyStudio), and installs no packages of its own: everything resolves from
 `../web/node_modules`. Its own code changes nothing in `web/`; where the engine behaved
@@ -48,6 +53,9 @@ a low-pass at 5 kHz and a limiter, after the analyser and before the volume, whi
 sound in Max, are unchanged.
 
 ## The getting-started page
+
+Not published: the site's getting-started page is the Sphinx guide's. The live-coding page below
+is kept in the repo but no longer built.
 
 `guide/getting-started.html` is a second page of this app, for live coding. A picture of the
 sound fills the screen (`src/visuals.ts`): broad, soft shapes in three deep colours over

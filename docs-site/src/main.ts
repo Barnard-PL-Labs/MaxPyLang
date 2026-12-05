@@ -32,6 +32,7 @@ app.innerHTML = `
   <section class="stage" aria-label="MaxPyLang"></section>
   <header class="top">
     <nav>
+      <a href="${BASE}" class="on">Objects</a>
       <a href="${BASE}contents.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
       <a href="${BASE}app/">MaxPyStudio</a>

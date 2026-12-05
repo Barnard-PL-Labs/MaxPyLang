@@ -52,11 +52,16 @@ autodoc_typehints = "none"
 
 # -- Options for HTML output -------------------------------------------------
 
-html_theme = "sphinx_rtd_theme"
+# Sphinx's plain theme, made to look like the object reference (the site's front page): see
+# _templates/layout.html and _static/site.css.
+html_theme = "basic"
 html_title = f"MaxPyLang {release}"
 html_baseurl = "https://barnard-pl-labs.github.io/MaxPyLang/"
 html_static_path = ["_static"]
-html_css_files = ["custom.css"]
+html_css_files = ["site.css"]
+html_sidebars = {"**": ["searchbox.html", "globaltoc.html"]}
+html_permalinks_icon = "#"
+pygments_style = "default"
 
 
 # -- Docstring formatting ----------------------------------------------------

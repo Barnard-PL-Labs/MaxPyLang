@@ -1,0 +1,46 @@
+{#- The guides, set like the object reference (docs-site/): the same bar of links on top, the
+    landing window's paper and type, a list of pages on the left. Built on Sphinx's plain
+    "basic" theme; the look is in _static/site.css. -#}
+{%- extends "basic/layout.html" %}
+
+{%- block extrahead %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+{%- endblock %}
+
+{%- block relbar1 %}{% endblock %}
+{%- block relbar2 %}{% endblock %}
+
+{%- block header %}
+  {%- set here = pagename.split('/')[0] %}
+  <header class="top">
+    <nav>
+      <a href="{{ pathto('index.html', 1) }}">Objects</a>
+      <a href="{{ pathto('contents') }}"{% if here not in ('API',) %} class="on"{% endif %}>Guide</a>
+      <a href="{{ pathto('API/API') }}"{% if here == 'API' %} class="on"{% endif %}>API</a>
+      <a href="{{ pathto('app/', 1) }}">MaxPyStudio</a>
+      <a href="{{ pathto('app/interactive-plugin.html', 1) }}" title="Build a Max for Live effect in the browser">Plugin generator</a>
+      <a href="{{ pathto('llms-full.txt', 1) }}" title="These docs as one Markdown file, for coding agents">llms-full.txt</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
+    </nav>
+  </header>
+{%- endblock %}
+
+{%- block body %}
+  {{ body }}
+  {%- if prev or next %}
+  <nav class="pager" aria-label="Previous and next page">
+    {%- if prev %}<a class="prev" href="{{ prev.link|e }}"><span>Previous</span>{{ prev.title }}</a>{% endif %}
+    {%- if next %}<a class="next" href="{{ next.link|e }}"><span>Next</span>{{ next.title }}</a>{% endif %}
+  </nav>
+  {%- endif %}
+{%- endblock %}
+
+{%- block footer %}
+  <footer class="foot">
+    <span>MaxPyLang {{ release }}, by the Barnard Programming Languages Lab</span>
+    <span>&#169; {{ copyright }}</span>
+  </footer>
+{%- endblock %}

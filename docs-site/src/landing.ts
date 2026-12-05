@@ -60,13 +60,32 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <h1 class="w-title">maxpylang</h1>
               <p class="w-kicker">Max patches, written in Python</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
-              <p class="w-text">MaxPyLang uses Python to generate and edit Max patches, so you can move freely between code and the patcher: place a hundred objects in a loop, wire them by rule, make random patches, or have a coding agent build one for you.</p>
+              <p class="w-text">MaxPyLang writes Max patches from Python. A script places objects and connects them, and saves a <code>.maxpat</code> that opens in Max like any patch you made by hand, or a device for Ableton Live. It is free and open source, for beginners and experts alike.</p>
               <p class="w-text">To get started:</p>
               <ol class="w-steps">
-                <li>Scroll down to see every kind of Max object</li>
-                <li>Click one and press ▶ to hear its example</li>
-                <li>Change a number in the code and run it again</li>
+                <li>Install it: <code>pip install maxpylang</code></li>
+                <li>Save this as <code>hello.py</code> and run <code>python hello.py</code>:
+<pre class="w-code"><span class="k">import</span> maxpylang <span class="k">as</span> mp
+<span class="k">from</span> maxpylang.objects <span class="k">import</span> cycle_tilde, ezdac_tilde
+
+patch = mp.MaxPatch()
+osc = patch.place(cycle_tilde(<span class="n">440</span>))[<span class="n">0</span>]
+dac = patch.place(ezdac_tilde)[<span class="n">0</span>]
+patch.connect((osc.outs[<span class="n">0</span>], dac.ins[<span class="n">0</span>]))
+patch.save(<span class="s">"hello"</span>)</pre></li>
+                <li>Open <code>hello.maxpat</code> in Max and click the speaker to hear 440 Hz</li>
               </ol>
+              <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
+              <p class="w-text">Every Max object is a Python name with its inlets and outlets (<code>cycle~</code> is <code>cycle_tilde</code>), so your editor completes them and flags a wrong cord as you type. MaxPyLang can be used:</p>
+              <ul class="w-uses">
+                <li>to place and wire hundreds of objects in a loop</li>
+                <li>to make random patches, or patches built by a rule</li>
+                <li>to build Max for Live devices for Ableton Live</li>
+                <li>to open a patch it saved and keep editing it in code</li>
+                <li>with a coding agent (Claude Code, Cursor, Codex), which reads <a href="llms-full.txt">these docs as one file</a></li>
+              </ul>
+              <p class="w-text">Below are all ${total.toLocaleString('en')} objects it can place: click one and press ▶ to hear an example, then change the code and run it again.</p>
+              <p class="w-text w-more">More in the <a href="guide/getting-started.html">guide</a>, the <a href="tutorial.html">tutorial</a> and the <a href="API/API.html">API reference</a>. Made by the Barnard Programming Languages Lab; on <a href="https://pypi.org/project/maxpylang/">PyPI</a> and <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>.</p>
               <p class="w-slash" aria-hidden="true">////////////////////////////////////////////////////////////////</p>
               <p class="w-links">
                 <button class="w-go" type="button">Open the docs →</button>
@@ -88,6 +107,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   const view = stage.querySelector('.stage-view') as HTMLElement;
   const world = stage.querySelector('.world') as HTMLElement;
   const box = stage.querySelector('.w-box') as HTMLElement;
+  const full = stage.querySelector('.w-full') as HTMLElement;
   const tileEls = [...stage.querySelectorAll('.w-tile')] as HTMLElement[];
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -159,6 +179,15 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   });
 
   const atTop = () => window.scrollY <= 1;
+  // The opening window's text is longer than the window: a scroll over it moves the text, and
+  // only a new scroll once it is at its end zooms out (the one that reached the end stops there).
+  let textAt = -Infinity;
+  const scrollsText = (dy: number, now: number) => {
+    const room = dy > 0 ? full.scrollHeight - full.clientHeight - full.scrollTop : full.scrollTop;
+    if (room > 1) { full.scrollTop += dy; textAt = now; return true; }
+    if (now - textAt < 160) { textAt = now; return true; }
+    return false;
+  };
   let pull = 0, pullAt = 0, topSince = atTop() ? 0 : Infinity;
   window.addEventListener('wheel', (e) => {
     const now = performance.now(), quiet = now - lastWheel, dir = Math.sign(e.deltaY);
@@ -171,6 +200,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     if (animating && !gestureSpent && atTop() && dir === -gestureDir) { e.preventDefault(); void go(state === 1 ? 0 : 1); return; }
     if (animating || gestureSpent) { if (atTop()) e.preventDefault(); return; }
     if (!atTop()) return;
+    if (state === 0 && scrollsText(e.deltaY, now)) { e.preventDefault(); return; } // the window's text scrolls first
     if (state === 0) {
       e.preventDefault();
       if (e.deltaY > 2) void go(1);
@@ -188,6 +218,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     if (!atTop()) return;
     const dy = touchY - e.touches[0].clientY; // > 0: swiping up, to go down the page
     if (animating || touchSpent) { e.preventDefault(); return; }
+    if (state === 0 && (e.target as HTMLElement).closest?.('.w-full') && (dy > 0 ? full.scrollHeight - full.clientHeight - full.scrollTop : full.scrollTop) > 1) return;
     if (state === 0 && dy > 0) { e.preventDefault(); if (dy > 30) void go(1); }
     else if (state === 1 && dy < -40) { e.preventDefault(); void go(0); }
   }, { passive: false });
