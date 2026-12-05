@@ -147,7 +147,7 @@ code { font-family: var(--mono); }
 
 .layout {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 5vw, 88px);
-  padding: 48px clamp(32px, 4vw, 64px) 96px; max-width: 1500px; margin: 0 auto; align-items: start;
+  padding: 8px clamp(32px, 4vw, 64px) 96px; /* 8px: the same gap as between the tiles above the links */ max-width: 1500px; margin: 0 auto; align-items: start;
 }
 .intro { font: 400 15.5px / 1.7 var(--sans); color: var(--body); max-width: 60ch; margin: 0 0 28px; }
 #search {
@@ -246,7 +246,7 @@ code { font-family: var(--mono); }
   .top nav a { padding: 14px 8px; font-size: 15px; }
   .top nav a:nth-child(3n + 1) { border-left: 0; }
   .top nav a:nth-child(n + 4) { border-top: 1px solid var(--rule); }
-  .layout { padding: 22px 16px 48px; grid-template-columns: minmax(0, 1fr); }
+  .layout { padding: 8px 16px 48px; grid-template-columns: minmax(0, 1fr); }
   .panel { position: relative; max-height: none; order: -1; } /* relative: keeps the close button inside it */
 }
 
