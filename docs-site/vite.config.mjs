@@ -22,7 +22,8 @@ const siblingPages = {
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const path = decodeURIComponent((req.url ?? '/').split(/[?#]/)[0]);
-      if (path === '/' || /^\/(@|src\/|node_modules\/|py\/)/.test(path)) return next();
+      // '/index.html' is this app's front page too, not the old build of it saved in docs/.
+      if (path === '/' || path === '/index.html' || /^\/(@|src\/|node_modules\/|py\/)/.test(path)) return next();
       for (const root of [here('../docs/html'), here('../docs')]) {
         let file = join(root, path);
         if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');

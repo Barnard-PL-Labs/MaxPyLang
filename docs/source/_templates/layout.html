@@ -15,12 +15,14 @@
 
 {%- block header %}
   {%- set here = pagename.split('/')[0] %}
+  {#- The site's root, where the front page (the object reference) is: "../" from a guide page. #}
+  {%- set root = pathto('index.html', 1)[:-10] or './' %}
   <header class="top">
     <nav>
-      <a href="{{ pathto('index.html', 1) }}">Objects</a>
+      <a href="{{ root }}">Objects</a>
       <a href="{{ pathto('contents') }}"{% if here not in ('API',) %} class="on"{% endif %}>Guide</a>
       <a href="{{ pathto('API/API') }}"{% if here == 'API' %} class="on"{% endif %}>API</a>
-      <a href="{{ pathto('app/', 1) }}">MaxPyStudio</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
       <a href="{{ pathto('app/interactive-plugin.html', 1) }}" title="Build a Max for Live effect in the browser">Plugin generator</a>
       <a href="{{ pathto('llms-full.txt', 1) }}" title="These docs as one Markdown file, for coding agents">llms-full.txt</a>
       <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
