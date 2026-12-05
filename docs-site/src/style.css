@@ -51,8 +51,8 @@ code { font-family: var(--mono); }
 .w-tile .tile-name { font-size: clamp(14px, 1.35vw, 20px); }
 .w-tile .tile-icon { opacity: calc(var(--f) * 5); } /* hides the round caps of an undrawn line */
 .w-tile .tile-icon path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--f)); }
-/* Hover: the tile's own colour, darker, with white type (as a selected object chip). */
-.stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: color-mix(in srgb, var(--cat) 55%, #333); color: #fff; outline: none; }
+/* Hover: the tile's own colour at full strength (no grey mixed in, which turned yellows brown). */
+.stage.zoomed .w-tile:hover, .stage.zoomed .w-tile:focus-visible { background: var(--cat); color: color-mix(in srgb, var(--cat) 30%, #141414); outline: none; }
 .stage.zoomed .w-tile:hover .tile-icon path { animation: redraw 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
 .w-box { grid-area: var(--box); position: relative; z-index: 1; background: #fffefb; color: #161616; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 50px rgba(40,40,60,.14); }
 .stage.zoomed .w-box { cursor: pointer; }
