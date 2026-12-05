@@ -102,7 +102,7 @@ code { font-family: var(--mono); }
   .w-lead .w-title { font-size: clamp(52px, min(5vw, 9vh), 84px); }
   .w-lead .w-kicker { margin-top: 18px; font-size: 0.78em; }
   .w-lead .w-slash { max-width: calc(22 * 0.54em); margin: min(32px, 4vh) 0 min(28px, 3.5vh); }
-  .w-lead .w-text { font-size: 1.12em; line-height: 1.6; max-width: 27em; margin-bottom: min(36px, 4.5vh); }
+  .w-lead .w-text { font-size: 1em; line-height: 1.6; max-width: 30em; margin-bottom: min(32px, 4vh); }
   .w-lead .w-go { padding: 12px 20px; }
   .w-how { padding-left: clamp(40px, 4vw, 72px); border-left: 1px solid #e6e3dc; container-type: inline-size; }
   .w-how .w-label { margin-bottom: min(20px, 2.5vh); font-size: 0.72em; }
@@ -114,10 +114,8 @@ code { font-family: var(--mono); }
 }
 .w-links { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .w-links a { color: #161616; text-underline-offset: 4px; }
-/* The sentence: the name in bold, its key phrase marked with a soft stroke of the patchwork's colour. */
+/* The sentence: only the name in bold. */
 .w-text strong { font-weight: 600; color: #161616; }
-.w-text mark { color: inherit; background: linear-gradient(transparent 58%, color-mix(in srgb, #4dcb8c 32%, transparent) 58%, color-mix(in srgb, #4dcb8c 32%, transparent) 92%, transparent 92%); padding: 0 1px; }
-.w-text em { font-style: normal; font-weight: 500; color: #161616; white-space: nowrap; }
 /* GitHub and MaxPyStudio leave the site: quieter than the button, with an arrow. */
 .w-full a.w-ext { font-weight: 500; font-size: 0.94em; text-decoration: none; white-space: nowrap; }
 .w-full a.w-ext span { display: inline-block; margin-left: 2px; color: #8b877f; transition: transform .15s; }
