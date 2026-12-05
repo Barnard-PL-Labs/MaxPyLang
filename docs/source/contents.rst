@@ -28,9 +28,6 @@ Quick example
 Open ``hello_world.maxpat`` in Max and click the speaker to hear a 440 Hz tone.
 Start with :doc:`guide/getting-started`.
 
-For coding agents, the whole site is also one Markdown file:
-`llms-full.txt <llms-full.txt>`_ (index: `llms.txt <llms.txt>`_).
-
 .. toctree::
    :maxdepth: 1
    :caption: Guide
@@ -38,7 +35,6 @@ For coding agents, the whole site is also one Markdown file:
    guide/getting-started
    guide/connecting
    guide/max-for-live
-   guide/plugin-generator
    guide/checks
    guide/editor-setup
    guide/type-system

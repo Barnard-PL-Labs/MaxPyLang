@@ -28,8 +28,9 @@
   </header>
 {%- endblock %}
 
-{%- block body %}
-  {{ body }}
+{#- page.html fills the "body" block itself, so the pager goes in "document", after it. #}
+{%- block document %}
+  {{ super() }}
   {%- if prev or next %}
   <nav class="pager" aria-label="Previous and next page">
     {%- if prev %}<a class="prev" href="{{ prev.link|e }}"><span>Previous</span>{{ prev.title }}</a>{% endif %}

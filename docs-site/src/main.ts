@@ -201,7 +201,7 @@ function showPanel(name: string, index: number): void {
     ${entry.description ? `<h3>About</h3><p class="desc">${esc(entry.description)}</p>` : ''}
     ${portsHtml(entry)}`;
 
-  panel.querySelector('.close')!.addEventListener('click', (ev) => { ev.preventDefault(); location.hash = ''; });
+  panel.querySelector('.close')!.addEventListener('click', (ev) => { ev.preventDefault(); closePanel(); });
   if (!example) return;
 
   const status = panel.querySelector('.status') as HTMLElement;
@@ -411,11 +411,26 @@ function onRoute(): void {
   showPanel(name, Number(m[2] ?? 0));
 }
 
+// On a narrow screen the panel sits above the list (style.css), so opening one moves the page
+// to it, and closing it goes back to the object you came from.
+const stacked = window.matchMedia('(max-width: 900px)');
+
+// Close without `location.hash = ''`, which scrolls the page to the top. Back still reopens it.
+function closePanel(): void {
+  const from = document.querySelector<HTMLElement>('.chip.active');
+  history.pushState(history.state, '', location.pathname + location.search);
+  onRoute();
+  if (stacked.matches && from) from.scrollIntoView({ block: 'center' });
+}
+
 const saved = savedVolume();
 if (saved !== null) setVolume(saved);
 
 renderList();
-window.addEventListener('hashchange', onRoute);
+window.addEventListener('hashchange', () => {
+  onRoute();
+  if (stacked.matches && !panel.hidden) panel.scrollIntoView({ block: 'start' });
+});
 
 // Back (or a reload) returns to the view you left: as far down the page, with the same groups
 // open. The browser's own restoring can't do it: it runs before the list is built, and a page

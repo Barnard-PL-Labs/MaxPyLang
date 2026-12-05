@@ -130,6 +130,8 @@ code { font-family: var(--mono); }
   .w-full { padding: 24px 20px; font-size: 14.5px; }
   .w-kicker { font-size: 12px; }
   .w-slash { margin: 14px 0; }
+  /* The script runs to the window's edges, so its longest line fits a phone without scrolling. */
+  .w-code { width: auto; max-width: none; margin: 8px -20px 10px -43px; padding: 12px 8px 12px 20px; /* 43px: the padding, and the steps' 1.6em indent at 14.5px */ font-size: 0.7em; border-left: 0; border-right: 0; }
   .w-compact { padding: 16px 18px 20px; }
   .w-compact .w-title { font-size: 18px; }
   .w-fish { height: 22%; right: 8%; bottom: 6%; }

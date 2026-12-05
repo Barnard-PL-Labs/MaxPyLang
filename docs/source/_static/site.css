@@ -45,7 +45,7 @@ div.clearer { display: none; }
 
 div.sphinxsidebar {
   float: none; width: auto; margin: 0; order: 1; font-size: 14.5px;
-  position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  grid-row: 1 / span 2; position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
 }
 div.sphinxsidebarwrapper { padding: 0; }
 div.sphinxsidebar h3 { display: none; } /* "Quick search", "Navigation" */
@@ -116,7 +116,7 @@ dl.field-list > dt { font: 500 12px var(--sans); letter-spacing: 0.08em; text-tr
 dl.field-list > dd { margin: 0; }
 
 /* Previous / next. */
-nav.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 56px 0 0; padding-top: 22px; border-top: 1px solid var(--rule); }
+nav.pager { grid-column: 2; order: 3; max-width: 760px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; padding-top: 22px; border-top: 1px solid var(--rule); }
 nav.pager a { display: block; padding: 14px 16px; border: 1px solid var(--hair); color: var(--ink); text-decoration: none; font: 600 16px var(--display); }
 nav.pager a:hover { border-color: var(--ink); }
 nav.pager a span { display: block; margin-bottom: 2px; font: 500 11px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -128,11 +128,16 @@ nav.pager a.next { grid-column: 2; text-align: right; }
 ul.search { padding: 0; list-style: none; }
 ul.search li { padding: 10px 0; border-bottom: 1px solid var(--hair); background: none; }
 span.highlighted { background: #f3e7b8; }
+#searchbox .highlight-link { margin: 8px 0 0; font-size: 13px; }
+#searchbox .highlight-link a { padding: 0; border: 0; color: var(--muted); text-decoration: underline; }
 
 @media (max-width: 900px) {
   .top nav a { padding: 14px 4px; font-size: 14px; }
   div.document { display: block; padding: 24px 16px 48px; }
-  div.sphinxsidebar { position: static; max-height: none; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+  nav.pager { margin-top: 40px; }
+  /* On a phone the list of pages comes after the text. */
+  div.sphinxsidebar { position: static; max-height: none; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  div.highlight pre { font-size: 12px; }
 }
 
 div.body p, div.body dd, div.body li, div.body blockquote { hyphens: manual; -webkit-hyphens: manual; }
