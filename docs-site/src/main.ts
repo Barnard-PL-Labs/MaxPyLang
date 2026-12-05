@@ -401,7 +401,8 @@ function showPanel(name: string, index: number): void {
         return;
       }
       await play(key, patch);
-      setStatus(!edited ? 'Playing.'
+      // The ■ button and the moving wave already say it's playing; only edited code gets a word.
+      setStatus(!edited ? ''
         : found.length ? `Playing your edited code. maxpylang's checks found ${found.length === 1 ? 'a problem' : `${found.length} problems`}:`
         : "Playing your edited code. maxpylang's checks found no problems.", found.length ? 'warn-status' : 'ok');
       if (getVolume() === 0 && !found.length) setStatus('Playing, but the volume is at 0: drag the slider up to hear it.', 'warn-status');
