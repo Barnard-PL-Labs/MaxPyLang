@@ -77,14 +77,18 @@ def test_vertical_spacing_keeps_x(patch):
     assert {position(obj)[0] for obj in placed} == {0}
 
 
-@bug("numpy is used but never imported in placing.py")
 def test_random_spacing_places_every_object(patch):
     assert len(patch.place("metro", "toggle", spacing_type="random", seed=1, verbose=False)) == 2
 
 
-@bug("numpy is used but never imported in placing.py")
 def test_randpick_picks_the_requested_number(patch):
     assert len(patch.place("metro", "toggle", "button", randpick=True, num_objs=2, seed=1, verbose=False)) == 2
+
+
+def test_randpick_with_the_same_seed_picks_the_same_objects():
+    picks = [[obj.name for obj in mp.MaxPatch(verbose=False).place(
+        "metro", "toggle", "button", randpick=True, num_objs=6, seed=3, verbose=False)] for _ in range(2)]
+    assert picks[0] == picks[1]
 
 
 # ── objects ───────────────────────────────────────────────────────────────────
