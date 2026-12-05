@@ -93,7 +93,7 @@ function renderList(filter = ''): void {
     const chips = shown.map(({ e, names }) => {
       const cls = e.playable ? 'chip' : 'chip max-only';
       const also = names.slice(1);
-      const tip = esc(e.digest + (e.playable ? '' : ' (Max only)') + (also.length ? ` Also called ${also.join(', ')}.` : ''));
+      const tip = esc(e.digest + (e.playable ? '' : ' (plays in Max, not here)') + (also.length ? ` Also called ${also.join(', ')}.` : ''));
       // At most two other names in the box (jit.op has about a hundred); the rest in the tooltip.
       const aka = also.slice(0, 2).map((n) => ` <span class="aka">${esc(n)}</span>`).join('')
         + (also.length > 2 ? ` <span class="aka">+${also.length - 2}</span>` : '');

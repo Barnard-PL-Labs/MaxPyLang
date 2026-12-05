@@ -15,19 +15,20 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // The box sits in the middle 2 x 2 of a 6 x 6 grid (4 x 8 on phones); every category gets a
 // tile around it, in order, and the biggest categories take two cells, so the tiles fill the grid
-// exactly: 32 cells around the box for 25 categories on wide screens, 28 for 25 on phones.
+// exactly: 32 cells around the box on wide screens, 28 on phones.
 const BOX = { wide: '3/3/5/5', narrow: '4/2/6/4' };
-const WIDE_SPANS = 7; // the 7 biggest categories take two cells side by side
-const NARROW_SPANS = 3;
+const CELLS = { wide: 32, narrow: 28 };
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
 export function mountLanding(stage: HTMLElement, cats: Category[], total: number, onPick: (category: string) => void, toDocs: () => void): void {
   const bySize = cats.map((_, i) => i).sort((a, b) => cats[b].entries.length - cats[a].entries.length);
+  // As many of the biggest categories take two cells side by side as there are cells to spare.
+  const wides = Math.max(0, CELLS.wide - cats.length), narrows = Math.max(0, CELLS.narrow - cats.length);
   const spanOf = (i: number) => {
     const rank = bySize.indexOf(i);
-    return [rank < WIDE_SPANS ? 'w-wide' : '', rank < NARROW_SPANS ? 'm-wide' : ''].join(' ');
+    return [rank < wides ? 'w-wide' : '', rank < narrows ? 'm-wide' : ''].join(' ');
   };
   stage.innerHTML = `
     <div class="stage-view">

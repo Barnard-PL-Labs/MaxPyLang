@@ -52,12 +52,11 @@ describe('coverage', () => {
 });
 
 describe('completeness', () => {
-  it('every object in maxpylang.objects, or that maxpylang can place, has a page', async () => {
-    const stubs = (await import('../src/generated/stubs.json')).default as Record<string, string>;
+  it('every object maxpylang can place has a page, and nothing else does', async () => {
     const known = (await import('../src/generated/known.json')).default as Record<string, unknown>;
     const onPage = new Set(categories().flatMap((c) => c.entries.map((e) => e.name)));
-    const missing = [...new Set([...Object.keys(stubs), ...Object.keys(known)])].filter((n) => !onPage.has(n));
-    expect(missing).toEqual([]);
+    expect(Object.keys(known).filter((n) => !onPage.has(n))).toEqual([]);
+    expect([...onPage].filter((n) => !(n in known))).toEqual([]);
   });
 
   it('no object is listed twice', () => {

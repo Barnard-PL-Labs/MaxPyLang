@@ -14,6 +14,11 @@ The page has two parts, and shows the categories once as tiles and once as the l
    motion" the landing shows the finished mosaic.
 2. **The docs**: the header, then the list of objects by category beside the object's panel.
 
+The page lists exactly the objects maxpylang can place by name (`src/generated/known.json`):
+22 hand-made categories, then every other `mc.*` object under Multichannel and the rest under
+Other objects. Objects maxpylang has no data for yet (`array.*`, `string.*` and a few more) are
+left out until it does.
+
 Display type is Archivo, set wide; the layout idea of a mosaic of section tiles comes from
 brand-guideline sites, the drawings and colours are our own.
 

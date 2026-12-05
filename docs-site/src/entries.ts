@@ -156,10 +156,10 @@ export function categories(): Category[] {
     }),
   }));
 
-  // Everything else: every object the browser engine knows, every stub in maxpylang.objects,
-  // and every object maxpylang can place by name. test/content.test.ts checks none is left out.
-  const restNames = [...new Set([...infos.keys(), ...Object.keys(stubs), ...Object.keys(known)])]
-    .filter((n) => !listed.has(n));
+  // Everything else maxpylang can place by name (known.json). Objects it has no data for yet
+  // (array.*, string.*, ...: place() would give an unknown box) and objects only the browser
+  // engine knows are left out. test/content.test.ts checks the page lists exactly these.
+  const restNames = Object.keys(known).filter((n) => !listed.has(n));
   const rest = restNames.map((n) => ({ name: n, info: infos.get(n), plays: infos.get(n)?.tier === 'B' || isSupported(n) }));
   type Rest = (typeof rest)[number];
   const byName = (a: Rest, b: Rest) => a.name.localeCompare(b.name);
@@ -168,14 +168,11 @@ export function categories(): Category[] {
     entries: rest.filter(pick).sort(byName).map((o) => entryFor(o.info, o.name, name, color)),
   });
   out.push(group('Multichannel', '#c26b95',
-    'mc.* versions of the objects above: one box, many channels. The examples are written for Max; this browser player plays each mc.* object as one channel, in the left speaker.',
-    (o) => o.plays && o.name.startsWith('mc.')));
-  out.push(group('More objects that play here', '#9a968e',
-    'Objects this browser player runs that have no example here yet.',
-    (o) => o.plays && !o.name.startsWith('mc.')));
-  out.push(group('More objects (Max only)', '#c4c0b8',
-    'These work in Max but do not run in this browser player yet. Some, such as array.* and string.*, maxpylang cannot place yet either; their pages say so.',
-    (o) => !o.plays));
+    'mc.* versions of the objects above: one box, many channels. The examples are written for Max; this browser player plays each mc.* object it knows as one channel, in the left speaker.',
+    (o) => o.name.startsWith('mc.')));
+  out.push(group('Other objects', '#a9a59c',
+    'Everything else maxpylang can place. Most work only in Max, not in this browser player; each page says which.',
+    (o) => !o.name.startsWith('mc.')));
   cache = out;
   return out;
 }
@@ -209,7 +206,7 @@ let boxes: { merged: Map<string, string>; also: Map<string, string[]> } | null =
 /**
  * Which names share a box in the list. Names for one object are grouped; the box goes to
  * the name that plays here, then one with its own examples, then one in a named category
- * (not 'More objects …'), then the canonical name. `merged` maps every other name to that
+ * (not 'Other objects'), then the canonical name. `merged` maps every other name to that
  * box's name; `also` lists, for each box, its other names.
  */
 export function sharedBoxes(): { merged: Map<string, string>; also: Map<string, string[]> } {
@@ -223,7 +220,7 @@ export function sharedBoxes(): { merged: Map<string, string>; also: Map<string, 
   for (const [key, members] of groups) {
     if (members.length < 2) continue;
     const score = ({ e, cat }: { e: Entry; cat: string }) =>
-      (e.playable ? 8 : 0) + (e.examples.length && !e.sameAs ? 4 : 0) + (cat.startsWith('More objects') ? 0 : 2) + (e.name === key ? 1 : 0);
+      (e.playable ? 8 : 0) + (e.examples.length && !e.sameAs ? 4 : 0) + (cat === 'Other objects' ? 0 : 2) + (e.name === key ? 1 : 0);
     const holder = [...members].sort((a, b) => score(b) - score(a))[0].e.name;
     const others = members.map((m) => m.e.name).filter((n) => n !== holder);
     others.forEach((n) => merged.set(n, holder));
