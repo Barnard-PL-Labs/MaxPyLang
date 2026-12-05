@@ -19,7 +19,8 @@
   {%- set root = pathto('index.html', 1)[:-10] or './' %}
   <header class="top">
     <nav>
-      <a href="{{ root }}">Objects</a>
+      <a href="{{ root }}" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="{{ root }}#objects">Objects</a>
       <a href="{{ pathto('contents') }}"{% if here not in ('API',) %} class="on"{% endif %}>Guide</a>
       <a href="{{ pathto('API/API') }}"{% if here == 'API' %} class="on"{% endif %}>API</a>
       <a href="https://www.maxpystudio.com/">MaxPyStudio</a>

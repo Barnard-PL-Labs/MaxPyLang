@@ -32,7 +32,8 @@ app.innerHTML = `
   <section class="stage" aria-label="MaxPyLang"></section>
   <header class="top">
     <nav>
-      <a href="${BASE}" class="on">Objects</a>
+      <a href="${BASE}" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="${BASE}#objects" class="on objects">Objects</a>
       <a href="${BASE}contents.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
       <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
@@ -428,6 +429,7 @@ if (saved !== null) setVolume(saved);
 
 renderList();
 window.addEventListener('hashchange', () => {
+  if (location.hash === '#objects') { void zoomOut(true); toDocs(); }
   onRoute();
   if (stacked.matches && !panel.hidden) panel.scrollIntoView({ block: 'start' });
 });
@@ -454,4 +456,13 @@ if (view && (nav?.type === 'back_forward' || nav?.type === 'reload')) {
   catsEl.querySelectorAll<HTMLDetailsElement>('details.cat').forEach((d) => { d.open = view.open.includes(d.dataset.cat!); });
   if (view.y > 0) void zoomOut(true);
   requestAnimationFrame(() => window.scrollTo(0, view.y));
-} else if (/^#objects\//.test(location.hash)) { void zoomOut(true); toDocs(false); }
+} else if (/^#objects(\/|$)/.test(location.hash)) { void zoomOut(true); toDocs(false); }
+
+// "Objects" goes to the list, below the landing, and stays there (scroll up for the intro).
+// The home square reloads the page at its top, the landing.
+app.querySelector('.top a.objects')!.addEventListener('click', (ev) => { ev.preventDefault(); void zoomOut(true); toDocs(); });
+app.querySelector('.top a.home')!.addEventListener('click', (ev) => {
+  ev.preventDefault();
+  history.replaceState(null, '', BASE); // no saved view, so the reload starts at the top
+  location.reload();
+});
