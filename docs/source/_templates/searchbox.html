@@ -1,0 +1,8 @@
+{#- The search box, as on the front page: one field, no button. -#}
+{%- if pagename != "search" and builder != "singlehtml" %}
+<div id="searchbox" role="search">
+  <form class="search" action="{{ pathto('search') }}" method="get">
+    <input type="text" name="q" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+  </form>
+</div>
+{%- endif %}
