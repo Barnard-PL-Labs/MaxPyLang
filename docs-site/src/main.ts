@@ -34,10 +34,12 @@ app.innerHTML = `
     <nav>
       <a href="${BASE}" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
       <a href="${BASE}#objects" class="on objects">Objects</a>
+      <a href="${BASE}guide/getting-started.html">Get started</a>
+      <a href="${BASE}tutorial.html">Tutorial</a>
       <a href="${BASE}contents.html">Guide</a>
       <a href="${BASE}API/API.html">API</a>
       <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
-      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
     </nav>
   </header>
   <main class="layout">

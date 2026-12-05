@@ -20,11 +20,14 @@
   <header class="top">
     <nav>
       <a href="{{ root }}" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      {%- set tab = 'start' if pagename == 'guide/getting-started' else 'tutorial' if pagename == 'tutorial' else 'api' if here == 'API' else 'guide' %}
       <a href="{{ root }}#objects">Objects</a>
-      <a href="{{ pathto('contents') }}"{% if here not in ('API',) %} class="on"{% endif %}>Guide</a>
-      <a href="{{ pathto('API/API') }}"{% if here == 'API' %} class="on"{% endif %}>API</a>
+      <a href="{{ pathto('guide/getting-started') }}"{% if tab == 'start' %} class="on"{% endif %}>Get started</a>
+      <a href="{{ pathto('tutorial') }}"{% if tab == 'tutorial' %} class="on"{% endif %}>Tutorial</a>
+      <a href="{{ pathto('contents') }}"{% if tab == 'guide' %} class="on"{% endif %}>Guide</a>
+      <a href="{{ pathto('API/API') }}"{% if tab == 'api' %} class="on"{% endif %}>API</a>
       <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
-      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
     </nav>
   </header>
 {%- endblock %}
