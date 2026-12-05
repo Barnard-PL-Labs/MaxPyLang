@@ -66,6 +66,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
               <p class="w-links">
                 <button class="w-go" type="button">Open the docs →</button>
                 <a href="https://github.com/Barnard-PL-Labs/MaxPyLang">GitHub</a>
+                <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
               </p>
               </div>
               <div class="w-how">
