@@ -176,10 +176,8 @@ function showPanel(name: string, index: number): void {
     <a class="close" href="#" title="Close">✖</a>
     <h2 class="name">${esc(entry.name)}</h2>
     <p class="digest">${esc(entry.digest)}</p>
-    <h3>Usage</h3>
-    ${usageHtml(entry)}
     ${example ? `
-      <h3>Example</h3>
+      <h3 class="first">Example</h3>
       <div class="visual">
         <div class="patch-host" aria-label="The example's patch"></div>
         <canvas class="scope" aria-label="Live waveform and spectrum"></canvas>
@@ -201,6 +199,8 @@ function showPanel(name: string, index: number): void {
       <p class="status">${silentReason(entry.name, example.patch) ? 'Edit the code and press ▶ or Ctrl+Enter (⌘+Enter) to build it and run maxpylang\'s checks.' : 'Edit the code and press ▶ or Ctrl+Enter (⌘+Enter) to run it.'}</p>
       <ul class="warnings" hidden></ul>`
     : `<p class="none">${esc(notes.noExample[entry.name] ?? 'No example for this object yet.')}</p>`}
+    <h3>Usage</h3>
+    ${usageHtml(entry)}
     ${entry.description ? `<h3>About</h3><p class="desc">${esc(entry.description)}</p>` : ''}
     ${portsHtml(entry)}`;
 

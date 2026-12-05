@@ -248,7 +248,7 @@ code { font-family: var(--mono); }
   position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto;
   background: var(--window); border-top: 3px solid var(--c);
   box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(40,40,60,.06);
-  --pad-top: clamp(24px, 3vw, 44px); --pad-side: clamp(22px, 3vw, 44px);
+  --pad-top: clamp(20px, 2.2vw, 32px); --pad-side: clamp(22px, 3vw, 44px);
   padding: var(--pad-top) var(--pad-side) 36px;
 }
 /* A band of the panel's paper that stays at its top as it scrolls, so the text never runs up
@@ -264,8 +264,9 @@ code { font-family: var(--mono); }
 }
 .panel .close:hover { color: var(--ink); }
 .panel .name { margin: 0; font: 600 clamp(30px, 2.8vw, 42px) / 1 var(--display); letter-spacing: -0.01em; }
-.panel .digest { margin: 14px 0 0; font: 500 13px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.panel .digest { margin: 10px 0 0; font: 500 13px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .panel h3 { margin: 40px 0 14px; font: 500 12px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.panel h3.first { margin-top: 22px; }
 .usage {
   display: block; background: var(--code-bg); padding: 12px 14px; font: 13.5px var(--mono); overflow-x: auto;
   border: 1px solid var(--hair);
