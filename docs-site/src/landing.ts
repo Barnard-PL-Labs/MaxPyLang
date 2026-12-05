@@ -114,10 +114,12 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   // Two states, as on a brand site: zoomed in on the window (0) or zoomed out to the mosaic (1),
   // and never in between. A scroll, swipe or key at the top of the page plays the whole move
   // from one to the other; only once zoomed out does the page scroll on into the docs.
-  let z = 0, state = 0, animating = false, lockedUntil = 0;
+  let z = 0, state = 0, animating = false;
   // The gesture that started a zoom (a trackpad's momentum goes on long after the zoom ends)
   // never carries on into scrolling the page: a new scroll has to start after a pause.
-  let gestureSpent = false, lastWheel = 0, touchSpent = false;
+  // Momentum only slows down and keeps its direction, so a scroll that turns round or speeds up
+  // is a new gesture at once.
+  let gestureSpent = false, lastWheel = 0, lastAbs = 0, gestureDir = 0, touchSpent = false;
   const draw = () => {
     const s = Math.pow(start, 1 - z); // even steps in zoom, as a camera pulls back
     world.style.transform = `scale(${s})`;
@@ -136,18 +138,21 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   };
 
   const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  let run = 0;
   const go = (to: 0 | 1): Promise<void> => new Promise((done) => {
+    const me = ++run;
     state = to;
-    gestureSpent = true; touchSpent = true;
+    gestureSpent = true; touchSpent = true; gestureDir = to === 1 ? 1 : -1;
     if (still) { z = to; draw(); done(); return; }
     animating = true;
     const from = z, t0 = performance.now(), ms = 620 * Math.abs(to - from) + 1;
     const step = (now: number) => {
+      if (me !== run) { done(); return; } // a newer zoom took over
       const k = clamp((now - t0) / ms);
       z = from + (to - from) * inOut(k);
       draw();
       if (k < 1) requestAnimationFrame(step);
-      else { animating = false; lockedUntil = performance.now() + 250; done(); }
+      else { animating = false; done(); }
     };
     requestAnimationFrame(step);
   });
@@ -155,10 +160,13 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
   const atTop = () => window.scrollY <= 1;
   let pull = 0, pullAt = 0, topSince = atTop() ? 0 : Infinity;
   window.addEventListener('wheel', (e) => {
-    const now = performance.now(), quiet = now - lastWheel;
-    lastWheel = now;
-    if (gestureSpent && !animating && quiet > 220) gestureSpent = false; // a new gesture
-    if (animating || gestureSpent || now < lockedUntil) { if (atTop()) e.preventDefault(); return; }
+    const now = performance.now(), quiet = now - lastWheel, abs = Math.abs(e.deltaY), dir = Math.sign(e.deltaY);
+    const fresh = quiet > 120 || (dir !== 0 && dir !== gestureDir) || (abs > 8 && abs > lastAbs * 1.4);
+    lastWheel = now; lastAbs = abs;
+    if (gestureSpent && fresh) gestureSpent = false;
+    // Turning round mid-zoom plays it back the other way from where it is.
+    if (animating && !gestureSpent && atTop() && dir === -gestureDir) { e.preventDefault(); void go(state === 1 ? 0 : 1); return; }
+    if (animating || gestureSpent) { if (atTop()) e.preventDefault(); return; }
     if (!atTop()) return;
     if (state === 0) {
       e.preventDefault();
@@ -167,7 +175,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
       // Back up past the top: zoom in again, after a deliberate pull (not a fling's leftovers).
       if (performance.now() - pullAt > 250) pull = 0;
       pull += e.deltaY; pullAt = performance.now();
-      if (pull < -40) { e.preventDefault(); pull = 0; void go(0); }
+      if (pull < -15) { e.preventDefault(); pull = 0; void go(0); }
     }
   }, { passive: false });
 
@@ -178,7 +186,7 @@ export function mountLanding(stage: HTMLElement, cats: Category[], total: number
     const dy = touchY - e.touches[0].clientY; // > 0: swiping up, to go down the page
     if (animating || touchSpent) { e.preventDefault(); return; }
     if (state === 0 && dy > 0) { e.preventDefault(); if (dy > 30) void go(1); }
-    else if (state === 1 && dy < -60 && performance.now() > lockedUntil) { e.preventDefault(); void go(0); }
+    else if (state === 1 && dy < -40) { e.preventDefault(); void go(0); }
   }, { passive: false });
 
   window.addEventListener('keydown', (e) => {
