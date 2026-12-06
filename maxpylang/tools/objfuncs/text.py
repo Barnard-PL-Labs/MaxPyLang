@@ -7,7 +7,29 @@ Methods that deal with MaxObject text.
     update_text() --> update MaxObject dict with name, args, attribs
 """
 
+import json
+import os
 import re
+
+_TYPED = {}
+
+
+def typed_name(name, obj_info_folder):
+    """
+    The name to write in the box for a MaxObject name.
+
+    maxpylang's data files spell the operators out, since `+` cannot be a file name or a
+    Python name, and the stubs carry those names: `plus`, `times`, `greaterthan`. Max does
+    not know the spelled-out control operators ("plus: No such object"), so they are written
+    as the symbol typed in Max: `plus` as `+`. The audio ones (`plus~`, `times~`) are names
+    Max accepts and are left alone, as is every name that is not an operator.
+    """
+    if obj_info_folder not in _TYPED:
+        with open(os.path.join(obj_info_folder, "obj_aliases.json"), encoding="utf-8") as f:
+            aliases = json.load(f)
+        _TYPED[obj_info_folder] = {spelled: typed for typed, spelled in aliases.items()
+                                   if not typed[0].isalnum() and "~" not in spelled}
+    return _TYPED[obj_info_folder].get(name, name)
 
 
 def parse_text(self, text):
@@ -76,7 +98,7 @@ def get_text(self):
     """
     
     if self._name != "message":
-        text = self._name
+        text = typed_name(self._name, self.obj_info_folder)
     else:
         text = ""
 
