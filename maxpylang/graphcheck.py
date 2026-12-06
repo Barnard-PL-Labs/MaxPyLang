@@ -76,7 +76,7 @@ MESSAGE_KINDS = ("message", "message order", "never fires", "whole numbers", "no
                  # what a number on a cord means: maxpylang/valuecheck.py
                  "envelope level", "always zero", "scale input", "swapped inlets", "off by one",
                  # what is typed in a box: maxpylang/textcheck.py
-                 "envelope message", "expression")
+                 "envelope message", "expression", "char scale")
 
 
 @functools.lru_cache(maxsize=None)

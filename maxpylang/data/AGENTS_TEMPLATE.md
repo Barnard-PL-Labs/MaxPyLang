@@ -117,6 +117,9 @@ Two things Max accepts as typed and then does not do, which `save()` also warns 
 - **`jit.expr` reads `@expr`, and calls its inputs `in[0]`, `in[1]`.** Write
   `jit.expr @expr in[0]*0.5`, with one expression for each plane. `in1` and `out1` are
   jit.gen's names, and an expression typed without `@expr` is read as plane count and type.
+- **`jit.expr` reads camera and movie frames as 0 to 1.** Char data is 0 to 255 per plane,
+  but jit.expr works in floating point and sees it as 0 to 1: write `in[0] > 0.59`, not
+  `in[0] > 150`.
 
 `save()` also checks that the patch starts, and raises a `GraphWarning` for each of these.
 Every cord in such a patch is legal, and it still does nothing:

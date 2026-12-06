@@ -132,3 +132,25 @@ def test_importmovie_left_alone(texts, cords):
 def test_kinds_are_message_kinds():
     from maxpylang.graphcheck import MESSAGE_KINDS
     assert set(TEXT_KINDS) <= set(MESSAGE_KINDS)
+
+
+# ── char frames compared on a 0 to 255 scale ────────────────────────────────────
+
+def test_camera_frames_compared_with_a_number_above_one():
+    assert "char scale" in kinds(["qmetro 33", "jit.grab", "jit.unpack", "jit.expr @expr in[0]>150"],
+                                 [(1, 0, 2, 0), (2, 0, 3, 0), (3, 1, 4, 0)])
+
+
+@pytest.mark.parametrize("texts, cords", [
+    # thresholds on the 0 to 1 scale jit.expr reads
+    (("qmetro 33", "jit.grab", "jit.expr @expr in[0]>0.59"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+    # a float matrix may hold anything, 0 to 255 included
+    (("qmetro 33", "jit.grab", "jit.matrix 4 float32 320 240", "jit.expr @expr in[0]>150"),
+     [(1, 0, 2, 0), (2, 0, 3, 0), (3, 0, 4, 0)]),
+    # nothing says where the matrix comes from
+    (("inlet", "jit.expr @expr in[0]>150"), [(1, 0, 2, 0)]),
+    # a number above 1 that is not compared with an input
+    (("qmetro 33", "jit.grab", "jit.expr @expr in[0]*255"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+])
+def test_comparisons_that_read_the_scale_right_or_cannot_be_judged(texts, cords):
+    assert "char scale" not in kinds(texts, cords)
