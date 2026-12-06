@@ -139,9 +139,12 @@ Every cord in such a patch is legal, and it still does nothing:
   `set` takes a buffer name, so `set 0` does not rewind: send `0` alone.
 - **A `waveform~` with no buffer.** Write `waveform~ @buffername mybuffer`.
 - **A `poly~` whose voices all get the same note.** A plain list into `poly~` goes to every
-  voice. Use `prepend note` to give it to one free voice, and `thispoly~` in the voice to
-  mark it busy. The list arrives whole at the voice's `in 1`: `unpack` it there. It is not
-  split across `in 1`, `in 2`.
+  voice. For MIDI notes use `prepend midinote`: each note goes to a free voice, and its
+  note-off (velocity 0) goes to the voice playing that pitch. `prepend note` hands every
+  message, note-offs too, to the first free voice, so notes never end; keep it for messages
+  with no note-off. Put `thispoly~` in the voice to mark it busy. The list arrives whole at
+  the voice's `in 1`: `unpack` it there. It is not split across `in 1`, `in 2`.
+- **A `play~` sent `0` to start.** An int 0 means stop to `play~`. Send `start` (or `1`).
 - **`inlet` or `outlet` in a file that a `poly~` or `pfft~` loads.** In a `poly~` only `in`,
   `in~`, `out` and `out~` make inlets and outlets. In a `pfft~` audio comes in and out
   through `fftin~` and `fftout~`, and messages through `in` and `out`.

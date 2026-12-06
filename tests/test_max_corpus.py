@@ -467,6 +467,9 @@ def test_shipped_messages_are_understood_and_arrive_in_order():
     # dropping a fraction is often meant, so only a float known to span 2 or less is reported:
     # none in the shipped patches, where reporting every float into `+ 60` gave 333
     assert found["whole numbers"] == [], found["whole numbers"][:10]
+    # a poly~ given `note` messages with note-offs, and a play~ that is only stopped
+    assert found["note off"] == [], found["note off"]
+    assert found["never plays"] == [], found["never plays"]
 
 
 def test_shipped_patches_start():

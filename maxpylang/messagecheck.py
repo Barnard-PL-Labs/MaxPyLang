@@ -29,6 +29,17 @@ cord by rate (audio or not). These look at the message itself and at when it arr
                      four arguments are all whole numbers, which then sends whole numbers
                      only: `scale 0 127 0 1` sends 0 or 1 and nothing between.
 
+    note off         a poly~ gets notes as `note pitch velocity` from something that also
+                     sends note-offs (notein, midiparse, makenote). `note` hands each
+                     message to the first voice that is free, so the velocity 0 goes to
+                     an idle voice and the voice playing the pitch never hears it: every
+                     note hangs. `midinote` sends a note-off to the voice holding that
+                     pitch. A stripnote on the way takes the note-offs out, and is left
+                     alone.
+    never plays      a play~ whose every message is `0`, `stop` or `pause`. An int 0
+                     means stop to play~, so a button into a message box `0` never
+                     starts it: it needs `start`, or a number other than 0.
+
 What a cord carries is known when it leaves a message box, whose text is the message; an
 outlet Max saves a type for (bang, int, float); a UI box (a number box sends an int, a
 button a bang); or an object whose output follows from its own text: `prepend open`,
@@ -445,6 +456,73 @@ def _span(boxes, into, graph, source, outlet):
     return None if values is None else (values.lo, values.hi)
 
 
+# objects whose notes include note-offs, a velocity of 0
+_NOTE_OFF_SOURCES = ("notein", "midiparse", "makenote", "xnotein", "mpeparse")
+# objects that keep note-offs from passing
+_NOTE_OFF_FILTERS = ("stripnote", "poly")
+# what play~ does nothing but stop or wait on
+_PLAY_IDLE = ("stop", "pause", "set", "loop", "interptime", "loopinterp")
+
+
+def _carries_note_offs(boxes, into, box_id, depth=0, seen=frozenset()):
+    """True if note-offs from a note source can reach this box's left inlet."""
+    if depth > 8 or box_id in seen:
+        return False
+    for source, _ in list(into.get((box_id, 0), ())) + list(into.get((box_id, 1), ())):
+        name = _name(boxes[source])
+        if name in _NOTE_OFF_FILTERS or boxes[source].get("maxclass") == "message":
+            continue
+        if name in _NOTE_OFF_SOURCES or _carries_note_offs(boxes, into, source, depth + 1, seen | {box_id}):
+            return True
+    return False
+
+
+def _note_off_problems(boxes, into):
+    problems = []
+    for (dest, inlet), feeders in into.items():
+        if inlet != 0 or _name(boxes[dest]) != "poly~":
+            continue
+        for source, _ in feeders:
+            box = boxes[source]
+            name, args = _words(box)
+            text = (box.get("text") or "").strip()
+            by_note = (name == "prepend" and args[:1] == ["note"]) or (
+                box.get("maxclass") == "message" and text.split()[:1] == ["note"])
+            if by_note and _carries_note_offs(boxes, into, source):
+                problems.append(Problem(
+                    "note off",
+                    f"{_label(box)} sends `note` messages to {_label(boxes[dest])}, and its notes include "
+                    f"note-offs. `note` gives each message to the first free voice, so a note-off reaches an "
+                    f"idle voice and the voice playing that pitch never stops. Use `prepend midinote`: poly~ "
+                    f"then sends a note-off to the voice holding that pitch.",
+                    [source, dest]))
+    return problems
+
+
+def _play_problems(boxes, into):
+    problems = []
+    for box_id, box in boxes.items():
+        if _name(box) != "play~" or not into.get((box_id, 0)):
+            continue
+        words = []
+        for source, outlet in into[(box_id, 0)]:
+            feeder = boxes[source]
+            # only a message box whose text cannot change says for sure what play~ gets
+            if feeder.get("maxclass") != "message" or not _sent(boxes, into, source, outlet):
+                break
+            words += [part.split() for part in (feeder.get("text") or "").split(";")[0].split(",") if part.split()]
+        else:
+            idle = all((len(part) == 1 and _NUMBER.match(part[0]) and float(part[0]) == 0) or part[0] in _PLAY_IDLE
+                       for part in words)
+            if words and idle:
+                problems.append(Problem(
+                    "never plays",
+                    f"{_label(box)} is only sent {', '.join('`' + ' '.join(part) + '`' for part in words)}, and "
+                    f"an int 0 means stop to play~: it never starts. Send it `start`, or a number other than 0.",
+                    [box_id] + [source for source, _ in into[(box_id, 0)]]))
+    return problems
+
+
 def message_problems(patcher):
     """Messages sent to an object that has no method for them, in a whole patcher (the
     "patcher" dict of a .maxpat or .amxd), nested patchers included."""
@@ -460,6 +538,8 @@ def message_problems(patcher):
                 cords.append((source, outlet, dest, inlet))
         problems += _order_problems(boxes, cords)
         problems += _number_problems(current, boxes, into, cords)
+        problems += _note_off_problems(boxes, into)
+        problems += _play_problems(boxes, into)
         for source, outlet, dest, inlet in cords:
             target = boxes[dest]
             if inlet != 0 or "patcher" in target or target.get("maxclass") == "message":
