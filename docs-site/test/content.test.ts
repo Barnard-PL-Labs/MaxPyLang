@@ -5,6 +5,8 @@ import '../../web/src/objects';
 import { isSupported } from '../../web/src/engine/registry';
 import categoryFile from '../content/categories.json';
 import examples from '../src/generated/examples.json';
+import starters from '../src/generated/starters.json';
+import aliasFile from '../../maxpylang/data/OBJ_INFO/obj_aliases.json';
 import { categories, findEntry, notInBrowser } from '../src/entries';
 
 
@@ -31,6 +33,33 @@ describe('examples', () => {
   it('every example belongs to an object with a page', () => {
     const orphans = examples.map((e) => e.object).filter((o) => !findEntry(o));
     expect(orphans).toEqual([]);
+  });
+});
+
+// maxpylang calls - "minus", *~ "times~", mc./~ "mc.div~" (its reference-page names), and its
+// stubs write those into the patch; Max opens them as "No such object". So does dsp_delay.
+const notInMax = new Set([
+  ...Object.entries(aliasFile as Record<string, string>)
+    .filter(([alias]) => /^(mc\.)?[^\w.]+~?$/.test(alias))
+    .map(([, name]) => name),
+  'dsp_delay',
+]);
+type Patch = { patcher: { boxes: { box: { text?: string } }[] } };
+const boxNames = (p: Patch) => p.patcher.boxes.map((b) => (b.box.text ?? '').split(' ')[0]);
+
+describe('names Max loads', () => {
+  it('no example or starter places a name Max does not know', () => {
+    const bad = [
+      ...examples.flatMap((e) => boxNames(e.patch as Patch).filter((n) => notInMax.has(n)).map((n) => `${e.file}: ${n}`)),
+      ...Object.entries(starters as Record<string, { patch: Patch }>)
+        .flatMap(([k, s]) => boxNames(s.patch).filter((n) => notInMax.has(n)).map((n) => `starter ${k}: ${n}`)),
+    ];
+    expect(bad).toEqual([]);
+  });
+
+  it('the page lists none of them', () => {
+    const shown = categories().flatMap((c) => c.entries.map((e) => e.name));
+    expect(shown.filter((n) => notInMax.has(n))).toEqual([]);
   });
 });
 

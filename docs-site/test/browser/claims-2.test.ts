@@ -271,7 +271,7 @@ describe('dbtoa/0: An even fade in decibels', () => {
 
 describe('div/0: Dividing a number', () => {
   it('"counter\'s 0..15 divided by 15. gives 0 to 1 in sixteen steps, used as the volume of a 220 Hz tone: it swells, then starts again"', async () => {
-    const r = await go('div', 0, { seconds: 2.6, listen: [{ box: '/ 15.0' }] });
+    const r = await go('/', 0, { seconds: 2.6, listen: [{ box: '/ 15.0' }] });
     closeTo(nums(r.heard['/ 15.0']), range(0, 15).map((k) => k / 15));
     const lv = (k: number) => rms(r.left, k * 0.15 + 0.02, k * 0.15 + 0.13);
     expect(lv(0)).toBeLessThan(0.001);
@@ -281,21 +281,21 @@ describe('div/0: Dividing a number', () => {
     expect(noteHz(r.left, 15 * 0.15, 0.15)).toBeCloseTo(220, -1);
   });
   it.fails('BUG engine: "/ 15 would give only 0 or 1" (true in Max: int argument = int division), but the engine\'s / always divides as floats',  async () => {
-    const r = await go('div', 0, { seconds: 2.5, listen: [{ box: '/ 15' }], edit: replaceText('/ 15.0', '/ 15') });
+    const r = await go('/', 0, { seconds: 2.5, listen: [{ box: '/ 15' }], edit: replaceText('/ 15.0', '/ 15') });
     expect(new Set(nums(r.heard['/ 15']))).toEqual(new Set([0, 1]));
   });
 });
 
 describe('div/1: Dividing a harmonic series', () => {
   it('"Multiples of 330 Hz divided by 4. play the harmonics of 82.5 Hz, climbing from low to high"', async () => {
-    const r = await go('div', 1, { seconds: 3.3, listen: [{ box: 'div' }] });
-    closeTo(nums(r.heard.div), range(1, 16).map((k) => 82.5 * k));
+    const r = await go('/', 1, { seconds: 3.3, listen: [{ box: '/' }] });
+    closeTo(nums(r.heard['/']), range(1, 16).map((k) => 82.5 * k));
     expect(noteHz(r.left, 0, 0.2)).toBeCloseTo(82.5, 0);
     expect(noteHz(r.left, 0.2, 0.2)).toBeCloseTo(165, 0);
   });
   it('"drag the number box to change the divisor: a bigger number moves the whole series lower" (cold: from the next note)', async () => {
-    const r = await go('div', 1, { seconds: 1.1, listen: [{ box: 'div' }], actions: [{ t: 0.41, box: 'number', msg: [8] }] });
-    closeTo(nums(r.heard.div), [82.5, 165, 247.5, 1320 / 8, 1650 / 8]);
+    const r = await go('/', 1, { seconds: 1.1, listen: [{ box: '/' }], actions: [{ t: 0.41, box: 'number', msg: [8] }] });
+    closeTo(nums(r.heard['/']), [82.5, 165, 247.5, 1320 / 8, 1650 / 8]);
   });
 });
 
@@ -355,32 +355,32 @@ describe('minimum/0: A ceiling over the melody', () => {
 });
 
 describe('minus/1: Transposing down', () => {
-  it('"The counter plays notes 72..79, and minus 12 moves them an octave down"', async () => {
-    const r = await go('minus', 1, { seconds: 1.7, listen: [{ box: 'minus' }] });
-    expect(nums(r.heard.minus).slice(0, 8)).toEqual(range(60, 67));
+  it('"The counter plays notes 72..79, and - 12 moves them an octave down"', async () => {
+    const r = await go('-', 1, { seconds: 1.7, listen: [{ box: '-' }] });
+    expect(nums(r.heard['-']).slice(0, 8)).toEqual(range(60, 67));
     expect(noteHz(r.left, 0, 0.2)).toBeCloseTo(mtof(60), -1);
   });
   it('"drag the number box to transpose by a different interval"', async () => {
-    const r = await go('minus', 1, { seconds: 0.9, listen: [{ box: 'minus' }], actions: [{ t: 0.31, box: 'number', msg: [7] }] });
-    expect(nums(r.heard.minus).slice(0, 4)).toEqual([60, 61, 74 - 7, 75 - 7]);
+    const r = await go('-', 1, { seconds: 0.9, listen: [{ box: '-' }], actions: [{ t: 0.31, box: 'number', msg: [7] }] });
+    expect(nums(r.heard['-']).slice(0, 4)).toEqual([60, 61, 74 - 7, 75 - 7]);
   });
 });
 
 describe('modulo/0: Wrapping a count into a loop', () => {
   it('"% 5 becomes 0 1 2 3 4 0 1 2 ..., a five-note whole-tone loop"', async () => {
-    const r = await go('modulo', 0, { seconds: 2.2, listen: [{ box: '%' }, { box: '+ 60' }] });
+    const r = await go('%', 0, { seconds: 2.2, listen: [{ box: '%' }, { box: '+ 60' }] });
     expect(nums(r.heard['%']).slice(0, 12)).toEqual([0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1]);
     expect(nums(r.heard['+ 60']).slice(0, 5)).toEqual([60, 62, 64, 66, 68]);
   });
   it('"drag the number box to change the loop length"', async () => {
-    const r = await go('modulo', 0, { seconds: 1.5, listen: [{ box: '%' }], actions: [{ t: 0.005, box: 'number', msg: [3] }] });
+    const r = await go('%', 0, { seconds: 1.5, listen: [{ box: '%' }], actions: [{ t: 0.005, box: 'number', msg: [3] }] });
     expect(nums(r.heard['%']).slice(1, 8)).toEqual([1, 2, 0, 1, 2, 0, 1]);
   });
 });
 
 describe('modulo/1: Folding notes into one octave', () => {
   it('"Random notes 0..36 ... modulo 12 keeps only the note name, so every note lands in the octave above middle C"', async () => {
-    const r = await go('modulo', 1, { seconds: 4, listen: [{ box: 'random' }, { box: '+ 60' }] });
+    const r = await go('%', 1, { seconds: 4, listen: [{ box: 'random' }, { box: '+ 60' }] });
     const raw = nums(r.heard.random), n = nums(r.heard['+ 60']);
     raw.forEach((x) => { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(36); });
     expect(Math.max(...raw)).toBeGreaterThan(12);
@@ -417,7 +417,7 @@ describe('pow/0: Raising to a power', () => {
 
 describe('rdiv/0: The undertone series', () => {
   it('"1760 / 1, 1760 / 2, 1760 / 3 ... falls in ever smaller steps, from 1760 Hz down to 220 Hz"', async () => {
-    const r = await go('rdiv', 0, { seconds: 2.1, listen: [{ box: '!/' }] });
+    const r = await go('!/', 0, { seconds: 2.1, listen: [{ box: '!/' }] });
     closeTo(nums(r.heard['!/']), range(1, 8).map((k) => 1760 / k));
     expect(noteHz(r.left, 0, 0.25)).toBeCloseTo(1760, -2);
     expect(noteHz(r.left, 7 * 0.25, 0.25)).toBeCloseTo(220, -1);
@@ -425,9 +425,9 @@ describe('rdiv/0: The undertone series', () => {
 });
 
 describe('rdiv/1: From period to frequency', () => {
-  it('"rdiv 1000. turns the periods into 500 Hz down to 111 Hz"', async () => {
-    const r = await go('rdiv', 1, { seconds: 1.7, listen: [{ box: 'rdiv' }] });
-    closeTo(nums(r.heard.rdiv), range(2, 9).map((k) => 1000 / k));
+  it('"!/ 1000. turns the periods into 500 Hz down to 111 Hz"', async () => {
+    const r = await go('!/', 1, { seconds: 1.7, listen: [{ box: '!/' }] });
+    closeTo(nums(r.heard['!/']), range(2, 9).map((k) => 1000 / k));
     expect(noteHz(r.left, 0, 0.2)).toBeCloseTo(500, -1);
     expect(noteHz(r.left, 1.4, 0.2)).toBeCloseTo(111.1, 0);
   });
@@ -435,16 +435,16 @@ describe('rdiv/1: From period to frequency', () => {
 
 describe('rminus/0: Subtracting from a number', () => {
   it('"72 - 0, 72 - 1, ... 72 - 12. A rising counter becomes a falling chromatic scale"', async () => {
-    const r = await go('rminus', 0, { seconds: 2.2, listen: [{ box: '!-' }] });
+    const r = await go('!-', 0, { seconds: 2.2, listen: [{ box: '!-' }] });
     expect(nums(r.heard['!-']).slice(0, 13)).toEqual(range(0, 12).map((k) => 72 - k));
   });
 });
 
 describe('rminus/1: Turning an arpeggio upside down', () => {
-  it('"0, 3, 6 ... 21 counted up in minor thirds; rminus 84 gives 84 minus each"', async () => {
-    const r = await go('rminus', 1, { seconds: 1.8, listen: [{ box: '* 3' }, { box: 'rminus' }] });
+  it('"0, 3, 6 ... 21 counted up in minor thirds; !- 84 gives 84 minus each"', async () => {
+    const r = await go('!-', 1, { seconds: 1.8, listen: [{ box: '* 3' }, { box: '!-' }] });
     expect(nums(r.heard['* 3']).slice(0, 8)).toEqual(range(0, 7).map((k) => 3 * k));
-    expect(nums(r.heard.rminus).slice(0, 8)).toEqual(range(0, 7).map((k) => 84 - 3 * k));
+    expect(nums(r.heard['!-']).slice(0, 8)).toEqual(range(0, 7).map((k) => 84 - 3 * k));
     expect(noteHz(r.left, 0, 0.22)).toBeCloseTo(mtof(84), -1);
   });
 });

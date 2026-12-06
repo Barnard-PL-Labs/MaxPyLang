@@ -1,5 +1,5 @@
 """A random rhythm
-equals is the long name of ==. random picks 0..3 on every tick, and equals 2 outputs 1 only when it picks 2; as the volume of *~, that lets through about one tick in four.
+random picks 0..3 on every tick, and == 2 outputs 1 only when it picks 2; as the volume of *~, that lets through about one tick in four.
 """
 import maxpylang as mp
 from maxpylang.objects import cycle_tilde, ezdac_tilde, metro, random
@@ -7,7 +7,7 @@ from maxpylang.objects import cycle_tilde, ezdac_tilde, metro, random
 patch = mp.MaxPatch()
 clock = patch.place(metro(125, active=1))[0]
 pick = patch.place(random(4))[0]
-hit = patch.place("equals 2")[0]
+hit = patch.place("== 2")[0]
 osc = patch.place(cycle_tilde(440))[0]
 gate = patch.place("*~ 0.")[0]       # 1 lets the tone through, 0 silences it
 quiet = patch.place("*~ 0.2")[0]

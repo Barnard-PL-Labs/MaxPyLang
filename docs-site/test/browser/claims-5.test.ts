@@ -623,7 +623,7 @@ describe('clip~/0: Distortion by clipping', () => {
 
 describe('div~/0: Divide a pitch: the undertones', () => {
   it('"sig~ holds 880 and /~ divides it ... by 2 you hear 440 Hz"; dial at the top divides by 8', async () => {
-    const r = await play('div~', 0, {
+    const r = await play('/~', 0, {
       seconds: 1.0,
       listen: [{ box: 'scale' }],
       at: [{ t: 0.5, act: (h) => typeInto(h.el<HTMLInputElement>('dial'), 127) }],
@@ -638,7 +638,7 @@ describe('div~/0: Divide a pitch: the undertones', () => {
   // scale (web/src/objects/control/index.ts, register('scale')) always outputs a float, so
   // the dial sweeps smoothly through non-undertone pitches (880/4.53 = 194 Hz).
   it.fails('BUG (engine): "whole numbers 1..8" -- dial 64 should divide by 4 (220 Hz), the engine divides by 4.53', async () => {
-    const r = await play('div~', 0, {
+    const r = await play('/~', 0, {
       seconds: 0.8, listen: [{ box: 'scale' }],
       at: [{ t: 0.3, act: (h) => typeInto(h.el<HTMLInputElement>('dial'), 64) }],
     });
@@ -695,7 +695,7 @@ describe('pow~/0: Octaves into frequencies', () => {
 
 describe('rdiv~/0: A reciprocal siren', () => {
   const sweep = async () => {
-    const r = await play('rdiv~', 0, { seconds: 4.0 });
+    const r = await play('!/~', 0, { seconds: 4.0 });
     return Array.from({ length: 78 }, (_, i) => pitch(r.left, 0.05 + i * 0.05, 0.1 + i * 0.05));
   };
   it('"the pitch swings between 660 and 330 Hz"', async () => {
@@ -715,7 +715,7 @@ describe('rdiv~/0: A reciprocal siren', () => {
 
 describe('rminus~/0: Turn a rising ramp into plucks', () => {
   it('"phasor~\'s rising ramp becomes a falling one ... a sharp attack and a fade, twice a second"', async () => {
-    const r = await play('rminus~', 0, { seconds: 1.1 });
+    const r = await play('!-~', 0, { seconds: 1.1 });
     expect(pitch(r.left, 0.0, 0.2)).toBeCloseTo(392, -1);
     for (const t0 of [0, 0.5]) {
       expect(rms(r.left, t0 + 0.005, t0 + 0.05)).toBeGreaterThan(0.12);   // starts near full (1 * 0.2)

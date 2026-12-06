@@ -1,5 +1,5 @@
 """Only odd notes
-bitor is the long name of |. bitor 1 turns on the lowest bit, so every random number 0..11 becomes odd: above note 60 that leaves 61, 63, 65, 67, 69, 71, a whole-tone scale.
+| 1 turns on the lowest bit, so every random number 0..11 becomes odd: above note 60 that leaves 61, 63, 65, 67, 69, 71, a whole-tone scale.
 """
 import maxpylang as mp
 from maxpylang.objects import cycle_tilde, ezdac_tilde, metro, mtof, random
@@ -7,7 +7,7 @@ from maxpylang.objects import cycle_tilde, ezdac_tilde, metro, mtof, random
 patch = mp.MaxPatch()
 clock = patch.place(metro(180, active=1))[0]
 pick = patch.place(random(12))[0]
-odd = patch.place("bitor 1")[0]
+odd = patch.place("| 1")[0]
 note = patch.place("+ 60")[0]
 hz = patch.place(mtof)[0]
 osc = patch.place(cycle_tilde)[0]

@@ -1,5 +1,5 @@
 """Lifting the low notes
-lessthaneq is the long name of <=. trigger sends each random note out of its right outlet first: lessthaneq 65 gives 1 for notes up to 65, and times 12 stores 12 or 0 in the cold inlet of + 0. Then the note goes left into + 0, so the low notes play an octave up.
+trigger sends each random note out of its right outlet first: <= 65 gives 1 for notes up to 65, and * 12 stores 12 or 0 in the cold inlet of + 0. Then the note goes left into + 0, so the low notes play an octave up.
 """
 import maxpylang as mp
 from maxpylang.objects import cycle_tilde, ezdac_tilde, metro, mtof, random, trigger
@@ -9,7 +9,7 @@ clock = patch.place(metro(200, active=1))[0]
 pick = patch.place(random(24))[0]
 note = patch.place("+ 54")[0]
 both = patch.place(trigger("i", "i"))[0]
-low = patch.place("lessthaneq 65")[0]
+low = patch.place("<= 65")[0]
 octave = patch.place("* 12")[0]
 lift = patch.place("+ 0")[0]
 hz = patch.place(mtof)[0]

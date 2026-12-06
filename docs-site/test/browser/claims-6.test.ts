@@ -284,7 +284,7 @@ async function chain(object: string, index: number, op: string, after: string, s
 
 describe('bitand/0: Masking bits into a pattern', () => {
   it('"Counting 0..7, & 5 (binary 101) gives 0 1 0 1 4 5 4 5; times 2 above note 60"', async () => {
-    const { r, out, later } = await chain('bitand', 0, '&', '+ 60', 1.5);
+    const { r, out, later } = await chain('&', 0, '&', '+ 60', 1.5);
     expect(out.slice(0, 8)).toEqual([0, 1, 0, 1, 4, 5, 4, 5]);
     expect(later.slice(0, 8)).toEqual([60, 62, 60, 62, 68, 70, 68, 70]);
     expect(pitchAt(r.left, r.heard['+ 60'], 5, 0.18)).toBeCloseTo(mtof(70), -1);
@@ -293,7 +293,7 @@ describe('bitand/0: Masking bits into a pattern', () => {
 
 describe('bitand/1: One bit, a slower beat', () => {
   it('"four notes on C, then four on the E above, over and over"', async () => {
-    const { r, later } = await chain('bitand', 1, 'bitand', '+ 60', 2.5);
+    const { r, later } = await chain('&', 1, '&', '+ 60', 2.5);
     expect(later.slice(0, 16)).toEqual([60, 60, 60, 60, 64, 64, 64, 64, 60, 60, 60, 60, 64, 64, 64, 64]);
     expect(pitchAt(r.left, r.heard['+ 60'], 5, 0.15)).toBeCloseTo(mtof(64), -1);
   });
@@ -301,7 +301,7 @@ describe('bitand/1: One bit, a slower beat', () => {
 
 describe('bitor/0: Forcing a bit on', () => {
   it('"Counting 0..7, | 4 gives 4 5 6 7 4 5 6 7 ... the same four notes twice"', async () => {
-    const { r, out, later } = await chain('bitor', 0, '|', '+ 58', 1.5);
+    const { r, out, later } = await chain('|', 0, '|', '+ 58', 1.5);
     expect(out.slice(0, 8)).toEqual([4, 5, 6, 7, 4, 5, 6, 7]);
     expect(later.slice(0, 8)).toEqual([66, 68, 70, 72, 66, 68, 70, 72]);
     expect(pitchAt(r.left, r.heard['+ 58'], 0, 0.18)).toBeCloseTo(mtof(66), -1);
@@ -310,7 +310,7 @@ describe('bitor/0: Forcing a bit on', () => {
 
 describe('bitor/1: Only odd notes', () => {
   it('"every random number 0..11 becomes odd: above note 60 that leaves 61, 63, 65, 67, 69, 71"', async () => {
-    const { input, out, later } = await chain('bitor', 1, 'bitor', '+ 60', 6, 'random');
+    const { input, out, later } = await chain('|', 1, '|', '+ 60', 6, 'random');
     input.forEach((n, i) => { expect(n).toBeGreaterThanOrEqual(0); expect(n).toBeLessThan(12); expect(out[i]).toBe(n | 1); });
     for (const n of later) expect([61, 63, 65, 67, 69, 71]).toContain(n);
   });
@@ -318,7 +318,7 @@ describe('bitor/1: Only odd notes', () => {
 
 describe('equals/0: Is it this beat?', () => {
   it('"Beat 0 of every eight gives 1, times 12 an octave up"', async () => {
-    const { r, out, later } = await chain('equals', 0, '==', '+ 60', 3.3);
+    const { r, out, later } = await chain('==', 0, '==', '+ 60', 3.3);
     expect(out.slice(0, 16)).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
     expect(later.slice(0, 9)).toEqual([72, 60, 60, 60, 60, 60, 60, 60, 72]);
     expect(pitchAt(r.left, r.heard['+ 60'], 0, 0.2)).toBeCloseTo(mtof(72), -1);
@@ -326,20 +326,20 @@ describe('equals/0: Is it this beat?', () => {
 });
 
 describe('equals/1: A random rhythm', () => {
-  it('"random picks 0..3 ... equals 2 outputs 1 only when it picks 2 ... about one tick in four"', async () => {
-    const { r, input, out } = await chain('equals', 1, 'equals', '*~ 0.0', 6, 'random');
+  it('"random picks 0..3 ... == 2 outputs 1 only when it picks 2 ... about one tick in four"', async () => {
+    const { r, input, out } = await chain('==', 1, '==', '*~ 0.0', 6, 'random');
     input.forEach((n, i) => { expect([0, 1, 2, 3]).toContain(n); expect(out[i]).toBe(n === 2 ? 1 : 0); });
     expect(frac(out, 1)).toBeGreaterThan(0.12);
     expect(frac(out, 1)).toBeLessThan(0.4);
     const on = out.indexOf(1), off = out.indexOf(0);
-    expect(rmsAt(r.left, r.heard.equals, on, 0.125)).toBeCloseTo(0.2 / Math.SQRT2, 2);
-    expect(rmsAt(r.left, r.heard.equals, off, 0.125)).toBeLessThan(0.005);
+    expect(rmsAt(r.left, r.heard['=='], on, 0.125)).toBeCloseTo(0.2 / Math.SQRT2, 2);
+    expect(rmsAt(r.left, r.heard['=='], off, 0.125)).toBeLessThan(0.005);
   });
 });
 
 describe('greaterthan/0: Sometimes a fifth higher', () => {
   it('"random picks 0..99, and > 70 is 1 about 30% of the time: those ticks jump from middle C up a fifth"', async () => {
-    const { input, out, later } = await chain('greaterthan', 0, '>', '+ 60', 8, 'random');
+    const { input, out, later } = await chain('>', 0, '>', '+ 60', 8, 'random');
     input.forEach((n, i) => { expect(n).toBeGreaterThanOrEqual(0); expect(n).toBeLessThan(100); expect(out[i]).toBe(n > 70 ? 1 : 0); });
     expect(frac(out, 1)).toBeGreaterThan(0.15);
     expect(frac(out, 1)).toBeLessThan(0.45);
@@ -349,7 +349,7 @@ describe('greaterthan/0: Sometimes a fifth higher', () => {
 
 describe('greaterthan/1: Brighter at the end of the phrase', () => {
   it('"greaterthan 11 is 1 for the last four steps, which opens lores~ from 300 to 2300 Hz: ... turns bright"', async () => {
-    const { r, input, later } = await chain('greaterthan', 1, 'greaterthan', '+ 300', 2.45);
+    const { r, input, later } = await chain('>', 1, '>', '+ 300', 2.45);
     input.forEach((n, i) => expect(later[i]).toBe(n > 11 ? 2300 : 300));
     // brightness: high-frequency content, as rms of the first difference relative to rms
     const bright = (t0: number, t1: number) => {
@@ -364,7 +364,7 @@ describe('greaterthan/1: Brighter at the end of the phrase', () => {
 
 describe('greaterthaneq/0: Louder from middle C up', () => {
   it('"plays softly until it reaches 60, where >= 60 turns 1 and the volume jumps up (scale maps 0 and 1 to 0.25 and 1)"', async () => {
-    const { r, input, out, later } = await chain('greaterthaneq', 0, '>=', 'scale', 3);
+    const { r, input, out, later } = await chain('>=', 0, '>=', 'scale', 3);
     input.forEach((n, i) => expect(out[i]).toBe(n >= 60 ? 1 : 0));
     expect(new Set(later)).toEqual(new Set([0.25, 1]));
     const i60 = input.indexOf(60);
@@ -377,7 +377,7 @@ describe('greaterthaneq/0: Louder from middle C up', () => {
 
 describe('greaterthaneq/1: A coin toss between octaves', () => {
   it('"greaterthaneq 50 is 1 half the time: ... between A 57 and the A an octave up"', async () => {
-    const { input, out, later } = await chain('greaterthaneq', 1, 'greaterthaneq', '+ 57', 6, 'random');
+    const { input, out, later } = await chain('>=', 1, '>=', '+ 57', 6, 'random');
     input.forEach((n, i) => expect(out[i]).toBe(n >= 50 ? 1 : 0));
     expect(frac(out, 1)).toBeGreaterThan(0.3);
     expect(frac(out, 1)).toBeLessThan(0.7);
@@ -387,7 +387,7 @@ describe('greaterthaneq/1: A coin toss between octaves', () => {
 
 describe('lessthan/0: Two halves of a bar', () => {
   it('"< 4 is 1 for the first four beats ... note 65 four times and then 60 four times"', async () => {
-    const { r, out, later } = await chain('lessthan', 0, '<', '+ 60', 1.7);
+    const { r, out, later } = await chain('<', 0, '<', '+ 60', 1.7);
     expect(out.slice(0, 8)).toEqual([1, 1, 1, 1, 0, 0, 0, 0]);
     expect(later.slice(0, 8)).toEqual([65, 65, 65, 65, 60, 60, 60, 60]);
     expect(pitchAt(r.left, r.heard['+ 60'], 0, 0.2)).toBeCloseTo(mtof(65), -1);
@@ -396,19 +396,19 @@ describe('lessthan/0: Two halves of a bar', () => {
 });
 
 describe('lessthan/1: How busy is the rhythm?', () => {
-  it('"lessthan 30 is 1 about 30% of the time, and that opens the tone"', async () => {
-    const { r, input, out } = await chain('lessthan', 1, 'lessthan', '*~ 0.0', 6, 'random');
+  it('"< 30 is 1 about 30% of the time, and that opens the tone"', async () => {
+    const { r, input, out } = await chain('<', 1, '<', '*~ 0.0', 6, 'random');
     input.forEach((n, i) => expect(out[i]).toBe(n < 30 ? 1 : 0));
     expect(frac(out, 1)).toBeGreaterThan(0.15);
     expect(frac(out, 1)).toBeLessThan(0.45);
-    expect(rmsAt(r.left, r.heard.lessthan, out.indexOf(1), 0.1)).toBeCloseTo(0.2 / Math.SQRT2, 2);
-    expect(rmsAt(r.left, r.heard.lessthan, out.indexOf(0), 0.1)).toBeLessThan(0.005);
+    expect(rmsAt(r.left, r.heard['<'], out.indexOf(1), 0.1)).toBeCloseTo(0.2 / Math.SQRT2, 2);
+    expect(rmsAt(r.left, r.heard['<'], out.indexOf(0), 0.1)).toBeLessThan(0.005);
   });
 });
 
 describe('lessthaneq/0: Accents at the start of the bar', () => {
   it('"<= 1 is 1 on the first two beats; times 0.7 plus 0.3 makes those loud and the rest soft"', async () => {
-    const { r, out, later } = await chain('lessthaneq', 0, '<=', '+ 0.3', 1.5);
+    const { r, out, later } = await chain('<=', 0, '<=', '+ 0.3', 1.5);
     expect(out.slice(0, 8)).toEqual([1, 1, 0, 0, 0, 0, 0, 0]);
     later.slice(0, 8).forEach((v, i) => expect(v).toBeCloseTo(i < 2 ? 1 : 0.3, 6));
     const h = r.heard['+ 0.3'];
@@ -419,7 +419,7 @@ describe('lessthaneq/0: Accents at the start of the bar', () => {
 
 describe('lessthaneq/1: Lifting the low notes', () => {
   it('"lessthaneq 65 gives 1 for notes up to 65 ... so the low notes play an octave up"', async () => {
-    const { input, later } = await chain('lessthaneq', 1, 'lessthaneq', '+ 0', 6, '+ 54');
+    const { input, later } = await chain('<=', 1, '<=', '+ 0', 6, '+ 54');
     expect(later.length).toBe(input.length);
     input.forEach((n, i) => { expect(n).toBeGreaterThanOrEqual(54); expect(n).toBeLessThan(78); expect(later[i]).toBe(n <= 65 ? n + 12 : n); });
   });
@@ -427,7 +427,7 @@ describe('lessthaneq/1: Lifting the low notes', () => {
 
 describe('logand/0: Both conditions at once', () => {
   it('"only beats 5 and 7 are both, and jump an octave"', async () => {
-    const { r, out, later } = await chain('logand', 0, '&&', 'scale', 1.7);
+    const { r, out, later } = await chain('&&', 0, '&&', 'scale', 1.7);
     expect(out.slice(0, 8)).toEqual([0, 0, 0, 0, 0, 1, 0, 1]);
     expect(later.slice(0, 8)).toEqual([60, 60, 60, 60, 60, 72, 60, 72]);
     expect(pitchAt(r.left, r.heard.scale, 5, 0.2)).toBeCloseTo(mtof(72), -1);
@@ -442,7 +442,7 @@ async function coins(object: string, op: string) {
 
 describe('logand/1: Two coins, both heads', () => {
   it('"It is 1 only when both are heads, so the tone plays about one tick in four"', async () => {
-    const { r, c1, c2, out } = await coins('logand', 'logand');
+    const { r, c1, c2, out } = await coins('&&', '&&');
     expect(out.length).toBe(c1.length);
     expect(r.heard.c2[0].t).toBe(r.heard.c1[0].t);
     out.forEach((v, i) => expect(v).toBe(c1[i] && c2[i] ? 1 : 0));
@@ -453,7 +453,7 @@ describe('logand/1: Two coins, both heads', () => {
 
 describe('logor/0: A pickup into the downbeat', () => {
   it('"beats 6, 7 and 0 jump an octave"', async () => {
-    const { r, out, later } = await chain('logor', 0, '||', 'scale', 3.3);
+    const { r, out, later } = await chain('||', 0, '||', 'scale', 3.3);
     expect(out.slice(0, 16)).toEqual([1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1]);
     expect(later.slice(0, 8)).toEqual([74, 62, 62, 62, 62, 62, 74, 74]);
     expect(pitchAt(r.left, r.heard.scale, 6, 0.2)).toBeCloseTo(mtof(74), -1);
@@ -462,7 +462,7 @@ describe('logor/0: A pickup into the downbeat', () => {
 
 describe('logor/1: Two coins, either heads', () => {
   it('"It is 1 when either is heads, so the tone plays about three ticks in four"', async () => {
-    const { c1, c2, out } = await coins('logor', 'logor');
+    const { c1, c2, out } = await coins('||', '||');
     out.forEach((v, i) => expect(v).toBe(c1[i] || c2[i] ? 1 : 0));
     expect(frac(out, 1)).toBeGreaterThan(0.6);
     expect(frac(out, 1)).toBeLessThan(0.88);
@@ -471,7 +471,7 @@ describe('logor/1: Two coins, either heads', () => {
 
 describe('notequals/0: Three beats on, one off', () => {
   it('"Counting 0..3, != 3 gives 1 1 1 0 ... the tone plays three beats and rests on the fourth"', async () => {
-    const { r, out } = await chain('notequals', 0, '!=', '*~ 0.0', 1.7);
+    const { r, out } = await chain('!=', 0, '!=', '*~ 0.0', 1.7);
     expect(out.slice(0, 8)).toEqual([1, 1, 1, 0, 1, 1, 1, 0]);
     const h = r.heard['!='];
     expect(rmsAt(r.left, h, 1, 0.2)).toBeCloseTo(0.2 / Math.SQRT2, 2);
@@ -482,7 +482,7 @@ describe('notequals/0: Three beats on, one off', () => {
 
 describe('notequals/1: Mostly high, sometimes low', () => {
   it('"notequals 0 is 1 four times in five: ... middle C (60) mostly, and the F below (53) when random picks 0"', async () => {
-    const { input, out, later } = await chain('notequals', 1, 'notequals', '+ 53', 8, 'random');
+    const { input, out, later } = await chain('!=', 1, '!=', '+ 53', 8, 'random');
     input.forEach((n, i) => { expect([0, 1, 2, 3, 4]).toContain(n); expect(out[i]).toBe(n !== 0 ? 1 : 0); expect(later[i]).toBe(n !== 0 ? 60 : 53); });
     expect(frac(out, 1)).toBeGreaterThan(0.65);
     expect(frac(out, 1)).toBeLessThan(0.92);

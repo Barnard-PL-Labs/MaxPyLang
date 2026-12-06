@@ -13,7 +13,8 @@ patch JSON is stored with the code, so the page can play an example at once, wit
 loading Python in the browser.
 
 An example fails the build if it raises, places an object maxpylang does not know,
-uses dac~ (silent in the browser; use ezdac~), or makes no patch.
+uses dac~ (silent in the browser; use ezdac~), writes a name Max doesn't load (minus for -,
+see not_in_max), or makes no patch.
 
 It also builds a wheel of this repo's maxpylang into public/py/, which the browser's
 Python installs when someone edits an example, and records its file name in
@@ -74,6 +75,27 @@ def stub_names():
     return names
 
 
+def not_in_max():
+    """Names maxpylang knows but Max doesn't, each with the name Max uses.
+
+    maxpylang names the operators after their reference pages: minus for -, times~ for *~,
+    mc.div~ for mc./~. Its stubs (minus, times_tilde) write those names into the patch, and
+    Max 9 opens such a box as "No such object". dsp_delay is in its alias table but not in
+    Max either. The page never shows these names, and an example that uses one fails.
+    """
+    out = {target: alias for alias, target in aliases().items() if re.fullmatch(r"(mc\.)?[^\w.]+~?", alias)}
+    out["dsp_delay"] = "delay"
+    return out
+
+
+def page_stubs(stubs):
+    """The stubs the page offers: none that writes a name Max doesn't load (minus writes
+    "minus", so - is shown as patch.place("- 12") instead)."""
+    bad = not_in_max()
+    wrong = {py for name, py in stubs.items() if name in bad}
+    return {name: py for name, py in stubs.items() if name not in bad and py not in wrong}
+
+
 STUB_DIGEST = re.compile(r'^class _T_\w+\(MaxObject\):\n    """\n(\S+) - (.+)$', re.M)
 
 
@@ -103,6 +125,8 @@ def known_objects():
     for alias, target in aliases().items():
         if target in known:
             known.setdefault(alias, {**known[target], "aliasOf": target})
+    for name in not_in_max():
+        known.pop(name, None)
     return known
 
 
@@ -234,9 +258,12 @@ def starters(examples, stubs):
     """
     have = {e["object"] for e in examples}
     alias = aliases()
+    # An alias shares its object's starter, except a name like -, whose object's other
+    # name (minus) Max doesn't load: - gets its own.
+    shared = {a for a, target in alias.items() if target not in not_in_max()}
     out, skipped = {}, []
     for name in sorted(known_objects()):
-        if name in alias or name in have or any(alias.get(o) == name for o in have):
+        if name in shared or name in have or any(alias.get(o) == name for o in have):
             continue
         source = starter_source(name, stubs.get(name))
         try:
@@ -284,6 +311,7 @@ def main():
         stub = path.parent.name
         obj = by_stub.get(stub)
         obj = shown_as.get(obj, obj)
+        obj = not_in_max().get(obj, obj)
         rel = path.relative_to(SITE)
         if obj is None:
             errors.append(f"{rel}: folder '{stub}' is not a name in maxpylang.objects")
@@ -301,6 +329,8 @@ def main():
         names = box_names(patch)
         for problem in unknown:
             errors.append(f"{rel}: {problem}")
+        for name in sorted(set(names) & not_in_max().keys()):
+            errors.append(f"{rel}: places {name}, which Max doesn't load; write {not_in_max()[name]}")
         if "dac~" in names:
             errors.append(f"{rel}: uses dac~, which is silent in the browser; use ezdac~")
         # Every example has an output: speakers (ezdac~, mc.ezdac~, playlist~, or plugout~,
@@ -349,10 +379,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "examples.json").write_text(json.dumps(examples, indent=1))
     (OUT / "sketches.json").write_text(json.dumps(sketches, indent=1))
-    (OUT / "stubs.json").write_text(json.dumps(stubs, indent=1, sort_keys=True))
+    (OUT / "stubs.json").write_text(json.dumps(page_stubs(stubs), indent=1, sort_keys=True))
     (OUT / "known.json").write_text(json.dumps(known_objects(), indent=1, sort_keys=True))
     (OUT / "digests.json").write_text(json.dumps(digests(), indent=1, sort_keys=True))
-    starter, skipped = starters(examples, stubs)
+    starter, skipped = starters(examples, page_stubs(stubs))
     (OUT / "starters.json").write_text(json.dumps(starter, separators=(",", ":"), sort_keys=True))
     print(f"{len(starter)} starters for objects with no example" + (f"; {len(skipped)} left out: {' '.join(skipped)}" if skipped else ""))
     # playlist~ in the browser fetches its sounds from <site>/samples/ (web's drum kit).

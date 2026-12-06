@@ -1,5 +1,5 @@
 """Brighter at the end of the phrase
-greaterthan is the long name of >. Counting 0..15, greaterthan 11 is 1 for the last four steps, which opens lores~ from 300 to 2300 Hz: the buzzy sawtooth turns bright, then dark again.
+Counting 0..15, > 11 is 1 for the last four steps, which opens lores~ from 300 to 2300 Hz: the buzzy sawtooth turns bright, then dark again.
 """
 import maxpylang as mp
 from maxpylang.objects import counter, ezdac_tilde, lores_tilde, metro, saw_tilde
@@ -7,7 +7,7 @@ from maxpylang.objects import counter, ezdac_tilde, lores_tilde, metro, saw_tild
 patch = mp.MaxPatch()
 clock = patch.place(metro(150, active=1))[0]
 step = patch.place(counter(0, 15))[0]
-late = patch.place("greaterthan 11")[0]
+late = patch.place("> 11")[0]
 open_ = patch.place("* 2000")[0]
 cutoff = patch.place("+ 300")[0]
 saw = patch.place(saw_tilde(110))[0]

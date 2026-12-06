@@ -1,5 +1,5 @@
 """One bit, a slower beat
-bitand is the long name of &. bitand 4 keeps only the 4s bit of the count, which is off for 0..3 and on for 4..7: four notes on C, then four on the E above, over and over.
+& 4 keeps only the 4s bit of the count, which is off for 0..3 and on for 4..7: four notes on C, then four on the E above, over and over.
 """
 import maxpylang as mp
 from maxpylang.objects import counter, cycle_tilde, ezdac_tilde, metro, mtof
@@ -7,7 +7,7 @@ from maxpylang.objects import counter, cycle_tilde, ezdac_tilde, metro, mtof
 patch = mp.MaxPatch()
 clock = patch.place(metro(150, active=1))[0]
 step = patch.place(counter(0, 15))[0]
-bit = patch.place("bitand 4")[0]
+bit = patch.place("& 4")[0]
 note = patch.place("+ 60")[0]
 hz = patch.place(mtof)[0]
 osc = patch.place(cycle_tilde)[0]

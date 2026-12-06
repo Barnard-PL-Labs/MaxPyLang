@@ -407,7 +407,7 @@ describe('mc.deltaclip~/0: Slowing the jumps', () => {
 
 describe('mc.div~/0: Divide every channel', () => {
   it('"440 and 660, divided by 2 play 220 and 330 Hz. Type 4 in the number box and both drop another octave"', async () => {
-    const r = await runX('mc.div~', 0, { seconds: 1.4, sends: [{ t: 0.7, box: 'number', msg: [4] }] });
+    const r = await runX('mc./~', 0, { seconds: 1.4, sends: [{ t: 0.7, box: 'number', msg: [4] }] });
     expect(zcFreq(r.left, 0.1, 0.65)).toBeCloseTo(220, 0);
     expect(zcFreq(r.left, 0.8, 1.35)).toBeCloseTo(110, 0);
   });
@@ -614,7 +614,7 @@ describe('mc.pink~/0: Soft stereo rain', () => {
 
 describe('mc.plus~/0: Vibrato on every channel', () => {
   it('"scaled to ±15 and then raised to 330, so each ... tone wavers around 330 Hz" (4 Hz)', async () => {
-    const r = await runX('mc.plus~', 0, { seconds: 1.2 });
+    const r = await runX('mc.+~', 0, { seconds: 1.2 });
     // frequency in 20 ms windows: 330 ± 15, one swing every 0.25 s
     const f: number[] = [];
     for (let t = 0.1; t < 1.1; t += 0.005) f.push(zcFreq(r.left, t, t + 0.02));
@@ -648,7 +648,7 @@ describe('mc.rdiv~/0: From period to pitch', () => {
   // rdiv~ in the engine is a 1/x WaveShaper curve over -1..1; near x = 0.005 its linear
   // interpolation between table points is coarse.
   it.fails('BUG: "1 divided by periods of 0.005 ... gives 200 Hz": engine rdiv~ (WaveShaper table) gives ~202 Hz', async () => {
-    const r = await runX('mc.rdiv~', 0, { seconds: 1 });
+    const r = await runX('mc.!/~', 0, { seconds: 1 });
     console.log('EVIDENCE mc.rdiv~ frequency', zcFreq(r.left, 0.1, 0.9));
     expect(zcFreq(r.left, 0.1, 0.9)).toBeCloseTo(200, 0);
   });
@@ -683,7 +683,7 @@ describe('mc.reson~/0: Noise that rings at two pitches', () => {
 
 describe('mc.rminus~/0: Plucks from ramps', () => {
   it('"1 minus a rising 0..1 ramp is a falling one, so two tones pluck, twice a second on the left"', async () => {
-    const r = await runX('mc.rminus~', 0, { seconds: 1.2 });
+    const r = await runX('mc.!-~', 0, { seconds: 1.2 });
     expect(env(r.left, 0.1, 0.2)).toBeCloseTo(0.8, 1);
     expect(env(r.left, 0.4, 0.2)).toBeCloseTo(0.2, 1);
     expect(env(r.left, 0.6, 0.2)).toBeCloseTo(0.8, 1);
@@ -888,7 +888,7 @@ describe('mc.thresh~/0: Rhythms from slow waves', () => {
 
 describe('mc.times~/0: Turning every channel down at once', () => {
   it('"two sines, 220 Hz on the left ... both turned down to 0.2"', async () => {
-    const r = await runX('mc.times~', 0, { seconds: 1 });
+    const r = await runX('mc.*~', 0, { seconds: 1 });
     expect(zcFreq(r.left, 0.1, 0.9)).toBeCloseTo(220, 0);
     expect(peak(r.left, 0.1, 0.9)).toBeCloseTo(0.2, 3);
   });
