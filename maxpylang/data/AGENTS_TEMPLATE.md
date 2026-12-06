@@ -113,7 +113,8 @@ Two things Max accepts as typed and then does not do, which `save()` also warns 
 
 - **An envelope for `line~` is one message.** A comma in a message box ends a message, so
   `1 40, 0 160` sends two ramps at once and the second replaces the first: no attack. Write
-  `0, 1 40 0 160`: a jump to 0, then pairs of a value and the time to reach it.
+  `0, 1 40 0 160`: a jump to 0, then pairs of a value and the time to reach it. A jump is a
+  number alone: `1 0, 0 300` is two ramps and never rises, `1, 0 300` jumps and falls.
 - **`jit.expr` reads `@expr`, and calls its inputs `in[0]`, `in[1]`.** Write
   `jit.expr @expr in[0]*0.5`, with one expression for each plane. `in1` and `out1` are
   jit.gen's names, and an expression typed without `@expr` is read as plane count and type.

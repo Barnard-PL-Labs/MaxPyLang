@@ -29,9 +29,16 @@ def kinds(texts, cords, find=text_problems):
 
 # ── envelope message ────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("message", ["1 40, 0 160", "0.25 10, 0.0 180", "0, 1 50, 0 50 50", "1 5 0, 0 5 120"])
+@pytest.mark.parametrize("message", ["1 40, 0 160", "0.25 10, 0.0 180", "0, 1 50, 0 50 50", "1 5 0, 0 5 120",
+                                     "1 0, 0 300",      # a time of 0 is a ramp too: never rises in Max
+                                     "0 0, 1 40"])
 def test_a_ramp_cut_short_by_the_next_message(message):
     assert kinds([f"message {message}", "line~", "*~"], [(1, 0, 2, 0), (2, 0, 3, 1)]) == ["envelope message"]
+
+
+def test_a_zero_time_jump_is_told_to_send_the_number_alone():
+    found = text_problems(build(["message 1 0, 0 300", "line~"], [(1, 0, 2, 0)]))
+    assert len(found) == 1 and "`1, 0 300`" in found[0].message and "time of 0" in found[0].message
 
 
 @pytest.mark.parametrize("message", [
@@ -39,7 +46,6 @@ def test_a_ramp_cut_short_by_the_next_message(message):
     "1 40 0 160",
     "0, 1 40",            # a jump and a ramp
     "1, 0 200",           # jump to 1, fall to 0: a pluck
-    "0 0, 1 40",          # a ramp of no time is a jump
     "1 40",
     "$1 40, 0 160",       # filled in later: not judged
     "set 1, 0 100",

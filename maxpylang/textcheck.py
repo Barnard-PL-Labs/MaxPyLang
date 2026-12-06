@@ -7,7 +7,8 @@ accepts without a word and then does something other than what it reads like.
     envelope message  a message box that sends an envelope to line~ or curve~ as two
                       messages: `1 40, 0 160`. A comma ends a message, so the ramp to 1 is
                       sent and the ramp to 0 replaces it at once: the envelope never rises.
-                      One message holds the whole envelope: `0, 1 40 0 160`.
+                      One message holds the whole envelope: `0, 1 40 0 160`. A time of 0
+                      is a ramp too, so `1 0, 0 300` never rises either: `1, 0 300` does.
     expression        a jit.expr whose expression is not one it can read: typed as plain
                       arguments, which jit.expr takes as plane count, type and size, or
                       written with `in1` and `out1`, which are jit.gen's names. jit.expr
@@ -72,8 +73,10 @@ def _cut_ramp(text):
     parts = [part.split() for part in text.split(",")]
     if len(parts) < 2 or not all(part and all(_NUMBER.match(word) for word in part) for part in parts):
         return None
+    # a pair with a time of 0 is a ramp too: line~ starts it at the next signal vector, and the
+    # next message replaces it first. Only a single number jumps at once.
     for part in parts[:-1]:
-        if len(part) >= 2 and float(part[1]) > 0:
+        if len(part) >= 2:
             return parts
     return None
 
@@ -103,16 +106,24 @@ def text_problems(patcher):
                     if text in cut:   # one report for a message box repeated in every voice
                         cut[text].nodes.append(source)
                         continue
-                    if all(len(part) <= 2 for part in parts):
+                    if all(len(part) <= 2 for part in parts) and len(parts[0]) == 2 and float(parts[0][1]) == 0:
+                        # `1 0, 0 300`: the jump is meant, so send it alone, then the rest as one message
+                        rest = " ".join(word for part in parts[1:] for word in (part if len(part) > 1 else part + ["0"]))
+                        fix = f"`{parts[0][0]}, {rest}`"
+                    elif all(len(part) <= 2 for part in parts):
                         steps = " ".join(word for part in parts for word in (part if len(part) > 1 else part + ["0"]))
                         fix = f"`{steps}`" if parts[0][0] == "0" or len(parts[0]) == 1 else f"`0, {steps}`"
                     else:
                         fix = "`0, 1 40 0 160`: pairs of a value and the time to reach it"
+                    zero = any(len(part) >= 2 and float(part[1]) == 0 for part in parts[:-1])
                     cut[text] = Problem(
                         "envelope message",
                         f"message `{text}` ({source}) sends {label} {len(parts)} messages at once, since a "
                         f"comma ends a message. Each ramp replaces the one before it, so only the last is "
-                        f"heard and the envelope never rises. Put every step in one message: {fix}.",
+                        f"heard and the envelope never rises."
+                        + (" A time of 0 is still a ramp, replaced like the others; a jump is a number alone."
+                           if zero else "")
+                        + f" Put every step in one message: {fix}.",
                         [source, box_id])
                     problems.append(cut[text])
 
