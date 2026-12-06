@@ -15,6 +15,10 @@ missing is the thing that sets it going.
                          there it sends on its own.
                        - metro, qmetro, tempo and clocker tick only once they are switched
                          on. `@active 1` or `@autostart 1` in the box counts as on.
+                       - jit.grab digitizes nothing until it is sent `open` or a nonzero
+                         number, bangs or no bangs, and with a jit.world in the patch too.
+                         Reported when every message into its left inlet is known and none
+                         is `open` or a number.
                        - jit.world draws nothing until it is enabled: `@enable 1`, or a
                          toggle into its left inlet. A bang draws one frame, so a world
                          whose left inlet gets only bangs or other messages is not enabled.
@@ -73,7 +77,7 @@ _OWN_OUTPUT = re.compile(r"@(output_texture|automatic)\s+(?!0\b)\S")
 
 # sends only when it gets a bang: what to say is missing
 _ON_A_BANG = {
-    "jit.grab": "a frame from the camera",
+    "jit.grab": "a frame from the camera",   # and only once it is sent `open`
     "jit.movie": "a frame of the movie",
     "jit.catch~": "the audio it has caught",
     "jit.noise": "a matrix",
@@ -361,6 +365,19 @@ def start_problems(patcher, folders=()):
                         f"box `{loads} picture.png, bang` does both in order.",
                         [box_id]))
 
+            # the camera has to be opened before anything else it is sent does something
+            if name == "jit.grab" and box_id in out_of and (left or has_world):
+                arriving = [_sent(boxes, into, source, outlet) for source, outlet in left]
+                # a number opens or closes it too, so a toggle straight into it is an open
+                if all(arriving) and not any(selector in ("open", "int", "float")
+                                             for sent in arriving for selector, _ in sent):
+                    problems.append(Problem(
+                        "never starts",
+                        f"{label} is never sent `open`, so it never digitizes: a jit.grab does nothing with "
+                        f"the camera until it is opened, whatever else it gets. Connect a message box `open` "
+                        f"with a loadbang into it to its left inlet, or a toggle.",
+                        [box_id]))
+
             if left or box_id not in out_of and name != "jit.world":
                 continue
             if (name in _ON_A_BANG and not _OWN_OUTPUT.search(text)
@@ -369,7 +386,8 @@ def start_problems(patcher, folders=()):
                     "never starts",
                     f"{label} sends {_ON_A_BANG[name]} only when it gets a bang, and nothing is connected "
                     f"to its left inlet, so it never sends. Connect a `qmetro 33 @active 1` or a metro "
-                    f"with a toggle to its left inlet.",
+                    f"with a toggle to its left inlet"
+                    f"{', and a message box `open` with a loadbang into it' if name == 'jit.grab' else ''}.",
                     [box_id]))
             elif name in _CLOCKS and not (name in _ON_BY_ATTRIBUTE and _ON.search(text)):
                 by_attribute = ", or add `@active 1` to the box" if name in _ON_BY_ATTRIBUTE else ""

@@ -125,6 +125,8 @@ Every cord in such a patch is legal, and it still does nothing:
   `jit.movie`, `jit.catch~`, `jit.noise` and `transport` send nothing on their own. Connect
   a `qmetro 33 @active 1` to the left inlet. A toggle into `transport` starts the clock, but
   it still reports its tempo and position only on a bang.
+- **A camera that is never opened.** `jit.grab` digitizes nothing until it gets `open`, bangs
+  or no bangs. Connect a `loadbang` into a message box `open`, and that into its left inlet.
 - **A clock that is never switched on.** `metro`, `qmetro`, `tempo` and `clocker` need a
   toggle or `loadmess 1` in the left inlet. `metro`, `qmetro` and `clocker` also start with
   `@active 1` in the box. `tempo` has no such attribute.
