@@ -48,6 +48,16 @@ def kinds(patch, folders=()):
     (("buffer~ snd", "groove~ snd", "ezdac~"), [(2, 0, 3, 0)], "speed is 0"),
     (("flonum", "groove~ snd", "ezdac~"), [(1, 0, 2, 0), (2, 0, 3, 0)], "not how fast"),
     (("waveform~",), [], "never told which buffer~"),
+    # banged and never opened
+    (("qmetro 33 @active 1", "jit.grab", "jit.pwindow"), [(1, 0, 2, 0), (2, 0, 3, 0)], "never sent `open`"),
+    (("toggle", "qmetro 33", "jit.grab", "jit.pwindow"), [(1, 0, 2, 0), (2, 0, 3, 0), (3, 0, 4, 0)],
+     "never sent `open`"),
+    (("message vdevice 0", "qmetro 33 @active 1", "jit.grab", "jit.pwindow"),
+     [(1, 0, 3, 0), (2, 0, 3, 0), (3, 0, 4, 0)], "never sent `open`"),
+    # a jit.world makes it send on its own, and it still has to be opened
+    (("jit.world @enable 1", "jit.grab", "jit.gl.videoplane"), [(2, 0, 3, 0)], "never sent `open`"),
+    # a jit.world may bang it from the patch this one is loaded into, but nothing can open it
+    (("jit.grab", "outlet"), [(1, 0, 2, 0)], "never sent `open`"),
     (("message buftime", "waveform~"), [(1, 0, 2, 0)], "never told which buffer~"),
 ])
 def test_an_object_that_nothing_starts_is_reported(texts, cords, says):
@@ -58,7 +68,11 @@ def test_an_object_that_nothing_starts_is_reported(texts, cords, says):
 
 @pytest.mark.parametrize("texts, cords", [
     # something reaches the left inlet
-    (("qmetro 33 @active 1", "jit.grab", "jit.pwindow"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+    (("loadbang", "message open", "qmetro 33 @active 1", "jit.grab", "jit.pwindow"),
+     [(1, 0, 2, 0), (2, 0, 4, 0), (3, 0, 4, 0), (4, 0, 5, 0)]),
+    (("loadbang", "message open, bang", "jit.grab", "jit.pwindow"), [(1, 0, 2, 0), (2, 0, 3, 0), (3, 0, 4, 0)]),
+    # a number opens and closes it (Max's own jit.gl.bfg help patch does this with a toggle)
+    (("toggle", "qmetro 33 @active 1", "jit.grab", "jit.pwindow"), [(1, 0, 3, 0), (2, 0, 3, 0), (3, 0, 4, 0)]),
     (("toggle", "metro 100", "counter"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
     # on by an attribute
     (("metro 100 @active 1", "counter"), [(1, 0, 2, 0)]),
@@ -86,8 +100,9 @@ def test_an_object_that_nothing_starts_is_reported(texts, cords, says):
     (("loadmess buffername snd", "waveform~"), [(1, 0, 2, 0)]),
     # a transport also answers a get message
     (("message getclocksources", "transport", "umenu"), [(1, 0, 2, 0), (2, 8, 3, 0)]),
-    # the jit.world may be in the abstraction, or in the patch this one is loaded into
-    (("jit.grab", "outlet"), [(1, 0, 2, 0)]),
+    # what comes through a subpatcher's inlet may be an open
+    (("inlet", "qmetro 33 @active 1", "jit.grab", "jit.pwindow"), [(1, 0, 3, 0), (2, 0, 3, 0), (3, 0, 4, 0)]),
+    (("receive cam", "jit.grab", "jit.pwindow"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
     # tempo has no active attribute, so this one is on only by a cord
     (("toggle", "tempo 120", "counter"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
 ])
