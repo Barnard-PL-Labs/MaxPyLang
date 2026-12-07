@@ -149,7 +149,10 @@ PROBLEMS = (UnknownObjectWarning, ConnectionWarning, GraphWarning)
 # once maxpylang is fixed (the build then fails until the entry goes).
 # - maxpylang/data/graph_roles.json lists number~ as a display but not mc.number~, so a
 #   patch that only shows a value in mc.number~ is reported as having a dead output.
+# - graphcheck.py reads only the name typed in a forward box, so a "send high" message that
+#   points the forward at "high" is not seen, and that receive is reported as unreachable.
 FALSE_ALARMS = {
+    "GraphWarning: receive high (obj-9): nothing in this patch sends to 'high', so nothing ever comes out. It needs a `send high`.",
     "GraphWarning: mc.number~ (obj-5): output never reaches an output, a display, or a side effect.",
 }
 
@@ -404,10 +407,12 @@ def main():
     starter, skipped = starters(examples, page_stubs(stubs))
     (OUT / "starters.json").write_text(json.dumps(starter, separators=(",", ":"), sort_keys=True))
     print(f"{len(starter)} starters for objects with no example" + (f"; {len(skipped)} left out: {' '.join(skipped)}" if skipped else ""))
-    # playlist~ in the browser fetches its sounds from <site>/samples/ (web's drum kit).
+    # playlist~ in the browser fetches its sounds from <site>/samples/ (web's drum kit);
+    # the examples that load a file use the loops in content/samples/fx.
     samples = SITE / "public" / "samples"
     shutil.rmtree(samples, ignore_errors=True)
     shutil.copytree(ROOT / "web" / "public" / "samples", samples)
+    shutil.copytree(SITE / "content" / "samples", samples, dirs_exist_ok=True)
     if "--no-wheel" not in sys.argv:
         (OUT / "wheel.json").write_text(json.dumps({"file": build_wheel()}))
     print(f"{len(examples)} examples for {len({e['object'] for e in examples})} objects -> {OUT.relative_to(ROOT)}")
