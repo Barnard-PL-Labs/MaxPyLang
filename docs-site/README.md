@@ -117,6 +117,13 @@ npm run dev                             # http://localhost:5173
 `build_examples.py` needs a Python with this repo's `maxpylang` installed
 (`pip install -e ..`).
 
+**Checked in Max.** `python scripts/check_in_max.py` (macOS, Max running) opens every example,
+starter and sketch in Max, one at a time, and reads Max's log for errors. It writes
+`content/max_check.json`: the Max version and every name Max answered with "No such object".
+`build_examples.py` leaves those objects out, so the page lists, and counts, only objects that
+load in Max. Last run: Max 9.2.1, 1,082 patches, no errors in any example. Run it again after
+adding examples or updating Max, then `build_examples.py`.
+
 An object with no example yet gets a starter in its place (`src/generated/starters.json`, also
 built by `build_examples.py`): a few lines of maxpylang that place it, with any arguments it
 requires, and the patch they make. Its panel has the same Reference / Code / Patch tabs, and **Run**

@@ -7,6 +7,7 @@ import categoryFile from '../content/categories.json';
 import examples from '../src/generated/examples.json';
 import starters from '../src/generated/starters.json';
 import aliasFile from '../../maxpylang/data/OBJ_INFO/obj_aliases.json';
+import maxCheck from '../content/max_check.json';
 import { categories, findEntry, notInBrowser } from '../src/entries';
 
 
@@ -36,13 +37,16 @@ describe('examples', () => {
   });
 });
 
-// maxpylang calls - "minus", *~ "times~", mc./~ "mc.div~" (its reference-page names), and its
-// stubs write those into the patch; Max opens them as "No such object". So does dsp_delay.
+// maxpylang calls - "minus", *~ "times~", mc./~ "mc.div~" (its reference-page names). Max 9
+// opens the control ones as "No such object" (and dsp_delay); the audio ones load but are the
+// same objects as *~ and the rest. The page uses the symbols only. Names Max 9.2.1 itself
+// reported missing (scripts/check_in_max.py) are in content/max_check.json.
 const notInMax = new Set([
   ...Object.entries(aliasFile as Record<string, string>)
     .filter(([alias]) => /^(mc\.)?[^\w.]+~?$/.test(alias))
     .map(([, name]) => name),
   'dsp_delay',
+  ...maxCheck.no_such_object,
 ]);
 type Patch = { patcher: { boxes: { box: { text?: string } }[] } };
 const boxNames = (p: Patch) => p.patcher.boxes.map((b) => (b.box.text ?? '').split(' ')[0]);

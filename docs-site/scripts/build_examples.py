@@ -76,16 +76,26 @@ def stub_names():
 
 
 def not_in_max():
-    """Names maxpylang knows but Max doesn't, each with the name Max uses.
+    """maxpylang's spelled-out names for the operators, each with the symbol the page uses.
 
-    maxpylang names the operators after their reference pages: minus for -, times~ for *~,
-    mc.div~ for mc./~. Its stubs (minus, times_tilde) write those names into the patch, and
-    Max 9 opens such a box as "No such object". dsp_delay is in its alias table but not in
-    Max either. The page never shows these names, and an example that uses one fails.
+    maxpylang names the operators after their reference pages: minus for -, times~ for *~.
+    Max 9 doesn't load the control ones (minus 12 opens as "No such object"; checked in
+    Max 9.2.1, content/max_check.json), nor dsp_delay. It does load the audio ones (times~),
+    but they are the same objects as *~ and the rest. So the page lists each operator once,
+    by its symbol, never shows these names, and an example that uses one fails.
     """
     out = {target: alias for alias, target in aliases().items() if re.fullmatch(r"(mc\.)?[^\w.]+~?", alias)}
     out["dsp_delay"] = "delay"
     return out
+
+
+def max_has_no():
+    """Objects maxpylang has data for that Max doesn't load: the names Max itself reported as
+    "No such object" when check_in_max.py opened every patch (content/max_check.json). Some
+    were removed from Max (rewire~), some are Windows-only (jit.dx.*) or load only inside
+    Live. The page leaves them out, so its counts are of objects that load in Max."""
+    path = SITE / "content" / "max_check.json"
+    return set(json.loads(path.read_text())["no_such_object"]) if path.exists() else set()
 
 
 def page_stubs(stubs):
@@ -125,7 +135,7 @@ def known_objects():
     for alias, target in aliases().items():
         if target in known:
             known.setdefault(alias, {**known[target], "aliasOf": target})
-    for name in not_in_max():
+    for name in [*not_in_max(), *max_has_no()]:
         known.pop(name, None)
     return known
 
@@ -204,7 +214,16 @@ def parse_docstring(source):
 # Values for the arguments some objects require, so a starter places a working object.
 ARG_VALUES = {"host": "localhost", "port": 7400, "expression": "$i1 + 1", "name": "myname"}
 # Objects whose argument has a grammar of its own.
-OBJECT_ARGS = {"if": ["$i1 > 0 then bang"]}
+# Checked in Max (check_in_max.py): with a made-up word these print an error when loaded.
+OBJECT_ARGS = {
+    "if": ["$i1 > 0 then bang"],
+    "adstatus": ["sr"],             # which setting: sr is the sample rate
+    "filepath": ["search", 1],      # which search path
+    "setclock": ["myclock", "mul"],  # a clock name, then its mode
+    "zl": ["group"],                # the mode: zl.group
+    "serial": ["a"],                # the port letter
+    "windowed-fft~": [512, 512],    # fft size and interval (Max needs 16 or more)
+}
 
 
 def placeholder(arg):

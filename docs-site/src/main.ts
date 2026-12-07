@@ -3,6 +3,7 @@
 //
 // Route: #objects/<name>/<example>, e.g. #objects/cycle~/1.
 
+import maxCheck from '../content/max_check.json';
 import './style.css';
 import { play, stop, playing, onChange, builtWidget, engineForTests, setVolume, getVolume, savedVolume } from './player';
 import { categories, findEntry, sharedBoxes, silentReason, pyArg, type Entry, type Example } from './entries';
@@ -45,7 +46,7 @@ app.innerHTML = `
   </header>
   <main class="layout">
     <section class="list">
-      <p class="intro">${totalObjects().toLocaleString('en-US')} Max objects, grouped by what they do. Click one to see how to use it, then press ▶ to hear it.</p>
+      <p class="intro">${totalObjects().toLocaleString('en-US')} Max objects, grouped by what they do, each checked to load in Max ${maxCheck.max}. ${totalObjects(true).toLocaleString('en-US')} of them also play here: click one, then press ▶ to hear it.</p>
       <input id="search" type="search" placeholder="Search objects (cycle~, filter, metro…)" autocomplete="off" />
       <div id="cats"></div>
     </section>
@@ -66,10 +67,12 @@ const docsTop = app.querySelector('header.top') as HTMLElement;
 const toDocs = (smooth = true) => window.scrollTo({ top: docsTop.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
 const zoomOut = mountLanding(app.querySelector('.stage') as HTMLElement, categories(), totalObjects(), (name) => openCategory(name), () => toDocs());
 
-/** Objects, not names: two names for one object (+~ and plus~) share a box and count once. */
-function totalObjects(): number {
+/** Objects, not names: two names for one object (+~ and plus~) share a box and count once.
+ *  With playable, only those the browser plays. Every listed object loads in Max: the build
+ *  leaves out what Max reported as "No such object" (content/max_check.json). */
+function totalObjects(playable = false): number {
   const { merged } = sharedBoxes();
-  return categories().reduce((n, c) => n + c.entries.filter((e) => !merged.has(e.name)).length, 0);
+  return categories().reduce((n, c) => n + c.entries.filter((e) => !merged.has(e.name) && (!playable || e.playable)).length, 0);
 }
 
 const catsEl = document.getElementById('cats')!;

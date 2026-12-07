@@ -1,0 +1,162 @@
+{
+ "max": "9.2.1",
+ "checked": "2026-12-06",
+ "patches": 1082,
+ "no_such_object": [
+  "bitand",
+  "bitor",
+  "div",
+  "dsp_delay",
+  "equals",
+  "greaterthan",
+  "greaterthaneq",
+  "hostcontrol~",
+  "hostphasor~",
+  "hostsync~",
+  "jit.dx.grab",
+  "jit.dx.videoout",
+  "jit.gl.imageunit",
+  "jit.qt.videoout",
+  "lessthan",
+  "lessthaneq",
+  "logand",
+  "logor",
+  "mc.sash~",
+  "minus",
+  "modulo",
+  "notequals",
+  "plus",
+  "project",
+  "rewire~",
+  "sash~",
+  "shiftleft",
+  "shiftright",
+  "times"
+ ],
+ "errors": {
+  "starter jit.avc": [
+   "jit.avc: not supported on x64",
+   "jit.avc: not supported on x64",
+   "jit.avc: not supported on x64"
+  ],
+  "starter mc.pfft~": [
+   "no patcher myname",
+   "no patcher myname",
+   "no patcher myname",
+   "no patcher myname"
+  ],
+  "starter mc.poly~": [
+   "no patcher myname"
+  ],
+  "starter mcs.poly~": [
+   "no patcher myname"
+  ],
+  "starter mxj": [
+   "Could not load class 'myname'"
+  ],
+  "starter mxj~": [
+   "Could not load class 'myname'"
+  ],
+  "starter pfft~": [
+   "no patcher myname"
+  ],
+  "starter poly~": [
+   "no patcher myname"
+  ],
+  "probe bitand": [
+   "bitand: No such object"
+  ],
+  "probe bitor": [
+   "bitor: No such object"
+  ],
+  "probe div": [
+   "div: No such object"
+  ],
+  "probe dsp_delay": [
+   "dsp_delay: No such object"
+  ],
+  "probe equals": [
+   "equals: No such object"
+  ],
+  "probe greaterthan": [
+   "greaterthan: No such object"
+  ],
+  "probe greaterthaneq": [
+   "greaterthaneq: No such object"
+  ],
+  "probe hostcontrol~": [
+   "hostcontrol~: No such object",
+   "hostcontrol~ is no longer supported",
+   "the last version containing hostcontrol~ is 8.5.x"
+  ],
+  "probe hostphasor~": [
+   "hostphasor~: No such object",
+   "hostphasor~ is no longer supported",
+   "the last version containing hostphasor~ is 8.5.x"
+  ],
+  "probe hostsync~": [
+   "hostsync~: No such object",
+   "hostsync~ is no longer supported",
+   "the last version containing hostsync~ is 8.5.x"
+  ],
+  "probe jit.dx.grab": [
+   "jit.dx.grab: No such object"
+  ],
+  "probe jit.dx.videoout": [
+   "jit.dx.videoout: No such object"
+  ],
+  "probe jit.gl.imageunit": [
+   "jit.gl.imageunit: No such object"
+  ],
+  "probe jit.qt.videoout": [
+   "jit.qt.videoout: No such object"
+  ],
+  "probe lessthan": [
+   "lessthan: No such object"
+  ],
+  "probe lessthaneq": [
+   "lessthaneq: No such object"
+  ],
+  "probe logand": [
+   "logand: No such object"
+  ],
+  "probe logor": [
+   "logor: No such object"
+  ],
+  "probe mc.sash~": [
+   "mc.sash~: No such object"
+  ],
+  "probe minus": [
+   "minus: No such object"
+  ],
+  "probe modulo": [
+   "modulo: No such object"
+  ],
+  "probe notequals": [
+   "notequals: No such object"
+  ],
+  "probe plus": [
+   "plus: No such object"
+  ],
+  "probe project": [
+   "project: No such object"
+  ],
+  "probe rewire~": [
+   "rewire~: No such object",
+   "rewire~ is no longer supported",
+   "the last version containing rewire~ is 8.5.x"
+  ],
+  "probe sash~": [
+   "sash~: No such object"
+  ],
+  "probe shiftleft": [
+   "shiftleft: No such object"
+  ],
+  "probe shiftright": [
+   "shiftright: No such object"
+  ],
+  "probe times": [
+   "times: No such object"
+  ]
+ }
+}
