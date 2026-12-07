@@ -23,11 +23,11 @@ Creating a patch
 
    >>> import maxpylang as mp
    >>> patch = mp.MaxPatch()
-   Patcher: new patch created from template file: empty_template.json
 
-   Loading a patch that contains a button connected to a counter:
+   A patch prints nothing while it is built. Pass ``verbose=True`` to see each step. Loading a patch that contains a
+   button connected to a counter:
 
-   >>> loaded = mp.MaxPatch(load_file="my_patch.maxpat")
+   >>> loaded = mp.MaxPatch(load_file="my_patch.maxpat", verbose=True)
    Patcher: loading patch from existing file: my_patch.maxpat
    Patcher: button added, total objects 1
    Patcher: counter added, total objects 2

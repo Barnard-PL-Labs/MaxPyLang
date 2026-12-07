@@ -24,20 +24,24 @@ installing from source.
 :language: python
 ```
 
-Run it with `python getting_started.py`. It prints what it connected, a `PatchCheck` report
-(see {doc}`checks`) and the objects it loaded back, and writes `hello_world.maxpat`. Open that in
-Max, turn on audio with the speaker (`ezdac~`), and you hear a 440 Hz sine.
+Run it with `python getting_started.py`. It writes `hello_world.maxpat`, prints one line about it
+and lists the objects it loaded back. Open the file in Max, turn on audio with the speaker
+(`ezdac~`), and you hear a 440 Hz sine.
 
 ## What the script prints
 
-maxpylang logs as it works. Each part can be turned off:
+```text
+saved hello_world.maxpat (2 objects, 2 cords, no problems found)
+obj-1 cycle~
+obj-2 ezdac~
+```
 
-| Output                                  | Turn it off with                          |
-|-----------------------------------------|-------------------------------------------|
-| `Patcher: new patch created ...`        | `mp.MaxPatch(verbose=False)`              |
-| `Patcher: connected: ( ... )`           | `patch.connect(..., verbose=False)`       |
-| the `PatchCheck` report                 | `patch.save(..., check=False)`            |
-| `maxpatch saved to ...`                 | `patch.save(..., verbose=False)`          |
+The first line is `patch.save()`. When the {doc}`checks` find a problem, it says so there and raises
+a warning. `patch.save(..., verbose=False)` prints nothing; problems are still warnings. The other
+lines are the script's own `print`.
+
+Building a patch prints nothing. Pass `verbose=True` to `mp.MaxPatch()`, `patch.place()` or
+`patch.connect()` to see each step.
 
 ## The four ideas
 

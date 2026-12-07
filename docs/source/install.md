@@ -38,7 +38,7 @@ cannot follow.
 ## Check the install
 
 ```bash
-python -c "import maxpylang as mp; mp.MaxPatch()"
+python -c "import maxpylang as mp; mp.MaxPatch(verbose=True)"
 ```
 
 This should print `Patcher: new patch created from template file: empty_template.json`.

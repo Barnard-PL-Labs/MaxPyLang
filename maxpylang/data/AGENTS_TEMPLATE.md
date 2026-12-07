@@ -43,14 +43,114 @@ It catches, before anything runs:
 
 A type checker only sees objects placed from `maxpylang.objects` and connections written as
 tuples. Running the script checks audio into a message-only inlet for every connection,
-whatever its form: each one raises a `ConnectionWarning` at the line that made it, and
-`save()` ends with a `PatchCheck: cords` line counting them. The cord is still saved, so fix
-every warning before using the patch.
+whatever its form: each one raises a `ConnectionWarning` at the line that made it. The cord
+is still saved, so fix every warning before using the patch.
+
+A script prints nothing while it builds the patch. Problems are warnings, printed (to stderr)
+when they happen, at the line that caused them. `save()` then prints one line counting them:
+
+```
+saved hello_world.maxpat (2 objects, 1 cord, no problems found)
+saved feedback.maxpat (4 objects, 4 cords, 1 problem, see warning above)
+```
+
+Anything other than `no problems found` means there is a warning to fix. When output is
+piped, the warnings can appear before lines printed earlier, so read the whole output, not
+only its end. For the full per-check report, call `patch.check()`.
+
+`save()` also checks the messages on the cords, and raises a `MessageWarning` for each:
+
+- **A message the object has no method for**, e.g. a message box `reset` into a `counter`
+  (it takes `bang`, a number, `set`, `goto`, `min`, `max`...). Max would print
+  `counter: doesn't understand 'reset'` and do nothing. Send a message the object takes.
+- **An object that answers before its right inlet has the new value.** An object like `+`
+  answers when its left inlet gets a value, using what its right inlet last got. When one
+  outlet feeds both, Max sends to the box placed further right first, so the layout decides
+  the result. Do not rely on positions: use a `trigger`, whose outlets fire right to left.
+
+  ```python
+  import maxpylang as mp
+
+  patch = mp.MaxPatch()
+  num = patch.place("number")[0]
+  order = patch.place("t f f")[0]              # right outlet fires first
+  double = patch.place("* 2")[0]
+  add = patch.place("+")[0]
+  out = patch.place("print")[0]
+  patch.connect((num.outs[0], order.ins[0]),
+                (order.outs[1], double.ins[0]),   # first: set the right inlet of +
+                (double.outs[0], add.ins[1]),
+                (order.outs[0], add.ins[0]),      # then: the left inlet makes it answer
+                (add.outs[0], out.ins[0]))
+  patch.save("ordered")
+  ```
+- **An object fed only on its right inlets**, e.g. a `+` with a cord into its right inlet
+  and none into its left. Only the left inlet makes it answer, so it never sends anything.
+- **A float cut down to a whole number.** An operator works in whole numbers or in floats
+  by its argument, whatever it is sent: `* 100` and `*` drop the fraction, `* 100.` keeps
+  it. So `live.dial`'s 0 to 1 outlet into `* 100` gives 0 or 100 and nothing between. Write
+  the argument with a decimal point (`* 100.`, `/ 127.`, `> 0.`) whenever floats arrive.
+  `scale 0 127 0 1` has the same trap: with four whole-number arguments it sends whole
+  numbers only. Write `scale 0 127 0. 1.`.
+
+`save()` knows what a MIDI input sends (`notein`, `ctlin`, `bendin`, `touchin` and `kslider`
+send 0 to 127, `xbendin` 0 to 16383) and raises a `MessageWarning` when that range does not
+suit where it goes:
+
+- **A velocity straight into `adsr~`.** `adsr~` takes the number that triggers it as the
+  envelope's amplitude, so a velocity of 100 is 100 times full scale. Put `/ 127.` between.
+- **`bendin` scaled as 14 bits.** `bendin` sends 0 to 127 with 64 in the middle. Use
+  `scale 0 127 -2. 2.`, or `xbendin` for 0 to 16383.
+- **`gate` with its cords swapped.** The left inlet opens and closes the gate (0 closes it)
+  and the right inlet takes what passes through. A pitch into the left and a 0/1 flag into
+  the right is the wrong way round.
+- **`live.tab` straight into `selector~`.** A tab or menu counts its items from 0, while
+  `selector~`, `gate` and `switch` count from 1 and take 0 as "off". Put `+ 1` between.
+- **A number out of an inlet's range**, such as a velocity into a resonance inlet that
+  takes 0 to 1.
+
+Two things Max accepts as typed and then does not do, which `save()` also warns about:
+
+- **An envelope for `line~` is one message.** A comma in a message box ends a message, so
+  `1 40, 0 160` sends two ramps at once and the second replaces the first: no attack. Write
+  `0, 1 40 0 160`: a jump to 0, then pairs of a value and the time to reach it.
+- **`jit.expr` reads `@expr`, and calls its inputs `in[0]`, `in[1]`.** Write
+  `jit.expr @expr in[0]*0.5`, with one expression for each plane. `in1` and `out1` are
+  jit.gen's names, and an expression typed without `@expr` is read as plane count and type.
+
+`save()` also checks that the patch starts, and raises a `GraphWarning` for each of these.
+Every cord in such a patch is legal, and it still does nothing:
+
+- **An object that only sends when it gets a bang, with no bang coming.** `jit.grab`,
+  `jit.movie`, `jit.catch~`, `jit.noise` and `transport` send nothing on their own. Connect
+  a `qmetro 33 @active 1` to the left inlet. A toggle into `transport` starts the clock, but
+  it still reports its tempo and position only on a bang.
+- **A camera that is never opened.** `jit.grab` digitizes nothing until it gets `open`, bangs
+  or no bangs. Connect a `loadbang` into a message box `open`, and that into its left inlet.
+- **A clock that is never switched on.** `metro`, `qmetro`, `tempo` and `clocker` need a
+  toggle or `loadmess 1` in the left inlet. `metro`, `qmetro` and `clocker` also start with
+  `@active 1` in the box. `tempo` has no such attribute.
+- **A `jit.world` that is never enabled.** Write `jit.world @enable 1`. A `loadbang` into it
+  draws one frame and stops.
+- **A picture that is loaded and never sent.** `importmovie` loads a file into a `jit.matrix`
+  and sends nothing. Follow it with a bang: a message box `importmovie picture.png, bang`.
+- **A `groove~` with no speed.** `groove~` plays at the speed of the audio signal in its left
+  inlet. Connect `sig~ 1.` there. A number there sets where it plays from, not how fast.
+  `set` takes a buffer name, so `set 0` does not rewind: send `0` alone.
+- **A `waveform~` with no buffer.** Write `waveform~ @buffername mybuffer`.
+- **A `poly~` whose voices all get the same note.** A plain list into `poly~` goes to every
+  voice. Use `prepend note` to give it to one free voice, and `thispoly~` in the voice to
+  mark it busy. The list arrives whole at the voice's `in 1`: `unpack` it there. It is not
+  split across `in 1`, `in 2`.
+- **`inlet` or `outlet` in a file that a `poly~` or `pfft~` loads.** In a `poly~` only `in`,
+  `in~`, `out` and `out~` make inlets and outlets. In a `pfft~` audio comes in and out
+  through `fftin~` and `fftout~`, and messages through `in` and `out`.
 
 A check says nothing about what it does not know. When some of the patch could not be judged,
-`save()` lists it: `not checked:` names the unknown objects and abstractions behind cords the
-cord check skipped, and `not seen into:` names the objects the whole-patch check treats as
-able to do anything (subpatchers, abstractions, `js`, unknown objects). No warning on those
+the `save()` line ends with how many objects were not checked, e.g. `1 object not checked`, and
+`patch.check()` names them: `not checked:` names the unknown objects and abstractions behind
+cords the cord check skipped, and `not seen into:` names the objects the whole-patch check
+treats as able to do anything (subpatchers, abstractions, `js`, unknown objects). No warning on those
 parts does not mean they work. `patch.get_coverage()` returns the same numbers as a dict, and
 also names the known objects whose cords were skipped because maxpylang has no type data for
 them.
@@ -60,7 +160,7 @@ them.
 ### MaxPatch
 
 ```python
-patch = mp.MaxPatch(template=None, load_file=None, reorder=True, verbose=True)
+patch = mp.MaxPatch(template=None, load_file=None, reorder=True, verbose=False)
 ```
 
 - `template` — path to a `.maxpat` template file
@@ -75,7 +175,7 @@ patch.place(*objs, num_objs=1, spacing_type="grid", spacing=[80,80],
 Places objects in the patch. Always returns a **list** — use `[0]` for a single object.
 
 ```python
-patch.connect(*connections, verbose=True)
+patch.connect(*connections, verbose=False)
 ```
 Each connection is an `(outlet, inlet)` tuple: `patch.connect((obj1.outs[0], obj2.ins[0]))`.
 
@@ -107,7 +207,12 @@ obj = mp.MaxObject("metro 500 @active 1")   # with attributes
 ```python
 obj.edit(text_add="append", text=None, **extra_attribs)  # modify object
 obj.move(x, y)                                           # reposition
+obj.parameter(name, lo, hi, initial=..., unit=...)       # a Live parameter's name and range
 ```
+
+`edit()` and `place()` raise an `AttributeWarning` for an attribute the object does not have,
+and leave it out. Every box takes the common ones: `presentation`, `presentation_rect`,
+`hidden`, `varname`, `annotation`, `hint`, `background`.
 
 ### Connections
 
@@ -213,6 +318,11 @@ patch.place(metro(500, active=1))[0]                 # "metro 500 @active 1"
 patch.place(jit_movie(moviefile="crashtest.mov"))[0] # "jit.movie @moviefile crashtest.mov"
 ```
 
+On a UI object (a `slider`, a `flonum`, a `waveform~`) an attribute in the text also sets the
+property of the box that Max reads: `patch.place("slider @size 1000")` saves `"size": 1000.0`,
+as `mp.MaxObject("slider", size=1000.)` does. An attribute maxpylang does not know raises an
+`AttributeWarning` and is kept in the text as written.
+
 ### Loading and modifying existing patches
 
 ```python
@@ -250,11 +360,13 @@ synth = mp.MaxObject("my_synth")
 - Object names are **case-sensitive** and must match Max names exactly
 - Coordinates are floats
 - `save()` auto-appends `.maxpat`
-- `verbose=False` suppresses console output
+- `save()` prints one summary line; `save(verbose=False)` prints nothing. `verbose=True` on `MaxPatch()`, `place()` or `connect()` prints each step. Warnings print either way
 - Inlet/outlet indices are **0-based**
 - **Typos raise `UnknownObjectWarning`** — if you see this warning, fix the object name immediately. The object will have 0 inlets/outlets and won't work. Use `obj.notknown()` to check programmatically.
-- **Audio into a message-only inlet raises `ConnectionWarning`**, e.g. `cycle~` straight into a `flonum` or `metro`. Max keeps such a cord but it does not work. Fix every one, usually by putting `snapshot~` (audio to numbers) or `jit.catch~` (audio to Jitter) in between. `save()` ends with a `PatchCheck: cords` line counting them.
+- **Audio into a message-only inlet raises `ConnectionWarning`**, e.g. `cycle~` straight into a `flonum` or `metro`. Max keeps such a cord but it does not work. Fix every one, usually by putting `snapshot~` (audio to numbers) or `jit.catch~` (audio to Jitter) in between. The `save()` line counts them among its problems.
 - **`save()` raises a `GraphWarning` for problems in the shape of the patch**: a hot loop (a message cycle through hot inlets, which loops without end), audio feedback with no delay (put `tapin~`/`tapout~` in the loop), and objects whose output never reaches an output, display or side effect. Fix every hot loop and feedback loop. A dead output is usually a missing connection, so check each one and connect it or remove the object; leave it only if the object is meant to work with nothing after it.
+- **A `tapin~` outlet carries a tap link, not audio.** It goes to a `tapout~` and nowhere else; take the delayed audio from the `tapout~`. Connecting it to anything else raises `ConnectionWarning`, and a `tapout~` with no `tapin~` raises `GraphWarning` at save.
+- **Names must have both ends in the patch.** `save()` raises a `GraphWarning` for a `receive` or `receive~` whose name nothing sends to, and for a `groove~`, `play~`, `index~`, `wave~`... whose `buffer~` does not exist. Max accepts these silently and the object outputs nothing, so the cause is almost always a typo: make the two names match exactly.
 
 ## Patch Layout
 
@@ -342,6 +454,51 @@ plugin~ → [processing] → clip~ -1. 1. → plugout~
 ```
 midiin → midiparse → [processing] → midiformat → midiout
 ```
+
+### Parameters
+
+A `live.dial`, `live.slider` or `live.numbox` runs 0 to 127 until it is told otherwise.
+Give every one a name and a range with `parameter()`, right after placing it:
+
+```python
+plug_in = patch.place(plugin_tilde)[0]
+filt = patch.place("svf~ 1000. 0.5")[0]
+limit = patch.place("clip~ -1. 1.")[0]
+plug_out = patch.place(plugout_tilde)[0]
+
+cutoff = patch.place(live_dial)[0]
+cutoff.parameter("Cutoff", 40, 11000, initial=1000, unit="hertz", exponent=3)
+reso = patch.place(live_dial)[0]
+reso.parameter("Resonance", 0, 1, initial=0.5)
+
+patch.connect((plug_in.outs[0], filt.ins[0]),
+              (cutoff.outs[0], filt.ins[1]), (reso.outs[0], filt.ins[2]),
+              (filt.outs[0], limit.ins[0]),
+              (limit.outs[0], plug_out.ins[0]), (limit.outs[0], plug_out.ins[1]))
+patch.save("my_filter.amxd", device_type="audio_effect")
+```
+
+- `name` is what Live shows and automates by. It must be the only parameter of that name.
+- `unit` is one of `"hertz"`, `"decibel"`, `"time"` (ms), `"percent"`, `"pan"`, `"semitones"`,
+  `"midi"`, `"int"`, `"float"`. `exponent=3` gives a frequency dial more travel at the low end.
+- `integer=True` for whole numbers. `options=["Low", "Band", "High"]` in place of a range for
+  a `live.tab` or `live.menu`.
+- A wrong call raises: an empty range, a start value outside it, an unknown unit, or an
+  object that cannot be a parameter.
+
+### What `save()` checks in a device
+
+Each of these raises a `DeviceWarning` (a kind of `GraphWarning`). Fix every one.
+
+- **The device lacks what its type needs**: an audio effect with no `plugin~`, an instrument
+  or MIDI effect with no MIDI input, no `plugout~`, a MIDI effect with no MIDI output.
+- **Nothing limits the level reaching `plugout~`**: a gain above 1, two signals added, a
+  filter or a feedback loop, with no `clip~ -1. 1.` after it.
+- **Two parameters share a name.**
+- **A parameter has no cords**, so it shows in Live and controls nothing.
+- **A parameter's range does not fit the inlet it reaches**, e.g. a dial that runs 0 to 127
+  wired straight into `svf~`'s resonance, which takes 0 to 1. Set the range with
+  `parameter()`, or put a `scale` between them.
 
 ### M4L Key Rules
 

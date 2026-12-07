@@ -5,6 +5,7 @@ the type data. Skipped where Max is not installed, as in CI. Set MAXPYLANG_C74 t
 install's Contents/Resources/C74 folder to use it.
 """
 
+import collections
 import json
 import os
 from pathlib import Path
@@ -79,7 +80,8 @@ def survey_corpus():
             if src is None or dst is None:
                 continue
             saved = src.get("outlettype") if box_name(src) in _KNOWN else None
-            outcome = judge(outlet_rate(box_name(src), out_i, saved), rate_of(box_name(dst), "ins", in_i))
+            outcome = judge(outlet_rate(box_name(src), out_i, saved, "patcher" in src),
+                            rate_of(box_name(dst), "ins", in_i))
             counts[outcome] += 1
             if outcome == "problem":
                 problems.append(f"{path.relative_to(C74)}: {src.get('text') or box_name(src)} outlet {out_i}"
@@ -98,22 +100,35 @@ def survey():
     return survey_corpus()
 
 
+# The one mistake of this kind Max ships. LiveUI.Map's first outlet is fed by a `+~`, and
+# liveui.multimap packs eight of them with `pak i i i i i i i i`: audio into an inlet that
+# takes numbers. It surfaced once a subpatcher's saved outlet types were read.
+_SHIPPED_MISTAKE = "bpatcher outlet 0 -> pak i i i i i i i i inlet"
+
+
 def test_no_shipped_cord_is_flagged(survey):
     counts, problems, _ = survey
+    real = [p for p in problems if _SHIPPED_MISTAKE in p]
+    assert len(real) == 16 and {p.split(":")[0].rsplit("/", 1)[-1] for p in real} == {
+        "Multi-Mapping.maxpat", "liveui.multimap.maxpat"}
+    problems = [p for p in problems if p not in real]
     total = counts["ok"] + counts["problem"] + counts["unknown"]
     print(f"\n{counts['files']} files, {total} cords: {counts['ok']} checked ok, "
-          f"{counts['problem']} flagged, {counts['unknown']} not checked")
+          f"{len(problems)} flagged falsely, {len(real)} flagged rightly, {counts['unknown']} not checked")
     assert total > 100_000, "the corpus looks incomplete"
     assert problems == [], f"{len(problems)} false alarms, e.g.\n" + "\n".join(problems[:20])
 
 
 def test_most_shipped_cords_are_checked(survey):
     """A cord that is not checked can hide a mistake. This was 27,000 of 140,082 before an
-    open outlet was read from the box's own outlet types; it is 24,663 now, nearly all of
-    them on patchers, bpatchers, inlets, abstractions and objects not in the database."""
+    open outlet was read from the box's own outlet types, and 24,658 after. It is 17,445 now
+    that a subpatcher's outlets and an inlet object are read from the types Max saved on
+    them, and that an inlet with no documented type is read from the rest of its reference
+    page. What is left is mostly inlet objects Max saved no type for, objects not in the
+    database, and bpatchers kept in another file."""
     counts, _, _ = survey
     total = counts["ok"] + counts["problem"] + counts["unknown"]
-    assert counts["unknown"] <= 0.18 * total, f"{counts['unknown']} of {total} shipped cords not checked"
+    assert counts["unknown"] <= 0.13 * total, f"{counts['unknown']} of {total} shipped cords not checked"
 
 
 def test_no_outlet_the_data_calls_audio_is_saved_as_a_message(survey):
@@ -124,7 +139,7 @@ def test_no_outlet_the_data_calls_audio_is_saved_as_a_message(survey):
 def survey_graphs():
     """Graph problems over every shipped patcher, counted by kind, with examples."""
     from maxpylang.graphcheck import find_problems, from_json
-    counts = {"patchers": 0, "objects": 0, "hot loop": 0, "audio feedback": 0, "dead output": 0,
+    counts = {"patchers": 0, "objects": 0, "hot loop": 0, "audio feedback": 0, "dead output": 0, "no delay line": 0,
               "patches": 0, "patches with a dead output": 0}
     examples = []
     for path, patcher in corpus():
@@ -168,6 +183,73 @@ def test_few_shipped_patches_have_a_dead_output(graph_survey):
     assert total > 1000, "the corpus looks incomplete"
     assert flagged <= 0.05 * total, f"{flagged} of {total} shipped patchers flagged"
 
+
+def test_few_shipped_files_have_a_name_with_nothing_on_the_other_end():
+    """A receive nothing sends to, or a groove~ with no buffer~, judged over each whole file.
+    Shipped patches work, so each one found is a false alarm or a name another file supplies.
+    It is 7 names in 5 of 3122 files: a loose `r` kept as a note, a name another file sends."""
+    from maxpylang.graphcheck import link_problems
+    files, flagged, found = 0, 0, []
+    for path in sorted(C74.rglob("*")):
+        if path.suffix not in (".maxpat", ".maxhelp"):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        except (ValueError, OSError):
+            continue
+        if not isinstance(data.get("patcher"), dict):
+            continue
+        files += 1
+        problems = link_problems(data["patcher"])
+        flagged += bool(problems)
+        found += [f"{path.relative_to(C74)}: {p.message}" for p in problems]
+    print(f"\n{len(found)} names in {flagged} of {files} shipped files have nothing on the other end:\n"
+          + "\n".join(found[:20]))
+    assert files > 3000, "the corpus looks incomplete"
+    assert flagged <= 0.005 * files, f"{flagged} of {files} files flagged, e.g.\n" + "\n".join(found[:20])
+
+
+
+def test_shipped_devices_pass_the_device_checks():
+    """The Max for Live devices that ship with Max, each checked as the type it was saved as.
+    They work, so a missing plugin~, a name used twice, an idle parameter or a range that
+    does not fit would each be a false alarm: there are none. The level check is advice and
+    does find some: 6 of the 82 end in a filter, a compressor or a gain~ with no limiter
+    after it. Most of the 82 are frozen, with their abstractions kept beside the patcher,
+    so the contract is judged for 18 of them."""
+    import maxpylang as mp
+    from maxpylang.devicecheck import device_problems
+    types = {b"aaaa": "audio_effect", b"iiii": "instrument", b"mmmm": "midi_effect"}
+    files, found, loud = 0, [], 0
+    for path in sorted(C74.rglob("*.amxd")):
+        device_type = types[path.read_bytes()[8:12]]
+        problems = device_problems(mp.load_amxd(str(path))["patcher"], device_type)
+        files += 1
+        loud += any(p.kind == "output level" for p in problems)
+        found += [f"{path.name}: {p.message}" for p in problems if p.kind != "output level"]
+    print(f"\n{files} shipped devices: {len(found)} problems, {loud} with nothing limiting the output level")
+    assert files > 70, "the corpus looks incomplete"
+    assert not found, "\n".join(found[:20])
+    assert loud <= 0.1 * files, f"{loud} of {files} devices flagged for output level"
+
+
+def test_no_shipped_patch_has_a_parameter_problem():
+    """Parameter names used twice and ranges that do not fit, which hold outside a device too."""
+    from maxpylang.devicecheck import device_problems
+    files, found = 0, []
+    for path in sorted(C74.rglob("*")):
+        if path.suffix not in (".maxpat", ".maxhelp"):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        except (ValueError, OSError):
+            continue
+        if not isinstance(data.get("patcher"), dict):
+            continue
+        files += 1
+        found += [f"{path.relative_to(C74)}: {p.message}" for p in device_problems(data["patcher"])]
+    assert files > 3000, "the corpus looks incomplete"
+    assert not found, "\n".join(found[:20])
 
 # ── the object database ───────────────────────────────────────────────────────
 
@@ -348,3 +430,95 @@ def test_counts_that_follow_the_arguments_match_the_shipped_boxes():
     print(f"\n{count} of {total} shipped boxes with arguments have other counts in Max: {wrong}")
     assert total > 15_000, "the corpus looks incomplete"
     assert count <= 0.005 * total, f"{count} of {total}: {wrong}"
+
+
+def test_shipped_messages_are_understood_and_arrive_in_order():
+    """The message checks over every shipped patch. Shipped patches work, so each report is a
+    false alarm or a real slip, and all seven are real:
+
+    - error.maxhelp sends `razzledazzle` to a number box, to show Max's error message
+    - pend.spread.maxpat: a `-` is reached before the chain into its right inlet
+    - a `!/ 44100.` in four BEAP patches and a `pack i i i` in Resynthesis.maxpat are fed
+      only on their right inlets, so they never send anything
+
+    Before the limits in messagecheck.py (only the left inlet, no Jitter or mc. objects,
+    nothing that passes messages on) the first check reported 1,427 cords in 414 files."""
+    from maxpylang.messagecheck import message_problems
+    found = collections.defaultdict(list)
+    files = 0
+    for path in sorted(C74.rglob("*")):
+        if path.suffix not in (".maxpat", ".maxhelp"):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        except (ValueError, OSError):
+            continue
+        if not isinstance(data.get("patcher"), dict):
+            continue
+        files += 1
+        for problem in message_problems(data["patcher"]):
+            found[problem.kind].append(f"{path.name}: {problem.message}")
+    assert files > 3000, "the corpus looks incomplete"
+    print(f"\n{files} files: " + ", ".join(f"{len(v)} {kind}" for kind, v in sorted(found.items())))
+    assert [m.split(":")[0] for m in found["message"]] == ["error.maxhelp"], found["message"]
+    assert [m.split(":")[0] for m in found["message order"]] == ["pend.spread.maxpat"], found["message order"]
+    assert sorted(m.split(":")[0] for m in found["never fires"]) == [
+        "Resynthesis.maxpat", "bp.GL LFO.maxhelp", "bp.GL LFO.maxpat", "bp.GL Scope.maxhelp", "bp.Pan.maxhelp"]
+    # dropping a fraction is often meant, so only a float known to span 2 or less is reported:
+    # none in the shipped patches, where reporting every float into `+ 60` gave 333
+    assert found["whole numbers"] == [], found["whole numbers"][:10]
+
+
+def test_shipped_patches_start():
+    """The checks for a patch that never starts, over every shipped patch, with the folder
+    of each file searched for what its poly~ and pfft~ boxes load. One report, and it is real:
+    movie.maxhelp has a `metro 200` into a button with nothing connected to its left inlet.
+
+    Before the limits in startcheck.py there were ten. A jit.movie with no bang sends on its
+    own beside a jit.world (jit.mo-Alphablend.maxpat). pfft~.maxhelp, framesnap~.maxhelp and
+    adsr~.maxhelp load files with an inlet nobody feeds: a spare control, not a mistake."""
+    from maxpylang.startcheck import start_problems
+    found = collections.defaultdict(list)
+    files = 0
+    for path in sorted(C74.rglob("*")):
+        if path.suffix not in (".maxpat", ".maxhelp"):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        except (ValueError, OSError):
+            continue
+        if not isinstance(data.get("patcher"), dict):
+            continue
+        files += 1
+        for problem in start_problems(data["patcher"], [path.parent]):
+            found[problem.kind].append(f"{path.name}: {problem.message}")
+    assert files > 3000, "the corpus looks incomplete"
+    print(f"\n{files} files: " + ", ".join(f"{len(v)} {kind}" for kind, v in sorted(found.items())))
+    assert [m.split(":")[0] for m in found["never starts"]] == ["movie.maxhelp"], found["never starts"]
+    assert found["voice patch"] == [] and found["message"] == [], (found["voice patch"], found["message"])
+
+
+def test_shipped_patches_have_no_value_or_text_problems():
+    """The checks on what a number on a cord means and on what is typed in a box
+    (an envelope cut short, a jit.expr it cannot read), over every shipped patch and device.
+    None report. The divide rule first also reported a range that reaches its divisor:
+    Serialosc/bp.Launchpad.maxpat sends a velocity into `/ 127` to get 0 or 1, on purpose."""
+    from maxpylang.textcheck import text_problems
+    from maxpylang.valuecheck import value_problems
+    found = []
+    files = 0
+    for path in sorted(C74.rglob("*")):
+        if path.suffix not in (".maxpat", ".maxhelp", ".amxd"):
+            continue
+        try:
+            raw = path.read_bytes()
+            data = json.JSONDecoder().raw_decode(raw[raw.find(b"{"):].decode("utf-8", errors="replace"))[0]
+        except (ValueError, OSError):
+            continue
+        if not isinstance(data.get("patcher"), dict):
+            continue
+        files += 1
+        found += [f"{path.name}: {problem.message}"
+                  for problem in value_problems(data["patcher"]) + text_problems(data["patcher"])]
+    assert files > 3000, "the corpus looks incomplete"
+    assert found == [], found[:10]
