@@ -88,6 +88,7 @@ import {
   type Permalink,
 } from '../ui/permalink';
 import { closeSharePopover, openSharePopover } from '../ui/share-popover';
+import { closeExportPopover, openExportPopover } from '../export/export-popover';
 import { SyncController } from '../ui/sync';
 import { attachPortTips } from '../ui/tooltip';
 // Static, and it stays that way: python-pane.ts has type-only static imports of its own,
@@ -202,6 +203,7 @@ const openBtn = el<HTMLButtonElement>('file-open');
 const saveBtn = el<HTMLButtonElement>('file-save');
 const saveAsBtn = el<HTMLButtonElement>('file-save-as');
 const shareBtn = el<HTMLButtonElement>('file-share');
+const exportBtn = el<HTMLButtonElement>('file-export');
 const samplesSelect = el<HTMLSelectElement>('samples');
 
 const restoreBar = el('restore-bar');
@@ -1150,6 +1152,23 @@ async function share(): Promise<void> {
 }
 
 /**
+ * Export as a Max for Live device or a plugin (export/export-popover.ts). A toggle for its
+ * popover, as Share is. The patch is written the way Save writes it, at the moment of the
+ * click, so what downloads is what is on the canvas.
+ */
+function exportPatch(): void {
+  if (!doc) return;
+  if (closeExportPopover()) return;
+  closeSharePopover();
+  openExportPopover(exportBtn, {
+    patch: patchToMaxPat(doc, { renumber: true }),
+    // A patch opened from ?patch= is named by its path; the device is named by its file.
+    name: currentName.replace(/^.*[\\/]/, '').replace(/\.(maxpat|json)$/i, '') || 'Untitled',
+    status: (message, kind) => status(message, kind ?? 'info'),
+  });
+}
+
+/**
  * Prove the patch makes a sound, without anyone having to listen to it.
  *
  * engine/selftest.ts renders the document through an OfflineAudioContext and measures
@@ -1368,6 +1387,7 @@ openBtn.addEventListener('click', () => void openPatch());
 saveBtn.addEventListener('click', save);
 saveAsBtn.addEventListener('click', saveAs);
 shareBtn.addEventListener('click', () => void share());
+exportBtn.addEventListener('click', exportPatch);
 
 samplesSelect.addEventListener('change', () => {
   const path = samplesSelect.value;
