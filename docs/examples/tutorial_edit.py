@@ -4,7 +4,7 @@ from maxpylang.objects import metro, print_
 
 # A patch to start from: a metro, saved as ticks.maxpat.
 first = mp.MaxPatch(verbose=False)
-first.place(metro(250))
+first.place(metro(250, active=1))  # @active 1: it starts ticking on load
 first.save("ticks", verbose=False, check=False)
 
 # Load it, find the metro by name, and print its ticks in the Max console.

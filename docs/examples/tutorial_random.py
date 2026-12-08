@@ -8,7 +8,7 @@ random.seed(7)  # remove this line for a different patch every run
 patch = mp.MaxPatch(verbose=False)
 
 patch.set_position(30, 30)
-clock = patch.place(metro(500))[0]
+clock = patch.place(metro(500, active=1))[0]  # @active 1: it starts ticking on load
 
 # Five random generators, each with its own range, each shown in a number box below it.
 for i in range(5):
