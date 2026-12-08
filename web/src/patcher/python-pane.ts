@@ -28,7 +28,7 @@
 import type { BannerState } from '../ui/sync';
 
 /** Where the Pyodide runtime comes from. Same build studio.ts pins. */
-const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.3/full/';
+export const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.3/full/';
 
 /** The maxpylang wheel, served from the app's own base path (docs/app/ under Pages). */
 const WHEEL_PATH = 'py/maxpylang-0.1.1-py3-none-any.whl';

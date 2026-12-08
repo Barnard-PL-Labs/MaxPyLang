@@ -3,7 +3,8 @@
 // engine. Kept off-main-thread so Python execution never stalls the AudioContext/UI.
 //
 // Protocol (main <-> worker):
-//   → {type:'init', pyodideCdn, wheelUrl}
+//   → {type:'init', pyodideCdn, wheelUrl?}   (no wheelUrl: plain Python, for a page's own
+//                                            modules that need neither numpy nor maxpylang)
 //   ← {type:'status', message}         (load progress)
 //   ← {type:'ready'} | {type:'error', phase:'init', message}
 //   → {type:'compile', id, source}
@@ -33,10 +34,23 @@ let ready: Promise<Pyodide> | null = null;
 
 const postStatus = (message: string) => post({ type: 'status', message });
 
-async function init(pyodideCdn: string, wheelUrl: string): Promise<Pyodide> {
+async function init(pyodideCdn: string, wheelUrl?: string): Promise<Pyodide> {
   postStatus('downloading Python runtime…');
   const { loadPyodide } = await import(/* @vite-ignore */ `${pyodideCdn}pyodide.mjs`);
   const py: Pyodide = await loadPyodide({ indexURL: pyodideCdn });
+
+  py.runPython(`
+import sys, importlib
+
+def __add_path(d):
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    importlib.invalidate_caches()
+`);
+  if (!wheelUrl) {
+    postStatus('ready');
+    return py;
+  }
 
   postStatus('loading numpy…');
   await py.loadPackage(['numpy', 'micropip']);
@@ -53,12 +67,7 @@ async function init(pyodideCdn: string, wheelUrl: string): Promise<Pyodide> {
   // the JSON (so ordinary MaxPy scripts "just work"), and fall back to finding a
   // MaxPatch instance in the namespace if they never call save.
   py.runPython(`
-import json, sys, importlib, maxpylang as mp
-
-def __add_path(d):
-    if d not in sys.path:
-        sys.path.insert(0, d)
-    importlib.invalidate_caches()
+import json, maxpylang as mp
 
 def __compile(src):
     captured = {}

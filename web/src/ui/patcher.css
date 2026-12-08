@@ -773,3 +773,27 @@ body[data-drawer='open'] .drawer-body { display: flex; flex-direction: row; }
 }
 .share-popover button:hover { background: var(--btn-bg-hover); border-color: var(--btn-border-hover); }
 .share-popover button:focus-visible { outline: 2px solid var(--control); outline-offset: 1px; }
+
+/* ── Export popover ──
+   Share's popover (above), with two parts: a Max for Live device, and a plugin made the
+   way Plugins Playground makes one (export/export-popover.ts). */
+.export-popover { width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 80px); overflow-y: auto; }
+.export-part { padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line); }
+.export-part:first-of-type { border-top: none; margin-top: 0; padding-top: 2px; }
+.export-title { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+.export-seg { display: flex; margin: 0 0 8px; }
+.share-popover .export-seg-btn { flex: 1; padding: 5px 6px; border-radius: 0; font-size: 12px; }
+.share-popover .export-seg-btn:first-child { border-radius: 6px 0 0 6px; }
+.share-popover .export-seg-btn:last-child { border-radius: 0 6px 6px 0; }
+.share-popover .export-seg-btn + .export-seg-btn { border-left: none; }
+.share-popover .export-seg-btn[aria-pressed='true'] { background: var(--go-tint); color: var(--go-ink); font-weight: 600; }
+.export-notes .share-note { margin: 0 0 8px; }
+.export-version {
+  width: 100%; margin: 0 0 4px; padding: 5px 6px; border-radius: 6px; border: 1px solid var(--btn-border);
+  background: var(--sunken); color: var(--ink); font: 12px system-ui, sans-serif;
+}
+.share-popover .export-go { width: 100%; margin-top: 6px; padding: 7px 10px; border-radius: 6px; font-weight: 600; }
+.share-popover .export-go:disabled, .share-popover .export-plain:disabled { opacity: .6; cursor: default; }
+.share-popover .export-plain { margin-top: 6px; padding: 5px 10px; border-radius: 6px; }
+.export-more { margin-top: 8px; font-size: 12px; }
+.export-more summary { cursor: pointer; color: var(--dim); }

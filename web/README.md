@@ -18,6 +18,15 @@ Load a patch via the **sample dropdown**, the **file picker**, or by **dragging 
 before audio can play). **✓ Self-test** renders the current patch offline and reports its
 RMS + dominant frequency — an automatable "does it make sound?" check.
 
+**Export** downloads the patch as a Max for Live device (`.amxd`, any patch), or as a
+VST3, CLAP or Audio Unit plugin for any DAW. The plugin is made the way
+[Plugins Playground](https://pluginsplayground.com/) makes its own: `src/export/patchc.py`
+compiles the patch to a device file under Pyodide, and `src/export/stamp.ts` puts it inside
+Plugins Playground's installer, fetched from that site, so one file installs the plugin.
+Both files are copied from that project and stay in step with it. Only a patch shaped like
+a device compiles: `plugin~` or `notein` in, `plugout~` out, the objects patchc covers
+between, and `live.dial` for knobs. Anything else is refused with the box it stopped at.
+
 ## How it works
 
 ```
