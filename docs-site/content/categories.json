@@ -1,0 +1,400 @@
+{
+  "_comment": "Categories for the reference's object list, in display order. Only objects the browser engine plays (tier B in web/src/engine/catalog.ts) belong here; test/categories.test.ts checks that. Objects that only work in Max are listed under 'More objects (Max only)', built automatically.",
+  "categories": [
+    {
+      "name": "Oscillators",
+      "color": "#cb4d8c",
+      "blurb": "Signal sources with a pitch.",
+      "objects": [
+        "cycle~",
+        "saw~",
+        "rect~",
+        "tri~",
+        "phasor~",
+        "train~",
+        "wave~",
+        "2d.wave~"
+      ]
+    },
+    {
+      "name": "Noise",
+      "color": "#cb4d6d",
+      "blurb": "Signal sources without a pitch.",
+      "objects": [
+        "noise~",
+        "pink~"
+      ]
+    },
+    {
+      "name": "Output",
+      "color": "#cb4d4d",
+      "blurb": "Where sound leaves the patch. In this browser, only ezdac~ plays.",
+      "objects": [
+        "ezdac~",
+        "gain~"
+      ]
+    },
+    {
+      "name": "Max for Live",
+      "color": "#cb6d4d",
+      "blurb": "A Live device's audio in and out, and Live's controls.",
+      "objects": [
+        "plugin~",
+        "plugout~",
+        "live.dial",
+        "live.gain~"
+      ]
+    },
+    {
+      "name": "Signal math",
+      "color": "#cb8c4d",
+      "blurb": "Arithmetic on audio: volume, mixing, offsets, shaping.",
+      "objects": [
+        "*~",
+        "+~",
+        "-~",
+        "/~",
+        "!-~",
+        "!/~",
+        "+=~",
+        "abs~",
+        "sqrt~",
+        "pow~",
+        "round~",
+        "sig~",
+        "clip~"
+      ]
+    },
+    {
+      "name": "Filters",
+      "color": "#cbac4d",
+      "blurb": "Shape the tone of a signal.",
+      "objects": [
+        "lores~",
+        "reson~",
+        "svf~",
+        "biquad~",
+        "onepole~",
+        "allpass~",
+        "cross~",
+        "comb~",
+        "teeth~",
+        "rampsmooth~",
+        "deltaclip~"
+      ]
+    },
+    {
+      "name": "Envelopes",
+      "color": "#cbcb4d",
+      "blurb": "Change a value smoothly over time: fades, swells, notes.",
+      "objects": [
+        "line~",
+        "curve~",
+        "adsr~",
+        "trapezoid~"
+      ]
+    },
+    {
+      "name": "Delay",
+      "color": "#accb4d",
+      "blurb": "Echoes and time-shifted copies of a signal.",
+      "objects": [
+        "delay~",
+        "tapin~",
+        "tapout~"
+      ]
+    },
+    {
+      "name": "Dynamics",
+      "color": "#8ccb4d",
+      "blurb": "Loudness, saturation and distortion.",
+      "objects": [
+        "limi~",
+        "degrade~",
+        "gate~",
+        "overdrive~",
+        "tanh~",
+        "pong~"
+      ]
+    },
+    {
+      "name": "Samples",
+      "color": "#6dcb4d",
+      "blurb": "Play and record sound in buffers. Sound files don't load in this browser.",
+      "objects": [
+        "playlist~",
+        "buffer~",
+        "play~",
+        "groove~",
+        "record~"
+      ]
+    },
+    {
+      "name": "Routing",
+      "color": "#4dcb4d",
+      "blurb": "Send signals and messages between parts of a patch.",
+      "objects": [
+        "send~",
+        "receive~",
+        "selector~",
+        "matrix~",
+        "send",
+        "receive",
+        "forward",
+        "value",
+        "pv"
+      ]
+    },
+    {
+      "name": "Analysis",
+      "color": "#4dcb6d",
+      "blurb": "Turn audio into numbers you can see or use.",
+      "objects": [
+        "snapshot~",
+        "meter~",
+        "number~",
+        "peakamp~",
+        "avg~",
+        "thresh~",
+        "edge~"
+      ]
+    },
+    {
+      "name": "Math",
+      "color": "#4dcb8c",
+      "blurb": "Arithmetic and conversions on numbers.",
+      "objects": [
+        "expr",
+        "+",
+        "-",
+        "*",
+        "/",
+        "%",
+        "!-",
+        "!/",
+        "pow",
+        "sqrt",
+        "abs",
+        "round",
+        "maximum",
+        "minimum",
+        "scale",
+        "zmap",
+        "mtof",
+        "ftom",
+        "atodb",
+        "dbtoa",
+        "sin",
+        "cos",
+        "tan",
+        "asin",
+        "acos",
+        "atan",
+        "atan2",
+        "sinh",
+        "cosh",
+        "tanh",
+        "asinh",
+        "acosh",
+        "atanh",
+        "mean"
+      ]
+    },
+    {
+      "name": "Logic",
+      "color": "#4dcbac",
+      "blurb": "Compare numbers and combine true/false values.",
+      "objects": [
+        "==",
+        "!=",
+        "<",
+        "<=",
+        ">",
+        ">=",
+        "&&",
+        "||",
+        "&",
+        "|"
+      ]
+    },
+    {
+      "name": "Timing",
+      "color": "#4dcbcb",
+      "blurb": "Make things happen at the right moment.",
+      "objects": [
+        "metro",
+        "qmetro",
+        "delay",
+        "pipe",
+        "line",
+        "tempo",
+        "clocker",
+        "uzi",
+        "speedlim"
+      ]
+    },
+    {
+      "name": "Control flow",
+      "color": "#4daccb",
+      "blurb": "Decide where a message goes and in what order.",
+      "objects": [
+        "trigger",
+        "t",
+        "select",
+        "sel",
+        "route",
+        "routepass",
+        "gate",
+        "switch",
+        "gswitch",
+        "router",
+        "onebang",
+        "change",
+        "counter",
+        "accum",
+        "peak",
+        "trough",
+        "past",
+        "split",
+        "swap",
+        "bangbang",
+        "b",
+        "loadbang",
+        "loadmess",
+        "int",
+        "float"
+      ]
+    },
+    {
+      "name": "Lists",
+      "color": "#4d8ccb",
+      "blurb": "Build, split and transform lists of values.",
+      "objects": [
+        "pack",
+        "pak",
+        "unpack",
+        "iter",
+        "join",
+        "prepend",
+        "append",
+        "funnel",
+        "listfunnel",
+        "spray",
+        "zl.change",
+        "zl.compare",
+        "zl.delace",
+        "zl.filter",
+        "zl.group",
+        "zl.join",
+        "zl.len",
+        "zl.median",
+        "zl.nth",
+        "zl.queue",
+        "zl.rev",
+        "zl.rot",
+        "zl.slice",
+        "zl.sort",
+        "zl.stack",
+        "zl.sum"
+      ]
+    },
+    {
+      "name": "Data",
+      "color": "#4d6dcb",
+      "blurb": "Store values, tables and dictionaries.",
+      "objects": [
+        "coll",
+        "table",
+        "funbuff",
+        "bag",
+        "histo",
+        "dict",
+        "dict.pack",
+        "dict.unpack",
+        "dict.route",
+        "dict.iter",
+        "dict.join",
+        "dict.strip",
+        "dict.serialize",
+        "dict.deserialize",
+        "fromsymbol",
+        "tosymbol",
+        "atoi",
+        "itoa",
+        "spell",
+        "match",
+        "anal"
+      ]
+    },
+    {
+      "name": "Random",
+      "color": "#4d4dcb",
+      "blurb": "Random numbers, walks and choices.",
+      "objects": [
+        "random",
+        "drunk",
+        "urn",
+        "decide"
+      ]
+    },
+    {
+      "name": "MIDI",
+      "color": "#6d4dcb",
+      "blurb": "Notes and controllers, in and out.",
+      "objects": [
+        "makenote",
+        "stripnote",
+        "flush",
+        "notein",
+        "ctlin",
+        "bendin",
+        "pgmin",
+        "midiparse",
+        "midiformat"
+      ]
+    },
+    {
+      "name": "Interface",
+      "color": "#8c4dcb",
+      "blurb": "Knobs, sliders, buttons and number boxes you click and drag.",
+      "objects": [
+        "slider",
+        "dial",
+        "kslider",
+        "nslider",
+        "rslider",
+        "multislider",
+        "number",
+        "flonum",
+        "toggle",
+        "button",
+        "message",
+        "umenu",
+        "tab",
+        "radiogroup",
+        "incdec",
+        "matrixctrl",
+        "pictslider",
+        "led",
+        "comment",
+        "panel",
+        "key",
+        "keyup"
+      ]
+    },
+    {
+      "name": "Video",
+      "color": "#ac4dcb",
+      "blurb": "Jitter: camera input and simple image processing.",
+      "objects": [
+        "jit.grab",
+        "jit.matrix",
+        "jit.window",
+        "jit.pwindow",
+        "jit.brcosa",
+        "jit.scalebias",
+        "jit.3m"
+      ]
+    }
+  ]
+}

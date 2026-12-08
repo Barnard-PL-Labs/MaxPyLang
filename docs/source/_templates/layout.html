@@ -1,0 +1,54 @@
+{#- The guides, set like the object reference (docs-site/): the same bar of links on top, the
+    landing window's paper and type, a list of pages on the left. Built on Sphinx's plain
+    "basic" theme; the look is in _static/site.css. -#}
+{%- extends "basic/layout.html" %}
+
+{%- block extrahead %}
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+{%- endblock %}
+
+{%- block relbar1 %}{% endblock %}
+{%- block relbar2 %}{% endblock %}
+
+{%- block header %}
+  {%- set here = pagename.split('/')[0] %}
+  {#- The site's root, where the front page (the object reference) is: "../" from a guide page. #}
+  {%- set root = pathto('index.html', 1)[:-10] or './' %}
+  <header class="top">
+    <nav>
+      <a href="{{ root }}" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      {%- set tab = 'start' if pagename == 'guide/getting-started' else 'tutorial' if pagename == 'tutorial' else 'api' if here == 'API' else 'guide' %}
+      <a href="{{ root }}#objects">Objects</a>
+      <a href="{{ pathto('guide/getting-started') }}"{% if tab == 'start' %} class="on"{% endif %}>Get started</a>
+      <a href="{{ pathto('tutorial') }}"{% if tab == 'tutorial' %} class="on"{% endif %}>Tutorial</a>
+      <a href="{{ pathto('contents') }}"{% if tab == 'guide' %} class="on"{% endif %}>Guide</a>
+      <a href="{{ pathto('API/API') }}"{% if tab == 'api' %} class="on"{% endif %}>API</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
+    </nav>
+  </header>
+{%- endblock %}
+
+{#- page.html fills the "body" block itself, so the pager goes in "document", after it. #}
+{%- block document %}
+  {{ super() }}
+  {%- if prev or next %}
+  <nav class="pager" aria-label="Previous and next page">
+    {%- if prev %}<a class="prev" href="{{ prev.link|e }}"><span>Previous</span>{{ prev.title }}</a>{% endif %}
+    {%- if next %}<a class="next" href="{{ next.link|e }}"><span>Next</span>{{ next.title }}</a>{% endif %}
+  </nav>
+  {%- endif %}
+{%- endblock %}
+
+{%- block footer %}
+  <footer class="foot">
+    <span>MaxPyLang {{ release }}, by the Barnard Programming Languages Lab</span>
+    <span>&#169; {{ copyright }}</span>
+  </footer>
+{%- endblock %}
