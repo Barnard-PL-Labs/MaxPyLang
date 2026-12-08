@@ -1,0 +1,2 @@
+DeviceWarning: This audio effect never reads plugin~, so it ignores the audio on
+its track. Add a `plugin~` and process what comes out of it.

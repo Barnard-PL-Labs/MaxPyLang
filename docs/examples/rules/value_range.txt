@@ -1,0 +1,4 @@
+DeviceWarning: live.dial 'Resonance' (obj-3) sends 40 to 18000 into lores~
+(obj-4) inlet 2, its resonance, which takes 0 to 1. Past that the control does
+nothing, or the object misbehaves. Change the range it sends, or put a `scale`
+between them.

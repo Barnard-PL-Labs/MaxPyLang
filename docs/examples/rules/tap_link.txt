@@ -1,0 +1,3 @@
+ConnectionWarning: tapin~ (obj-2) outlet 0 sends a tap link, not audio, and only
+a tapout~ can read one, but it goes to *~ (obj-3) inlet 0. Connect it to a
+tapout~ and take the delayed audio from the tapout~'s outlet.

@@ -1,0 +1,5 @@
+GraphWarning: poly~ (obj-1) has 4 voices and gets its notes as a plain list in
+its left inlet, never as `note`, `midinote` or after a `target`, so every voice
+gets every note and all 4 play the same thing. Put `prepend note` before it to
+give each note to a free voice (the voice marks itself busy with thispoly~), or
+`prepend midinote` so a note-off reaches the voice that plays it.

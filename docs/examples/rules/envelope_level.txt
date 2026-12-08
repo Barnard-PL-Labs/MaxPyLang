@@ -1,0 +1,3 @@
+MessageWarning: notein (obj-1) sends 0 to 127 into adsr~ (obj-2), which takes
+the number as the envelope's amplitude: up to 127 times full scale, far past
+what a speaker takes. Put a `/ 127.` before the adsr~ so it gets 0 to 1.

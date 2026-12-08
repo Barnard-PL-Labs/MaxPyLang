@@ -1,0 +1,3 @@
+GraphWarning: metro (obj-1) is never switched on: nothing is connected to its
+left inlet, so it never ticks. Connect a toggle or `loadmess 1` to its left
+inlet, or add `@active 1` to the box.

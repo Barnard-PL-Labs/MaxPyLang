@@ -1,0 +1,2 @@
+GraphWarning: audio feedback with no delay through *~ (obj-3), +~ (obj-2). Put a
+delay in the loop: tapin~ and tapout~, or send~ and receive~.

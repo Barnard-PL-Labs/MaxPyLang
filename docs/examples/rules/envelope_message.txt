@@ -1,0 +1,4 @@
+MessageWarning: message `1 40, 0 160` (obj-1) sends line~ (obj-2) 2 messages at
+once, since a comma ends a message. Each ramp replaces the one before it, so
+only the last is heard and the envelope never rises. Put every step in one
+message: `0, 1 40 0 160`.

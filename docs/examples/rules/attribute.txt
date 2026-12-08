@@ -1,0 +1,2 @@
+AttributeWarning: metro has no attribute 'intervall' that maxpylang knows of. It
+is kept as written, so check the spelling.

@@ -1,0 +1,3 @@
+MessageWarning: + (obj-2) has cords into its right inlet and none into its left.
+Only the left inlet makes it answer, so it never sends anything. Send the value
+that should trigger it to the left inlet.

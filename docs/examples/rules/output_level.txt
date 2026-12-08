@@ -1,0 +1,2 @@
+DeviceWarning: plugout~ (obj-3): the audio reaching it can add up to 2 times
+full scale. Put a `clip~ -1. 1.` on each cord into plugout~.

@@ -1,0 +1,2 @@
+GraphWarning: tapout~ (obj-1) has no tapin~ connected to it, so it has no delay
+line to read and outputs silence. Connect a tapin~'s outlet to its left inlet.

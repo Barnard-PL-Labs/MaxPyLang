@@ -1,0 +1,3 @@
+GraphWarning: hot loop through + (obj-2), + (obj-3): every cord lands on a hot
+inlet, so one message loops without end. Send one cord into a cold inlet, or put
+deferlow or delay in the loop.

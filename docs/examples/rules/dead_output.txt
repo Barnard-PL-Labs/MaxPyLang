@@ -1,0 +1,2 @@
+GraphWarning: *~ (obj-2), cycle~ (obj-1): output never reaches an output, a
+display, or a side effect.

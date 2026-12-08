@@ -1,0 +1,4 @@
+MessageWarning: gate (obj-3) gets 0 to 127 from notein (obj-1) in its left inlet
+and only 0 to 1 from toggle (obj-2) in its right. The left inlet opens and
+closes it and the right one takes what passes through, so the two cords are the
+wrong way round. Swap them.

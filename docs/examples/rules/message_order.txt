@@ -1,0 +1,5 @@
+MessageWarning: - (obj-3) answers before its right inlet has the new value from
+number (obj-1), so it computes with the old one: both cords leave one outlet,
+and Max sends to the box further right first, which is - (obj-3). Use a
+`trigger` to fix the order: its right outlet to * (obj-2), its left to -
+(obj-3).

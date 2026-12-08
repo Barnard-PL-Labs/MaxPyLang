@@ -1,0 +1,3 @@
+DeviceWarning: 2 parameters are named 'Gain': live.dial (obj-2), live.dial
+(obj-3). Live finds a parameter by its name, so automation and mappings would
+land on the wrong one. Give each its own name.

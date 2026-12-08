@@ -1,0 +1,3 @@
+MessageWarning: jit.expr (obj-2) uses in1 in its expression. Those are jit.gen's
+names: jit.expr calls its inputs in[0], in[1], counting from 0, and has one
+output, with one expression for each plane. Write `in[0]` where it says `in1`.

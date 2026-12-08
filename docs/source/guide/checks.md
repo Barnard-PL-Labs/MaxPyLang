@@ -1,46 +1,22 @@
 ---
-description: "UnknownObjectWarning, ConnectionWarning and GraphWarning, the PatchCheck report save() prints, and type checks in your editor."
+description: "How maxpylang's type system works: what it knows about each Max object, the four moments it checks a patch, the six warnings, and the rules reference."
 ---
 
-# Checks and warnings
+# Type system and checks
 
-maxpylang checks a patch at four moments. Each catches different mistakes.
-
-| When                        | What is caught                                      | How you see it |
-|-----------------------------|-----------------------------------------------------|----------------|
-| As you type (type checker)  | audio into an inlet that takes none; an inlet or outlet number past the object's count | an error in your editor or from `mypy`/`pyright`/`ty` |
-| When you place an object    | a name Max does not have                            | `UnknownObjectWarning` |
-| When you connect            | a cord that sends audio into an inlet that takes none | `ConnectionWarning` |
-| When you save               | the shape of the patch: a hot loop, audio feedback with no delay, an object whose output reaches nothing; plus missing files | `GraphWarning`, and the `PatchCheck:` report |
-
-The warnings come from Python's `warnings` module, so they print where your script ran and
-the script carries on. To stop at the first one instead, make them errors:
+Max accepts almost any patch. It draws a cord from an oscillator into a number box, saves a
+loop that will lock it up, and opens a device whose output goes nowhere, and at most it
+prints a line in its console. maxpylang checks a patch as you build it and when you save it,
+and tells you when a cord, a message or the shape of the whole patch cannot work in Max.
 
 ```python
-import warnings
-from maxpylang import ConnectionWarning, GraphWarning
-from maxpylang.exceptions import UnknownObjectWarning
+import maxpylang as mp
 
-for kind in (UnknownObjectWarning, ConnectionWarning, GraphWarning):
-    warnings.simplefilter("error", kind)
+patch = mp.MaxPatch()
+osc = patch.place("cycle~ 440")[0]
+num = patch.place("flonum")[0]
+patch.connect([osc.outs[0], num.ins[0]])
 ```
-
-## Unknown objects
-
-A name maxpylang does not know, often a typo, gives a warning:
-
-```text
-UnknownObjectWarning: Unknown Max object: 'cycel~'
-```
-
-The object is still placed, with **no inlets or outlets**, so every later `connect()` to it
-fails. Fix the name rather than carrying on. `obj.notknown()` returns `True` for such an
-object. See also {doc}`../topics/unknown_objs`.
-
-## Audio into an inlet that takes none
-
-`connect()` checks each cord as you make it, whichever way you write it (strings or stubs,
-tuples or lists). A cord from an audio outlet into an inlet that only takes messages gives:
 
 ```text
 ConnectionWarning: cycle~ (obj-1) outlet 0 sends audio, but flonum (obj-2) inlet 0 takes no
@@ -48,83 +24,94 @@ audio. Max keeps the cord and only prints a console warning. To use audio as num
 through snapshot~.
 ```
 
-The cord is still made, as Max would make it. Messages into an audio inlet are always fine,
-because most audio inlets also take numbers. To read an audio value as a number, put
-`snapshot~` in between.
+## What the type system knows
 
-## The shape of the patch
+Every check reads from what maxpylang knows about each object:
 
-At `save()`, maxpylang looks at the whole patch, not one cord at a time, and gives a
-`GraphWarning` for:
+| It knows                              | For example                                           | Kept in |
+|---------------------------------------|-------------------------------------------------------|---------|
+| how many inlets and outlets a box has, from its name, arguments and attributes | `selector~ 3` has 4 inlets; `adc~ 1 3 4` has 3 outlets | the object database, `maxpylang/data/OBJ_INFO` |
+| what each inlet and outlet carries: its **rate** | `cycle~`'s outlet sends audio; `flonum`'s inlet takes only messages | `maxpylang/data/xlet_types.json` |
+| the names Max maps to other objects   | `s` is `send`, `t` is `trigger`, `del` is `delay`      | the object database |
+| which messages each object understands | `mtof` takes numbers, and has no use for `reset`     | `maxpylang/data/messages.json` |
+| the range of values an inlet takes    | `lores~`'s resonance takes 0 to 1                      | `maxpylang/data/value_ranges.json` |
+| what role an object plays in a patch  | `ezdac~` is an output; `delay` breaks a loop           | `maxpylang/data/graph_roles.json` |
 
-- **a hot loop**: a message cycle where every cord lands on a hot inlet, so one message loops
-  without end and locks Max up (send one cord into a cold inlet, or put `deferlow` or `delay`
-  in the loop);
-- **audio feedback with no delay**, which Max can't compute (put a delay in the loop:
-  `tapin~` and `tapout~`, or `send~` and `receive~`);
-- **an object whose output reaches nothing**: no speakers, display or other effect, usually
-  a missing cord. For example: `GraphWarning: cycle~ (obj-1) is not connected to anything.`
+A rate is one of `Control` (messages: numbers, symbols, lists, bang), `Matrix` (a Jitter
+matrix, a kind of `Control`), `Signal` (audio) and `MCSignal` (multichannel audio, a kind of
+`Signal`). The same rates are written into the type stubs in `maxpylang.objects`, so a type
+checker can use them too: see {doc}`checks/static`.
 
-## The `PatchCheck` report
+## When it checks
 
-`save()` ends with a report like this (blank lines between the lines left out):
+| Moment                       | Checks                                                     | You see |
+|------------------------------|------------------------------------------------------------|---------|
+| as you type (a type checker) | audio into an inlet that takes only messages; an inlet or outlet number past the object's count | an error in your editor, or from `pyright`, `mypy` or `ty` |
+| when you place an object     | a name Max does not have; an attribute it does not have    | `UnknownObjectWarning`, `AttributeWarning` |
+| when you connect             | audio into an inlet that takes only messages; a tap link into anything but a `tapout~` | `ConnectionWarning` |
+| when you save                | the shape of the patch, the messages on its cords, what starts it, and what a Max for Live device must contain | `GraphWarning`, `MessageWarning`, `DeviceWarning` |
+
+A check runs as soon as the information for it exists. A cord can be judged the moment it
+is made. Whether an output reaches anything, or whether a loop can be stopped, can only be
+judged once the patch is finished, because the next line of your script may add the cord
+that fixes it. So those checks wait for `save()`.
+
+## How the checks behave
+
+**They warn; they do not stop your script.** Max keeps every one of these patches, so
+maxpylang does too: the cord is made and the patch is saved, and the warning tells you
+what will go wrong. Every warning is a Python warning, so you can turn any of them into an
+error or silence it: see {doc}`checks/configuring`.
+
+**No data, no report.** A check only speaks when it has data for both ends of what it
+judges. A cord into an object maxpylang knows nothing about, a message with `$1` in it, or a
+path through a subpatcher, an abstraction or a script is left alone, because it might be
+fine. So a warning always rests on data, and a patch with no warnings is not proven correct.
+`patch.check()` says how many cords went unchecked and which objects the checks could not see
+into.
+
+**Measured on Max's own patches.** Max ships with about 3,100 patches and 82 Max for Live
+devices, and they work, so a check that flags one is usually wrong. Every check is run over
+them in `tests/test_max_corpus.py`, which pins what each one reports there. Most report
+nothing. The few reports that remain are either real mistakes in Max's own files (the cord
+check finds 16 cords that send audio where none can go, in two Max for Live mapping patches,
+and no false alarm), or a heuristic whose share the test bounds. Each rule's page gives its
+figure.
+
+## The warnings
+
+Each check belongs to one warning class. `MessageWarning` and `DeviceWarning` are kinds of
+`GraphWarning`, so a filter on `GraphWarning` catches all three.
 
 ```text
-PatchCheck: unknown objects : no unknown objects
-PatchCheck: unlinked js objects : no unlinked js objects
-PatchCheck: linked js objects (files must be in same folder as patch file): no linked js objects
-PatchCheck: linked abstractions (files must be in same folder as patch file): no linked abstractions
-PatchCheck: cords : 1 cord, 0 sending audio into an inlet that takes none, 0 not checked (no type data)
-PatchCheck: graph : 0 hot loops, 0 audio feedback loops with no delay, 0 parts of the patch whose output reaches nothing
-maxpatch saved to checked.maxpat
+UserWarning
+├── UnknownObjectWarning    a name Max does not have
+├── AttributeWarning        an attribute the object does not have
+├── ConnectionWarning       a cord that cannot carry what it is sent
+└── GraphWarning            the shape of the patch, and what starts it
+    ├── MessageWarning      the messages and numbers on a cord, and what is typed in a box
+    └── DeviceWarning       a Max for Live device and its parameters
 ```
 
-| Line                     | Means                                                           | Do |
-|--------------------------|-----------------------------------------------------------------|----|
-| `unknown objects`        | objects maxpylang does not know; listed by id and text          | fix the names |
-| `unlinked js objects`    | `js` boxes whose `.js` file was not found                       | put the file in the folder you run the script from, or `obj.link("file.js")` |
-| `linked js objects`      | `js` files the patch uses                                       | copy them with the patch |
-| `linked abstractions`    | other `.maxpat` files the patch uses                            | copy them with the patch |
-| `cords`                  | how many cords were checked, how many send audio where it can't go, and how many could not be judged | fix each `ConnectionWarning`; "not checked" means maxpylang has no type data for that object |
-| `graph`                  | hot loops, audio feedback, and parts whose output reaches nothing | fix each `GraphWarning` |
+All six are importable from `maxpylang`, as `UnknownObjectWarning` is from
+`maxpylang.exceptions`.
 
-`patch.save(..., check=False)` skips the report and the patch-shape checks.
-`patch.check()` runs the same checks and prints the report at any time.
+## Reference
 
-## Example
+Every check, what it catches and how to fix it, with an example of each that runs in CI:
 
-```{literalinclude} ../../examples/checks.py
-:language: python
+```{toctree}
+:maxdepth: 2
+
+checks/rules
+checks/objects-and-cords
+checks/patch-shape
+checks/starts
+checks/messages
+checks/values
+checks/devices
+checks/static
+checks/configuring
 ```
 
-## Type checks as you type
-
-The stubs in `maxpylang.objects` record, for each object, how many inlets and outlets it has
-and whether each one carries audio or messages. A type checker reads that and flags cords
-that cannot work, before you run anything:
-
-```{literalinclude} ../../examples/bad_connections.py
-:language: python
-```
-
-What each rate means:
-
-| Rate       | Carries                                  |
-|------------|------------------------------------------|
-| `Control`  | messages: numbers, symbols, lists, bang  |
-| `Matrix`   | a Jitter matrix (a kind of `Control`)    |
-| `Signal`   | MSP audio                                |
-| `MCSignal` | multichannel audio (a kind of `Signal`)  |
-
-An error naming `Outlet[Signal]` and `Inlet[Control]` means audio is going into an inlet that
-takes only messages: the same mistake `ConnectionWarning` reports when the script runs.
-
-**What the type checker does not check** (running the script still does):
-
-- objects placed by string, `patch.place("cycle~ 440")`;
-- cords written as lists, `[outlet, inlet]`, and calls with more than eight cords: the audio
-  check is skipped, but inlet numbers are still checked;
-- inlets or outlets whose count depends on the object's arguments, such as `vst~`'s outlets:
-  any number passes.
-
-Set up your editor as in {doc}`editor-setup` to see these errors as you type.
+What the type system cannot express yet, each gap pinned by a test, is in {doc}`type-system`.

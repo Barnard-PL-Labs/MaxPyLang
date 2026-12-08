@@ -1,0 +1,3 @@
+MessageWarning: live.tab 'Wave' (obj-1) counts its 3 items from 0 and selector~
+(obj-5) counts from 1, where 0 shuts it off: the first item gives silence or
+nothing and number 3 is never chosen. Put a `+ 1` between them.

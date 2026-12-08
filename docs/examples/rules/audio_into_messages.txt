@@ -1,0 +1,3 @@
+ConnectionWarning: cycle~ (obj-1) outlet 0 sends audio, but flonum (obj-2) inlet
+0 takes no audio. Max keeps the cord and only prints a console warning. To use
+audio as numbers, go through snapshot~.

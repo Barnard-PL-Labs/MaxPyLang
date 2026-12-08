@@ -1,0 +1,2 @@
+MessageWarning: message (obj-1) sends `reset` to mtof (obj-2), which has no use
+for 'reset': Max prints "mtof: doesn't understand 'reset'" and nothing happens.

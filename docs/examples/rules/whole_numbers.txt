@@ -1,0 +1,3 @@
+MessageWarning: message (obj-1) sends 0.25 into * (obj-2) inlet 0, and `* 100`
+works in whole numbers: it drops the fraction, so all it sees is 0. Write `*
+100.` to keep the fraction.
