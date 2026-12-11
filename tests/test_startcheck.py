@@ -275,6 +275,30 @@ def test_save_warns_and_finds_the_voice_file_next_to_the_patch(tmp_path):
     assert any("voice.maxpat has inlet and outlet objects" in m for m in messages)
 
 
+def saved_warnings(patch, path):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        patch.save(str(path), verbose=False)
+    return [str(w.message) for w in caught]
+
+
+def test_the_checks_look_inside_a_voice_file(tmp_path):
+    save_voice(tmp_path, "grain", "in 1", "message set 0", "sig~ 1.", "groove~ snd", "out~ 1",
+               "expr $f1 > 0.5 ? 1 : 0", cords=[(1, 0, 6, 0), (2, 0, 4, 0), (3, 0, 4, 0), (4, 0, 5, 0)])
+    patch = host("poly~ grain 4", 1, 1, feeders=["poly~ grain 2"])
+    inside = [m for m in saved_warnings(patch, tmp_path / "main") if "Inside grain.maxpat, which poly~" in m]
+    # one report per problem, though two poly~ load the file
+    assert len(inside) == 2
+    assert any("takes the name of a buffer~" in m for m in inside)
+    assert any("`? :`" in m for m in inside)
+
+
+def test_a_voice_file_with_nothing_wrong_adds_nothing(tmp_path):
+    save_voice(tmp_path, "grain", "in 1", "sig~ 1.", "groove~ snd", "out~ 1", cords=[(2, 0, 3, 0), (3, 0, 4, 0)])
+    patch = host("poly~ grain 4", 1, 1)
+    assert not [m for m in saved_warnings(patch, tmp_path / "main") if "Inside grain.maxpat" in m]
+
+
 def test_check_prints_a_line_for_these(capsys):
     patch = patch_of("metro 100", "counter", "print", cords=[(1, 0, 2, 0), (2, 0, 3, 0)])
     with warnings.catch_warnings():
