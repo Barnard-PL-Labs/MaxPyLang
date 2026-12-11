@@ -18,9 +18,9 @@ import os
 from maxpylang.cordcheck import coverage, misused_tap_links, unchecked
 from maxpylang.amxd import DEVICE_TYPES
 from maxpylang.devicecheck import device_problems
-from maxpylang.graphcheck import DEVICE_KINDS, MESSAGE_KINDS, find_problems, from_patch, link_problems, warn_problems
-from maxpylang.messagecheck import message_problems
-from maxpylang.startcheck import START_KINDS, start_problems
+from maxpylang.graphcheck import DEVICE_KINDS, MESSAGE_KINDS, Problem, find_problems, from_patch, link_problems, warn_problems
+from maxpylang.messagecheck import _label, _name, _patchers, message_problems
+from maxpylang.startcheck import _VOICE_HOSTS, START_KINDS, _voice_file, start_problems
 from maxpylang.textcheck import text_problems
 from maxpylang.valuecheck import value_problems
 
@@ -192,7 +192,34 @@ def _graph_problems(patch, device_type=None):
     saved_as = getattr(patch, "_filename", None)
     folders = ([os.path.dirname(os.path.abspath(saved_as))] if saved_as else []) + [os.getcwd()]
     return (problems + link_problems(patcher) + message_problems(patcher) + start_problems(patcher, folders)
-            + device_problems(patcher, device_type) + value_problems(patcher) + text_problems(patcher))
+            + device_problems(patcher, device_type) + value_problems(patcher) + text_problems(patcher)
+            + _voice_file_problems(patcher, folders))
+
+
+def _voice_file_problems(patcher, folders):
+    """
+    The message, start, value and text checks, run on the files a poly~ or pfft~ loads when
+    they are in the folders. A voice is where the sound is made, so a mistake there silences
+    the whole patch. Each file is checked once, and its problems point at the box that loads it.
+    """
+    problems, seen = [], set()
+    for current in _patchers(patcher):
+        for entry in current.get("boxes", []):
+            box = entry.get("box", {})
+            if _name(box) not in _VOICE_HOSTS:
+                continue
+            file_name, voice = _voice_file(box, folders)
+            if voice is None or file_name in seen:
+                continue
+            seen.add(file_name)
+            try:
+                found = (message_problems(voice) + start_problems(voice, folders) + value_problems(voice)
+                         + text_problems(voice))
+            except (AttributeError, TypeError, ValueError, IndexError, KeyError):
+                continue    # somebody else's file, not shaped like a patcher
+            problems += [Problem(problem.kind, f"Inside {file_name}, which {_label(box)} loads: {problem.message}",
+                                 [box.get("id")]) for problem in found]
+    return problems
 
 
 def _print_some(heading, items, limit=5):

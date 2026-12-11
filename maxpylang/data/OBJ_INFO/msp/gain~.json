@@ -4,7 +4,7 @@
       "id": "obj-90",
       "maxclass": "gain~",
       "multichannelvariant": 0,
-      "numinlets": 2,
+      "numinlets": 1,
       "numoutlets": 2,
       "outlettype": [
         "signal",

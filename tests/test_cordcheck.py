@@ -332,9 +332,10 @@ def test_check_counts_a_misused_tap_link_as_a_tap_link_not_as_audio(capsys):
             "1 sending a tap link to something that is not a tapout~, 0 not checked") in capsys.readouterr().out
 
 
-def test_gain_takes_audio_in_its_first_inlet_only():
+def test_gain_has_one_inlet_and_takes_audio_there():
+    # the second inlet exists only with @interpinlet 1: Max 9 deletes a cord into it
+    assert len(mp.MaxObject("gain~").ins) == 1
     assert cord("cycle~ 440", "gain~") == "ok"
-    assert cord("cycle~ 440", "gain~", inlet=1) == "problem"
     assert cord("gain~", "ezdac~") == "ok"
 
 
