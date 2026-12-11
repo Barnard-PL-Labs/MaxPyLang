@@ -305,3 +305,40 @@ def test_a_parameter_block_with_no_type_is_a_float():
     patch.objs["obj-1"].parameter("Mix", 0, 1)
     del patch.objs["obj-1"]._dict["box"]["saved_attribute_attributes"]["valueof"]["parameter_type"]
     assert len(whole(patch)) == 1
+
+
+# ── note-offs into poly~, and a play~ that is only stopped ─────────────────────
+
+def test_notes_with_note_offs_sent_to_poly_as_note():
+    # notein -> pack -> prepend note -> poly~: the note-off goes to a free voice
+    patch = patch_of("notein", "pack 0 0", "prepend note", "poly~ voice 8",
+                     cords=[(1, 0, 2, 0), (1, 1, 2, 1), (2, 0, 3, 0), (3, 0, 4, 0)])
+    assert "note off" in kinds(patch)
+
+
+@pytest.mark.parametrize("texts, cords", [
+    # midinote sends the note-off to the voice that has the pitch
+    (("notein", "pack 0 0", "prepend midinote", "poly~ voice 8"), [(1, 0, 2, 0), (1, 1, 2, 1), (2, 0, 3, 0), (3, 0, 4, 0)]),
+    # stripnote takes the note-offs out before they get there
+    (("notein", "stripnote", "pack 0 0", "prepend note", "poly~ voice 8"),
+     [(1, 0, 2, 0), (1, 1, 2, 1), (2, 0, 3, 0), (2, 1, 3, 1), (3, 0, 4, 0), (4, 0, 5, 0)]),
+    # a number box has no note-offs: poly~'s own help patch does this
+    (("number", "prepend note", "poly~ voice 8"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+])
+def test_note_messages_that_reach_the_right_voice(texts, cords):
+    assert "note off" not in kinds(patch_of(*texts, cords=cords))
+
+
+def test_a_play_that_is_only_sent_zero_never_starts():
+    patch = patch_of("button", "message 0", "play~ snd", cords=[(1, 0, 2, 0), (2, 0, 3, 0)])
+    assert "never plays" in kinds(patch)
+
+
+@pytest.mark.parametrize("texts, cords", [
+    (("button", "message start", "play~ snd"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+    (("button", "message 1", "play~ snd"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+    (("toggle", "play~ snd"), [(1, 0, 2, 0)]),                              # a toggle sends 1 as well as 0
+    (("message 0", "message start 500", "play~ snd"), [(1, 0, 3, 0), (2, 0, 3, 0)]),         # stop and start both there
+])
+def test_a_play_that_something_starts(texts, cords):
+    assert "never plays" not in kinds(patch_of(*texts, cords=cords))

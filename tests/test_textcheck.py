@@ -29,9 +29,16 @@ def kinds(texts, cords, find=text_problems):
 
 # ── envelope message ────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("message", ["1 40, 0 160", "0.25 10, 0.0 180", "0, 1 50, 0 50 50", "1 5 0, 0 5 120"])
+@pytest.mark.parametrize("message", ["1 40, 0 160", "0.25 10, 0.0 180", "0, 1 50, 0 50 50", "1 5 0, 0 5 120",
+                                     "1 0, 0 300",      # a time of 0 is a ramp too: never rises in Max
+                                     "0 0, 1 40"])
 def test_a_ramp_cut_short_by_the_next_message(message):
     assert kinds([f"message {message}", "line~", "*~"], [(1, 0, 2, 0), (2, 0, 3, 1)]) == ["envelope message"]
+
+
+def test_a_zero_time_jump_is_told_to_send_the_number_alone():
+    found = text_problems(build(["message 1 0, 0 300", "line~"], [(1, 0, 2, 0)]))
+    assert len(found) == 1 and "`1, 0 300`" in found[0].message and "time of 0" in found[0].message
 
 
 @pytest.mark.parametrize("message", [
@@ -39,7 +46,6 @@ def test_a_ramp_cut_short_by_the_next_message(message):
     "1 40 0 160",
     "0, 1 40",            # a jump and a ramp
     "1, 0 200",           # jump to 1, fall to 0: a pluck
-    "0 0, 1 40",          # a ramp of no time is a jump
     "1 40",
     "$1 40, 0 160",       # filled in later: not judged
     "set 1, 0 100",
@@ -132,3 +138,25 @@ def test_importmovie_left_alone(texts, cords):
 def test_kinds_are_message_kinds():
     from maxpylang.graphcheck import MESSAGE_KINDS
     assert set(TEXT_KINDS) <= set(MESSAGE_KINDS)
+
+
+# ── char frames compared on a 0 to 255 scale ────────────────────────────────────
+
+def test_camera_frames_compared_with_a_number_above_one():
+    assert "char scale" in kinds(["qmetro 33", "jit.grab", "jit.unpack", "jit.expr @expr in[0]>150"],
+                                 [(1, 0, 2, 0), (2, 0, 3, 0), (3, 1, 4, 0)])
+
+
+@pytest.mark.parametrize("texts, cords", [
+    # thresholds on the 0 to 1 scale jit.expr reads
+    (("qmetro 33", "jit.grab", "jit.expr @expr in[0]>0.59"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+    # a float matrix may hold anything, 0 to 255 included
+    (("qmetro 33", "jit.grab", "jit.matrix 4 float32 320 240", "jit.expr @expr in[0]>150"),
+     [(1, 0, 2, 0), (2, 0, 3, 0), (3, 0, 4, 0)]),
+    # nothing says where the matrix comes from
+    (("inlet", "jit.expr @expr in[0]>150"), [(1, 0, 2, 0)]),
+    # a number above 1 that is not compared with an input
+    (("qmetro 33", "jit.grab", "jit.expr @expr in[0]*255"), [(1, 0, 2, 0), (2, 0, 3, 0)]),
+])
+def test_comparisons_that_read_the_scale_right_or_cannot_be_judged(texts, cords):
+    assert "char scale" not in kinds(texts, cords)
