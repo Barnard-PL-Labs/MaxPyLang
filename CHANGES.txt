@@ -1,1 +1,40 @@
-v<version>, <date> -- Initial release.
+v0.2.0, 2026-12-13 -- Max for Live, typed stubs, and checks when a patch is saved.
+
+  Max for Live
+  * Save a patch as an .amxd device: save(..., device_type="instrument",
+    "audio_effect" or "midi_effect"). Load and edit existing .amxd files.
+  * Live parameters with a range, and checks on a whole device.
+  * Max for Live objects are in the object data.
+
+  Stubs and types
+  * Stub modules for every object (maxpylang.objects), for IDE autocomplete.
+  * Static checks on connect(): audio into an inlet that takes none, and
+    outlet or inlet indexes out of range.
+  * Inlet and outlet counts that follow the arguments, for 37 more objects.
+  * Max's short names (s, r, p, f, i, del and the rest) are aliases.
+  * Spelled-out operators are saved as the symbol Max accepts.
+
+  Checks at save
+  * save() checks the patch and prints one summary line: hot loops, audio
+    feedback, dead outputs, messages an inlet has no method for, messages in
+    the wrong order or that never fire, floats cut to whole numbers, number
+    ranges from MIDI inputs, cut-short envelopes, unreadable jit.expr, tap
+    links, missing send, receive and buffer names, and patches that never
+    start. check=False turns this off.
+  * A coverage report names what the checks could not judge.
+
+  Command line
+  * maxpylang setup-agent writes the agent guide to AGENTS.md
+    (setup-claude is the same command).
+
+  Fixes
+  * Arguments Max accepts (quotes, time values, patcher arguments) are no
+    longer rejected.
+  * Attributes typed in a box are kept.
+  * edit() can shrink an object; switch and named receive match Max.
+  * place() no longer prints debug output.
+  * gain~ and objects stored with no inlets have the right inlets.
+  * Tools install correctly.
+
+v0.1.1, 2025-11-21 -- Packaging fix.
+v0.1.0, 2025-11-20 -- Initial release.
