@@ -19,6 +19,8 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install maxpylang
 ```
 
+What changed in each release is in [CHANGES.txt](https://github.com/Barnard-PL-Labs/MaxPyLang/blob/main/CHANGES.txt).
+
 ### Using MaxPyLang with a coding agent
 
 After installing, run this once in your project folder:
@@ -97,7 +99,7 @@ python -m pytest tests/
 
 ## Citation
 
-MaxPy was published as a [demo paper](https://github.com/Barnard-PL-Labs/MaxPyLang/tree/main/examples/NIME2023/MaxPy-NIME-2023-Paper.pdf) for NIME 2023.
+MaxPy was published as a [demo paper](https://github.com/Barnard-PL-Labs/MaxPyLang/blob/main/examples/NIME2023/MaxPy-NIME-2023-Paper.pdf) for NIME 2023.
 The package name was updated to MaxPyLang in 2025 to avoid confusion with other similarly named packages.
 
 
@@ -131,6 +133,5 @@ Mark demonstrates the basics of installing MaxPy, creating patches, and placing 
 [![Variable-Oscillator Synth Explanation](https://img.youtube.com/vi/nxusu32kkxs/0.jpg)](https://www.youtube.com/watch?v=nxusu32kkxs)      
 Ranger explains a MaxPy script that dynamically generates an additive synth with a variable number of oscillators. The code for this synth is under [examples/variable-osc-synth](https://github.com/Barnard-PL-Labs/MaxPyLang/tree/main/examples/variable-osc-synth). 
 <br>
-### [Replace() function](https://youtu.be/RgYRqXn8Z6o)       
-[![Using Replace() function with MaxPy](https://img.youtube.com/vi/RgYRqXn8Z6o/0.jpg)](https://youtu.be/RgYRqXn8Z6o)      
-Satch explains using the replace() function to selectively replace objects in a loaded patch to sonify stock data. The code for this is under [examples/stocksonification_v1](https://github.com/Barnard-PL-Labs/MaxPyLang/tree/main/examples/stocksonification_v1). 
+### Replace() function
+The `replace()` function swaps chosen objects in a loaded patch, here to sonify stock data. The code is under [examples/stocksonification_v1](https://github.com/Barnard-PL-Labs/MaxPyLang/tree/main/examples/stocksonification_v1).
