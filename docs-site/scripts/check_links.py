@@ -57,12 +57,13 @@ def main():
     broken = []
 
     # 1. The reference's own links, which its script builds at run time.
-    for path in sorted(set(re.findall(r"\$\{BASE\}([^`\"'\s<>]*)", MAIN_TS.read_text()))):
+    for link in sorted(set(re.findall(r"\$\{BASE\}([^`\"'\s<>]*)", MAIN_TS.read_text()))):
+        path = link.split("#", 1)[0]  # #objects is a route the page's script handles
         target = root / path if path else root / "index.html"
         if target.is_dir():
             target = target / "index.html"
         if not target.exists():
-            broken.append(f"src/main.ts links to {SITE_PREFIX}{path}: {target.relative_to(root)} is missing")
+            broken.append(f"src/main.ts links to {SITE_PREFIX}{link}: {target.relative_to(root)} is missing")
 
     # 2 and 3. Every HTML page's internal links: the reference's index.html and the guides.
     pages = [root / "index.html"] + [p for p in root.rglob("*.html")
