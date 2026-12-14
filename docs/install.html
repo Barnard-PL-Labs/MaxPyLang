@@ -1,199 +1,139 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="./">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Installation &mdash; MaxPy 0.0.1 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  
-      <script src="_static/documentation_options.js?v=d45e8c67"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="_static/js/theme.js"></script>
+    <title>Installation &#8212; MaxPyLang 0.2.0</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=b15b2cea" />
+    <script src="_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="canonical" href="https://barnard-pl-labs.github.io/MaxPyLang/install.html" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Tutorial" href="tutorial.html" />
-    <link rel="prev" title="MaxPy" href="index.html" /> 
-</head>
+    <link rel="prev" title="Known issues" href="guide/known-issues.html" />
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head><body>
+  <header class="top">
+    <nav>
+      <a href="./" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="./#objects">Objects</a>
+      <a href="guide/getting-started.html">Get started</a>
+      <a href="tutorial.html">Tutorial</a>
+      <a href="contents.html" class="on">Guide</a>
+      <a href="API/API.html">API</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
+    </nav>
+  </header>  
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+    <div class="document">
+  
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="installation">
+<h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h1>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Python 3.9 or newer</p></li>
+<li><p>Max (MaxMSP) to open and run the patches you generate. MaxPyLang itself does not need Max.</p></li>
+</ul>
+</section>
+<section id="install-from-pypi">
+<h2>Install from PyPI<a class="headerlink" href="#install-from-pypi" title="Link to this heading">#</a></h2>
+<p>Use a virtual environment so MaxPyLang and its dependencies stay separate from other projects:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">   </span><span class="c1"># Windows: .venv\Scripts\activate</span>
+pip<span class="w"> </span>install<span class="w"> </span>maxpylang
+</pre></div>
+</div>
+<p>This also installs <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">tabulate</span></code> and <code class="docutils literal notranslate"><span class="pre">sphinx_rtd_theme</span></code>.</p>
+</section>
+<section id="install-from-source">
+<h2>Install from source<a class="headerlink" href="#install-from-source" title="Link to this heading">#</a></h2>
+<p>To work on MaxPyLang itself, install the repository in editable mode:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Barnard-PL-Labs/MaxPyLang.git
+<span class="nb">cd</span><span class="w"> </span>MaxPyLang
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span><span class="w"> </span>--config-settings<span class="w"> </span><span class="nv">editable_mode</span><span class="o">=</span>compat
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">[dev]</span></code> adds pytest and the type checkers (mypy, pyright, ty). <code class="docutils literal notranslate"><span class="pre">editable_mode=compat</span></code> makes
+the editable install visible to type checkers; the default mode uses an import hook they
+cannot follow.</p>
+</section>
+<section id="check-the-install">
+<h2>Check the install<a class="headerlink" href="#check-the-install" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import maxpylang as mp; mp.MaxPatch(verbose=True)"</span>
+</pre></div>
+</div>
+<p>This should print <code class="docutils literal notranslate"><span class="pre">Patcher:</span> <span class="pre">new</span> <span class="pre">patch</span> <span class="pre">created</span> <span class="pre">from</span> <span class="pre">template</span> <span class="pre">file:</span> <span class="pre">empty_template.json</span></code>.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError:</span> <span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">'maxpylang'</span></code>.</strong> The package is installed in a
+different Python from the one you are running. Activate the virtual environment, or run
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">maxpylang</span></code> with the same <code class="docutils literal notranslate"><span class="pre">python</span></code> you use for your script.</p>
+<p><strong>Old Python.</strong> Check with <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">--version</span></code>. MaxPyLang needs 3.9 or newer.</p>
+</section>
+</section>
 
-          
-          
-          <a href="index.html" class="icon icon-home">
-            MaxPy
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+  <nav class="pager" aria-label="Previous and next page"><a class="prev" href="guide/known-issues.html"><span>Previous</span>Known issues</a><a class="next" href="tutorial.html"><span>Next</span>Tutorial</a>
+  </nav>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<div id="searchbox" role="search">
+  <form class="search" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
   </form>
 </div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#requirements">Requirements</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#dependencies">Dependencies</a></li>
+<h3><a href="contents.html">Table of Contents</a></h3>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/connecting.html">Connecting objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/max-for-live.html">Max for Live</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/checks.html">Checks and warnings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/editor-setup.html">Editor setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/type-system.html">Type system: Max for Live gaps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/agents.html">Coding agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/known-issues.html">Known issues</a></li>
 </ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#installation-from-source">Installation from Source</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#development-installation">Development Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#verifying-installation">Verifying Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#import-error">Import Error</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#dependency-issues">Dependency Issues</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#python-version">Python Version</a></li>
-</ul>
-</li>
-</ul>
-</li>
+<p class="caption" role="heading"><span class="caption-text">More</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
 <li class="toctree-l1"><a class="reference internal" href="topics/topics.html">Topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API/API.html">API reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="support.html">Support</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API/API.html">API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="indices.html">Indices</a></li>
 </ul>
 
         </div>
       </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">MaxPy</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Installation</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="_sources/install.rst.txt" rel="nofollow"> View page source</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="installation">
-<h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
-<section id="requirements">
-<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">¶</a></h2>
-<ul class="simple">
-<li><p>Python 3.8 or higher</p></li>
-<li><p>MaxMSP (for opening and running the generated patches)</p></li>
-</ul>
-<section id="dependencies">
-<h3>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading">¶</a></h3>
-<p>MaxPyLang requires the following Python packages:</p>
-<ul class="simple">
-<li><p>numpy &gt;= 1.22.0</p></li>
-<li><p>sphinx_rtd_theme</p></li>
-<li><p>tabulate</p></li>
-</ul>
-<p>These will be automatically installed when you install MaxPyLang.</p>
-</section>
-</section>
-<section id="installation-from-source">
-<h2>Installation from Source<a class="headerlink" href="#installation-from-source" title="Link to this heading">¶</a></h2>
-<p>The recommended way to install MaxPyLang is from the GitHub repository:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Barnard-PL-Labs/MaxPy-Lang.git
-<span class="nb">cd</span><span class="w"> </span>MaxPy-Lang
-pip3<span class="w"> </span>install<span class="w"> </span>.
-</pre></div>
-</div>
-</section>
-<section id="development-installation">
-<h2>Development Installation<a class="headerlink" href="#development-installation" title="Link to this heading">¶</a></h2>
-<p>If you want to modify the source code and see changes immediately, install in editable mode:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Barnard-PL-Labs/MaxPy-Lang.git
-<span class="nb">cd</span><span class="w"> </span>MaxPy-Lang
-pip3<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
-</pre></div>
-</div>
-<p>This creates a link to your source directory, so any changes you make are immediately available without reinstalling.</p>
-</section>
-<section id="verifying-installation">
-<h2>Verifying Installation<a class="headerlink" href="#verifying-installation" title="Link to this heading">¶</a></h2>
-<p>To verify MaxPyLang is installed correctly, run the hello world example:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>examples/hello_world
-python3<span class="w"> </span>main.py
-</pre></div>
-</div>
-<p>This should create a file called <code class="docutils literal notranslate"><span class="pre">hello_world.maxpat</span></code> in the current directory. Open this file in MaxMSP to verify it works correctly.</p>
-</section>
-<section id="troubleshooting">
-<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
-<section id="import-error">
-<h3>Import Error<a class="headerlink" href="#import-error" title="Link to this heading">¶</a></h3>
-<p>If you get <code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError:</span> <span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">'maxpylang'</span></code>, make sure:</p>
-<ol class="arabic simple">
-<li><p>You installed the package successfully</p></li>
-<li><p>You’re using the correct Python environment (check with <code class="docutils literal notranslate"><span class="pre">which</span> <span class="pre">python3</span></code>)</p></li>
-<li><p>If using a virtual environment, ensure it’s activated</p></li>
-</ol>
-</section>
-<section id="dependency-issues">
-<h3>Dependency Issues<a class="headerlink" href="#dependency-issues" title="Link to this heading">¶</a></h3>
-<p>If you have issues with numpy or other dependencies, try upgrading pip first:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip3<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-pip3<span class="w"> </span>install<span class="w"> </span>.
-</pre></div>
-</div>
-</section>
-<section id="python-version">
-<h3>Python Version<a class="headerlink" href="#python-version" title="Link to this heading">¶</a></h3>
-<p>MaxPyLang requires Python 3.8 or higher. Check your version:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>--version
-</pre></div>
-</div>
-<p>If you need to install a newer Python version, visit <a class="reference external" href="https://www.python.org/downloads/">https://www.python.org/downloads/</a></p>
-</section>
-</section>
-</section>
-
-
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="MaxPy" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="tutorial.html" class="btn btn-neutral float-right" title="Tutorial" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+      <div class="clearer"></div>
     </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2022, Ranger Liu.</p>
-  </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
-</footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
-
-</body>
+  <footer class="foot">
+    <span>MaxPyLang 0.2.0, by the Barnard Programming Languages Lab</span>
+    <span>&#169; 2022-2026, Ranger Liu, Mark Santolucito and contributors</span>
+  </footer>
+  </body>
 </html>

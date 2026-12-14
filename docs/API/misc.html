@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Warnings and object data &#8212; MaxPyLang 0.2.0</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=b15b2cea" />
+    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="canonical" href="https://barnard-pl-labs.github.io/MaxPyLang/API/misc.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Support" href="../support.html" />
+    <link rel="prev" title="Rates" href="rates.html" />
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head><body>
+  <header class="top">
+    <nav>
+      <a href="../" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="../#objects">Objects</a>
+      <a href="../guide/getting-started.html">Get started</a>
+      <a href="../tutorial.html">Tutorial</a>
+      <a href="../contents.html">Guide</a>
+      <a href="API.html" class="on">API</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
+    </nav>
+  </header>  
+
+    <div class="document">
+  
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="warnings-and-object-data">
+<h1>Warnings and object data<a class="headerlink" href="#warnings-and-object-data" title="Link to this heading">#</a></h1>
+<p>The three warnings maxpylang raises; see <a class="reference internal" href="../guide/checks.html"><span class="doc">Checks and warnings</span></a>. <code class="docutils literal notranslate"><span class="pre">ConnectionWarning</span></code> and
+<code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code> are importable from <code class="docutils literal notranslate"><span class="pre">maxpylang</span></code>; <code class="docutils literal notranslate"><span class="pre">UnknownObjectWarning</span></code> from
+<code class="docutils literal notranslate"><span class="pre">maxpylang.exceptions</span></code>.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="maxpylang.exceptions.UnknownObjectWarning">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">maxpylang.exceptions.</span></span><span class="sig-name descname"><span class="pre">UnknownObjectWarning</span></span><a class="headerlink" href="#maxpylang.exceptions.UnknownObjectWarning" title="Link to this definition">#</a></dt>
+<dd><p>Raised when a Max object name is not recognized.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="maxpylang.ConnectionWarning">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">maxpylang.</span></span><span class="sig-name descname"><span class="pre">ConnectionWarning</span></span><a class="headerlink" href="#maxpylang.ConnectionWarning" title="Link to this definition">#</a></dt>
+<dd><p>Raised when a patch cord sends audio into an inlet that takes no audio.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="maxpylang.GraphWarning">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">maxpylang.</span></span><span class="sig-name descname"><span class="pre">GraphWarning</span></span><a class="headerlink" href="#maxpylang.GraphWarning" title="Link to this definition">#</a></dt>
+<dd><p>Raised at save for a problem in the shape of the patch: a hot loop, audio feedback with
+no delay, or an object whose output reaches nothing.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="maxpylang.import_objs">
+<span class="sig-prename descclassname"><span class="pre">maxpylang.</span></span><span class="sig-name descname"><span class="pre">import_objs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">packages</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overwrite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.import_objs" title="Link to this definition">#</a></dt>
+<dd><p>Import objects from MaxMSP packages for compatibility with Python interface.
+Creates object template files.</p>
+<p>Requires io files for each package describing the relationship between inlets/outlets and arguments.</p>
+<p>Usage:
+input –&gt; list of package folder names, use keyword “vanilla” as shortcut for [max, msp, jit, m4l]. 
+overwrite –&gt; flag to re-import previously imported objects 
+defaults –&gt; where each object’s default box comes from:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>“max”: Max opens a patch of bare objects and saves it. Needs an authorized Max,</dt><dd><p>because an unauthorized one cannot save.</p>
+</dd>
+<dt>“shipped”: read from the patches Max ships (help files and examples), which Max</dt><dd><p>saved itself. Needs no running Max. An estimate: see get_shipped_obj_info
+for how a box is chosen and how far it agrees with a Max save.</p>
+</dd>
+</dl>
+</div></blockquote>
+<p>With defaults=”max”, make sure the Max application is OPEN when running this command!
+If import fails, set wait_time higher and re-import.</p>
+</dd></dl>
+
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+  <nav class="pager" aria-label="Previous and next page"><a class="prev" href="rates.html"><span>Previous</span>Rates</a><a class="next" href="../support.html"><span>Next</span>Support</a>
+  </nav>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<div id="searchbox" role="search">
+  <form class="search" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+  </form>
+</div>
+<h3><a href="../contents.html">Table of Contents</a></h3>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/connecting.html">Connecting objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/max-for-live.html">Max for Live</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/checks.html">Checks and warnings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/editor-setup.html">Editor setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/type-system.html">Type system: Max for Live gaps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/agents.html">Coding agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/known-issues.html">Known issues</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">More</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topics/topics.html">Topics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="API.html">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../indices.html">Indices</a></li>
+</ul>
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+  <footer class="foot">
+    <span>MaxPyLang 0.2.0, by the Barnard Programming Languages Lab</span>
+    <span>&#169; 2022-2026, Ranger Liu, Mark Santolucito and contributors</span>
+  </footer>
+  </body>
+</html>

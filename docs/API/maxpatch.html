@@ -1,153 +1,415 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="../">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MaxPatch &mdash; MaxPy 0.0.1 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  
-      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
-      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../_static/js/theme.js"></script>
+    <title>MaxPatch &#8212; MaxPyLang 0.2.0</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=b15b2cea" />
+    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="canonical" href="https://barnard-pl-labs.github.io/MaxPyLang/API/maxpatch.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="MaxObject" href="maxobject.html" />
-    <link rel="prev" title="API" href="API.html" /> 
-</head>
+    <link rel="prev" title="API reference" href="API.html" />
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head><body>
+  <header class="top">
+    <nav>
+      <a href="../" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="../#objects">Objects</a>
+      <a href="../guide/getting-started.html">Get started</a>
+      <a href="../tutorial.html">Tutorial</a>
+      <a href="../contents.html">Guide</a>
+      <a href="API.html" class="on">API</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
+    </nav>
+  </header>  
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+    <div class="document">
+  
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="maxpatch">
+<h1>MaxPatch<a class="headerlink" href="#maxpatch" title="Link to this heading">#</a></h1>
+<section id="creating-a-patch">
+<h2>Creating a patch<a class="headerlink" href="#creating-a-patch" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">maxpylang.</span></span><span class="sig-name descname"><span class="pre">MaxPatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">load_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reorder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch" title="Link to this definition">#</a></dt>
+<dd><p>This class represents a MaxMSP patch. A MaxPatch can be created as a copy of a template file,     or by loading in an existing <em>.maxpat</em> file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>template</strong> (<em>str</em><em>, </em><em>optional; default: None</em>) – the path to a template <em>.maxpat</em> file. Can be given as an absolute path, a relative path                      from the current directory, or a relative path from <code class="docutils literal notranslate"><span class="pre">MaxPy/maxpy/data/PATCH_TEMPLATES/</span></code>.</p></li>
+<li><p><strong>load_file</strong> (<em>str</em><em>, </em><em>optional; default: None</em>) – the path to an existing <em>.maxpat</em> file to be loaded in.                       Can be given as an absolute path or a relative path from the current directory.</p></li>
+<li><p><strong>reorder</strong> (<em>bool</em><em>, </em><em>optional; default: True</em>) – whether or not to reassign object ids after loading in an existing file. See <a class="reference internal" href="#maxpylang.MaxPatch.reorder" title="maxpylang.MaxPatch.reorder"><code class="xref py py-func docutils literal notranslate"><span class="pre">MaxPatch.reorder()</span></code></a>.</p></li>
+<li><p><strong>verbose</strong> (<em>bool</em><em>, </em><em>optional; default: False</em>) – print each step (template loaded, objects added, cords made).</p></li>
+</ul>
+</dd>
+</dl>
+<p><strong>Notes:</strong></p>
+<ul class="simple">
+<li><p>If <code class="docutils literal notranslate"><span class="pre">load_file</span></code> is given, <code class="docutils literal notranslate"><span class="pre">template</span></code> is ignored. With neither, you get an empty patch.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">load_file</span></code> reads <code class="docutils literal notranslate"><span class="pre">.maxpat</span></code> and Max for Live <code class="docutils literal notranslate"><span class="pre">.amxd</span></code> files. Until pull request #20 is released, it fails on most
+patches saved by Max, and on frozen devices; see <a class="reference internal" href="../guide/known-issues.html"><span class="doc">Known issues</span></a>.</p></li>
+<li><p>To load abstractions or <code class="docutils literal notranslate"><span class="pre">js</span></code> objects, the <a class="reference internal" href="../topics/linked_files.html"><span class="doc">linked files</span></a> must be in the current directory.</p></li>
+<li><p>To load a patch with <a class="reference internal" href="../topics/ext_packages.html"><span class="doc">external package objects</span></a>, import those packages first.</p></li>
+<li><p><a class="reference internal" href="../topics/unknown_objs.html"><span class="doc">Unknown objects</span></a> keep their patch cords when loaded, but cannot be edited.
+Swap them for known objects with <a class="reference internal" href="#maxpylang.MaxPatch.replace" title="maxpylang.MaxPatch.replace"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MaxPatch.replace()</span></code></a>.</p></li>
+</ul>
+<p><strong>Examples:</strong></p>
+<p>Creating an empty patch:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>A patch prints nothing while it is built. Pass <code class="docutils literal notranslate"><span class="pre">verbose=True</span></code> to see each step. Loading a patch that contains a
+button connected to a counter:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">loaded</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">(</span><span class="n">load_file</span><span class="o">=</span><span class="s2">"my_patch.maxpat"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">Patcher: loading patch from existing file: my_patch.maxpat</span>
+<span class="go">Patcher: button added, total objects 1</span>
+<span class="go">Patcher: counter added, total objects 2</span>
+<span class="go">Patcher: connected: ( button : outlet 0 ---&gt; counter : inlet 0 )</span>
+<span class="go">Patcher: patch loaded from existing file: my_patch.maxpat</span>
+</pre></div>
+</div>
+</dd></dl>
 
-          
-          
-          <a href="../index.html" class="icon icon-home">
-            MaxPy
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
+</section>
+<section id="properties">
+<h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.objs">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">objs</span></span><a class="headerlink" href="#maxpylang.MaxPatch.objs" title="Link to this definition">#</a></dt>
+<dd><p>A dictionary of all Max objects in the patch, stored by object id. Read-only.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.num_objs">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">num_objs</span></span><a class="headerlink" href="#maxpylang.MaxPatch.num_objs" title="Link to this definition">#</a></dt>
+<dd><p>The number of Max objects in the patch. Read-only.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.curr_position">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">curr_position</span></span><a class="headerlink" href="#maxpylang.MaxPatch.curr_position" title="Link to this definition">#</a></dt>
+<dd><p>The current position of the ‘cursor’ at which to place Max objects. Given as a two-element list [x, y] of patch coordinates.
+Can be set using <a class="reference internal" href="#maxpylang.MaxPatch.set_position" title="maxpylang.MaxPatch.set_position"><code class="xref py py-func docutils literal notranslate"><span class="pre">MaxPatch.set_position()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.dict">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">dict</span></span><a class="headerlink" href="#maxpylang.MaxPatch.dict" title="Link to this definition">#</a></dt>
+<dd><p>The JSON dict of the patch. Read-only.</p>
+</dd></dl>
+
+<p><strong>Example:</strong></p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">loaded</span><span class="o">.</span><span class="n">objs</span>
+<span class="go">{'obj-1': button [button], 'obj-2': counter [counter]}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded</span><span class="o">.</span><span class="n">num_objs</span>
+<span class="go">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded</span><span class="o">.</span><span class="n">curr_position</span>
+<span class="go">[0.0, 0.0]</span>
+</pre></div>
+</div>
+</section>
+<section id="placing-and-connecting">
+<h2>Placing and connecting<a class="headerlink" href="#placing-and-connecting" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.place">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">place</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">objs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">randpick</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_objs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'grid'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[80.0,</span> <span class="pre">80.0]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starting_pos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.place" title="Link to this definition">#</a></dt>
+<dd><p>Place objects in the patch.</p>
+<blockquote>
+<div><blockquote>
+<div><p>objs –&gt; list of object names as strings, OR list of objects as prev. created MaxObjects (or mix of both)</p>
+</div></blockquote>
+<dl>
+<dt>randpick –&gt; True: pick n random objs from objs list (default pick 1)</dt><dd><ul class="simple">
+<li><p>num_objs –&gt; integer: n = num_objs</p></li>
+<li><p>num_objs –&gt; list: give error &amp; take first element on list</p></li>
+<li><p>num_objs –&gt; None: n = len(objs)</p></li>
+</ul>
+</dd>
+<dt>randpick –&gt; False: pick all objs on objs list (default each picked once)</dt><dd><blockquote>
+<div><blockquote>
+<div><ul class="simple">
+<li><p>num_objs –&gt; integer: each obj multiplied by num_objs</p></li>
+<li><p>num_objs –&gt; list: each objs multiplied by corresponding num_objs entry</p></li>
+<li><p>num_objs –&gt; None: n = len(objs)</p></li>
+</ul>
+</div></blockquote>
+<p>seed –&gt; random seed for picking/placing objs, if None then random seed</p>
+</div></blockquote>
+<p>weights –&gt; weight probabilities for picking objs, if None then equal probability</p>
+</dd>
+</dl>
+</div></blockquote>
+<dl class="simple">
+<dt>spacing_type –&gt; options for how to place objs on canvas</dt><dd><ul class="simple">
+<li><dl class="simple">
+<dt>“grid”: objects centered on a grid</dt><dd><ul>
+<li><p>spacing –&gt; tuple/list length 2: [x, y] grid spacings</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>“random”: random locations, using same seed as before (overlaps possible)</dt><dd><ul>
+<li><p>spacing –&gt; N/A</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>“custom”: location specified for each object</dt><dd><ul>
+<li><p>spacing –&gt; list: positions [[x, y]], can only be used for num_objs=1</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>“vertical”: objects stacked vertically</dt><dd><ul>
+<li><p>spacing –&gt; number: specify height</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</dd>
+</dl>
+<p>starting_pos –&gt; starting position to place from, must be tuple/list length 2: [x, y]</p>
+<p>verbose –&gt; print output for seed, etc.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a list of the MaxObjects that have been created</p>
+</dd>
+</dl>
+<p><strong>Note:</strong> <code class="docutils literal notranslate"><span class="pre">place()</span></code> always returns a <strong>list</strong>, even for one object. Use <code class="docutils literal notranslate"><span class="pre">[0]</span></code>:
+<code class="docutils literal notranslate"><span class="pre">osc</span> <span class="pre">=</span> <span class="pre">patch.place(&quot;cycle~</span> <span class="pre">440&quot;)[0]</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.set_position">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">set_position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_place</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.set_position" title="Link to this definition">#</a></dt>
+<dd><p>Set the current “cursor” position from which objects will be placed.</p>
+<p>Must be formatted as [x, y] tuple or int of length 2.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.connect">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">connections</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.connect" title="Link to this definition">#</a></dt>
+<dd><p>This method creates patchcords to connect objects. <em>currently fixing connection specification…</em></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*connections</strong> – a list of connections to make. Each connection must be specified as a tuple     (<code class="xref py py-class docutils literal notranslate"><span class="pre">Outlet</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Inlet</span></code> (, <code class="docutils literal notranslate"><span class="pre">list</span></code>)). The optional third element specifies midpoints     (curves) of the patchcord as a list of [x, y] coordinates.</p></li>
+<li><p><strong>verbose</strong> (<em>bool</em><em>, </em><em>optional; default: False</em>) – print each cord as it is made.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+<p><strong>Example:</strong></p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">osc</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"cycle~ 440"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dac</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"ezdac~"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dac</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dac</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">Patcher: connected: ( cycle~ : outlet 0 ---&gt; ezdac~ : inlet 0 )</span>
+<span class="go">Patcher: connected: ( cycle~ : outlet 0 ---&gt; ezdac~ : inlet 1 )</span>
+</pre></div>
+</div>
+<p>A connection can be a tuple <code class="docutils literal notranslate"><span class="pre">(outlet,</span> <span class="pre">inlet)</span></code> or a list <code class="docutils literal notranslate"><span class="pre">[outlet,</span> <span class="pre">inlet]</span></code>. Only the tuple
+form is checked by a type checker.</p>
+</dd></dl>
+
+</section>
+<section id="saving">
+<h2>Saving<a class="headerlink" href="#saving" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.save">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default.maxpat'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.save" title="Link to this definition">#</a></dt>
+<dd><p>Save to .maxpat or .amxd file.</p>
+<p>Usage:
+filename –&gt; savefile name (.maxpat or .amxd)
+device_type –&gt; for Max for Live .amxd files: “instrument”, “audio_effect”, or “midi_effect”</p>
+<blockquote>
+<div><p>required when saving as .amxd; when set, forces .amxd extension</p>
+</div></blockquote>
+<dl class="simple">
+<dt>verbose –&gt; print one line naming the file, how many objects and cords it has, and how</dt><dd><p>many problems the checks found, e.g.
+saved hello_world.maxpat (2 objects, 1 cord, no problems found)</p>
+</dd>
+<dt>check –&gt; check the patch once it is written: unknown objects, js links, cords, and the</dt><dd><p>shape of the patch (GraphWarning for a hot loop, audio feedback with no delay,
+or output that reaches nothing). For the full report, call patch.check().</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="editing">
+<h2>Editing<a class="headerlink" href="#editing" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.replace">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">replace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">curr_obj_num</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_obj</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">new_attribs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.replace" title="Link to this definition">#</a></dt>
+<dd><p>Replace an object in the patch with a different object.</p>
+<p>The new object can be specified as a string, or by reference to a MaxObject.
+Attributes in common (i.e. common box attribs) between old/new objects can be retained (will automatically retain).  
+Additional attribute settings will override retained attributes.
+Patchcords will automatically be retained if possible, starting from xlet 0.</p>
+<p>curr_obj_num –&gt; id number in ‘obj-num’ string format of current object to be replaced
+new_obj –&gt; either string specification or MaxObject of new object
+retain –&gt; retain all attributes in common between old/new objects
+verbose –&gt; log to console
+new_attribs –&gt; any new attributes to give to the new object</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.delete">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">objs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.delete" title="Link to this definition">#</a></dt>
+<dd><p>Delete objects and/or patchcords.
+Deleting objects will automatically delete any patchcords attached to them.</p>
+<blockquote>
+<div><p>objs –&gt; list of string “obj-num” objects to delete</p>
+</div></blockquote>
+<p>cords –&gt; list of connections (Outlet, Inlet)</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.reorder">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">reorder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.reorder" title="Link to this definition">#</a></dt>
+<dd><p>Re-number objects in patch, starting from 1.</p>
+</dd></dl>
+
+</section>
+<section id="inspecting-and-checking">
+<h2>Inspecting and checking<a class="headerlink" href="#inspecting-and-checking" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.inspect">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">inspect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">objs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">info</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'all'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.inspect" title="Link to this definition">#</a></dt>
+<dd><p>Get desired information about specified objects.</p>
+<blockquote>
+<div><dl class="simple">
+<dt>objs –&gt; list of objs to get info about, as strings “obj-num”</dt><dd><ul class="simple">
+<li><p>if objs=”all”, print info for each object</p></li>
+</ul>
+</dd>
+<dt>info –&gt; desired info to print out </dt><dd><ul class="simple">
+<li><p>“all”: print all info below</p></li>
+<li><p>“canvas”: print obj-num, position, connections to each inlet/outlet</p></li>
+<li></li>
+<li><p>“attributes”: print current settings of all available attributes</p></li>
+<li><p>“common-box”: print current settings of common box attributes, if applicable</p></li>
+<li><p>“obj-attribs”: print current settings of obj-specific attributes, if applicable</p></li>
+<li></li>
+<li><p>“connections”: print connections to each inlet/outlet</p></li>
+<li><p>“position”: print position on canvas</p></li>
+</ul>
+</dd>
+</dl>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxPatch.check">
+<span class="sig-prename descclassname"><span class="pre">MaxPatch.</span></span><span class="sig-name descname"><span class="pre">check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">flags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxPatch.check" title="Link to this definition">#</a></dt>
+<dd><p>This method checks the patch for linked abstractions, unknown objects, linked/unlinked js objects,
+cords that send audio into an inlet that takes no audio, and problems in the shape of the
+patch: hot loops, audio feedback with no delay, outputs that reach nothing, a tapout~
+with no tapin~, and names (receive, receive~, buffer~ readers) with nothing on the other end.
+For a device and for Live parameters it also checks what the device type needs, the level
+reaching plugout~, parameter names used twice, parameters with no cords, and a parameter
+range against the inlet it reaches.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*flags</strong> (<em>str</em><em>, </em><em>optional</em>) – takes keywords <code class="docutils literal notranslate"><span class="pre">'abstractions'</span></code>, <code class="docutils literal notranslate"><span class="pre">'unknowns'</span></code>, <code class="docutils literal notranslate"><span class="pre">'js'</span></code>, <code class="docutils literal notranslate"><span class="pre">'cords'</span></code>. If no flags given,
+checks all five categories. <code class="docutils literal notranslate"><span class="pre">'graph'</span></code> checks the shape of the patch.</p></li>
+<li><p><strong>device_type</strong> – the Max for Live device type the patch is saved as, if any. Inside a
+device, dac~ and ezdac~ are not outputs, and the checks that only hold inside Live run.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>outputs a list of all the objects that fall under the specified categories,     identified by object id, name, text, and linked file (if applicable).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>printed output</p>
+</dd>
+</dl>
+<p><code class="docutils literal notranslate"><span class="pre">save()</span></code> runs this for you unless you pass <code class="docutils literal notranslate"><span class="pre">check=False</span></code>. See also
+<a class="reference internal" href="../topics/linked_files.html"><span class="doc">Linked files</span></a> and <a class="reference internal" href="../topics/unknown_objs.html"><span class="doc">Unknown objects</span></a>.</p>
+<p><strong>Example:</strong></p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"not-an-obj"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">patch</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
+<span class="go">PatchCheck: unknown objects :</span>
+<span class="go">               obj-3 : not-an-obj [not-an-obj]</span>
+<span class="go">PatchCheck: unlinked js objects : no unlinked js objects</span>
+<span class="go">PatchCheck: linked js objects (files must be in same folder as patch file): no linked js objects</span>
+<span class="go">PatchCheck: linked abstractions (files must be in same folder as patch file): no linked abstractions</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+  <nav class="pager" aria-label="Previous and next page"><a class="prev" href="API.html"><span>Previous</span>API reference</a><a class="next" href="maxobject.html"><span>Next</span>MaxObject</a>
+  </nav>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<div id="searchbox" role="search">
+  <form class="search" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
   </form>
 </div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
+<h3><a href="../contents.html">Table of Contents</a></h3>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/connecting.html">Connecting objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/max-for-live.html">Max for Live</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/checks.html">Checks and warnings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/editor-setup.html">Editor setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/type-system.html">Type system: Max for Live gaps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/agents.html">Coding agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/known-issues.html">Known issues</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">More</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../topics/topics.html">Topics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="API.html">API reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../support.html">Support</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="API.html">API</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">MaxPatch</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#instantiation">Instantiation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#properties">Properties</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#functions">Functions</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="maxobject.html">MaxObject</a></li>
-<li class="toctree-l2"><a class="reference internal" href="inlet.html">Inlet</a></li>
-<li class="toctree-l2"><a class="reference internal" href="outlet.html">Outlet</a></li>
-</ul>
-</li>
 <li class="toctree-l1"><a class="reference internal" href="../indices.html">Indices</a></li>
 </ul>
 
         </div>
       </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">MaxPy</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="API.html">API</a></li>
-      <li class="breadcrumb-item active">MaxPatch</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/API/maxpatch.rst.txt" rel="nofollow"> View page source</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="maxpatch">
-<h1>MaxPatch<a class="headerlink" href="#maxpatch" title="Link to this heading">¶</a></h1>
-<section id="instantiation">
-<h2>Instantiation<a class="headerlink" href="#instantiation" title="Link to this heading">¶</a></h2>
-</section>
-<section id="properties">
-<h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">¶</a></h2>
-<p><strong>Example:</strong></p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">loaded_patch</span><span class="o">.</span><span class="n">objs</span>
-<span class="go">{'obj-1': button [button], 'obj-2': counter [counter]}</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded_patch</span><span class="o">.</span><span class="n">num_objs</span>
-<span class="go">2</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded_patch</span><span class="o">.</span><span class="n">curr_position</span>
-<span class="go">[0.0, 0.0]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded_patch</span><span class="o">.</span><span class="n">dict</span>
-<span class="go">{</span>
-<span class="go">'patcher':</span>
-<span class="go">        {</span>
-<span class="go">        'fileversion': 1,</span>
-<span class="go">        ...</span>
-<span class="go">        'boxes': [ ... ],</span>
-<span class="go">        'lines': [ ... ],</span>
-<span class="go">        'dependency_cache': [],</span>
-<span class="go">        'autosave': 0</span>
-<span class="go">        }</span>
-<span class="go">}</span>
-</pre></div>
-</div>
-</section>
-<section id="functions">
-<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
-</section>
-</section>
-
-
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="API.html" class="btn btn-neutral float-left" title="API" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="maxobject.html" class="btn btn-neutral float-right" title="MaxObject" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+      <div class="clearer"></div>
     </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2022, Ranger Liu.</p>
-  </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
-</footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
-
-</body>
+  <footer class="foot">
+    <span>MaxPyLang 0.2.0, by the Barnard Programming Languages Lab</span>
+    <span>&#169; 2022-2026, Ranger Liu, Mark Santolucito and contributors</span>
+  </footer>
+  </body>
 </html>

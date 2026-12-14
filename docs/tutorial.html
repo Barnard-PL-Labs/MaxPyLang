@@ -1,330 +1,209 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="./">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tutorial &mdash; MaxPy 0.0.1 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  
-      <script src="_static/documentation_options.js?v=d45e8c67"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="_static/js/theme.js"></script>
+    <title>Tutorial &#8212; MaxPyLang 0.2.0</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=b15b2cea" />
+    <script src="_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="canonical" href="https://barnard-pl-labs.github.io/MaxPyLang/tutorial.html" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Topics" href="topics/topics.html" />
-    <link rel="prev" title="Installation" href="install.html" /> 
-</head>
+    <link rel="prev" title="Installation" href="install.html" />
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head><body>
+  <header class="top">
+    <nav>
+      <a href="./" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="./#objects">Objects</a>
+      <a href="guide/getting-started.html">Get started</a>
+      <a href="#" class="on">Tutorial</a>
+      <a href="contents.html">Guide</a>
+      <a href="API/API.html">API</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
+    </nav>
+  </header>  
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+    <div class="document">
+  
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="tutorial">
+<h1>Tutorial<a class="headerlink" href="#tutorial" title="Link to this heading">#</a></h1>
+<p>Three short scripts, each a step past <a class="reference internal" href="guide/getting-started.html"><span class="doc">Getting started</span></a>. Run each one with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">&lt;file&gt;.py</span></code>; it writes a <code class="docutils literal notranslate"><span class="pre">.maxpat</span></code> you open in Max. All three are in
+<a class="reference external" href="https://github.com/Barnard-PL-Labs/MaxPyLang/tree/main/docs/examples"><code class="docutils literal notranslate"><span class="pre">docs/examples/</span></code></a> and are
+run and type-checked with the docs.</p>
+<section id="a-chord-made-in-a-loop">
+<h2>A chord, made in a loop<a class="headerlink" href="#a-chord-made-in-a-loop" title="Link to this heading">#</a></h2>
+<p>Code is quickest where a patch repeats itself. This places one <code class="docutils literal notranslate"><span class="pre">cycle~</span></code> per note of a chord,
+mixes them in a <code class="docutils literal notranslate"><span class="pre">*~</span></code> and sends the mix to both speakers:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Tutorial: four oscillators placed in a loop, mixed and sent to the speakers."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">maxpylang.objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">cycle_tilde</span><span class="p">,</span> <span class="n">ezdac_tilde</span><span class="p">,</span> <span class="n">times_tilde</span>
 
-          
-          
-          <a href="index.html" class="icon icon-home">
-            MaxPy
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
+<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="c1"># A chord: one cycle~ per frequency, side by side along the top.</span>
+<span class="n">frequencies</span> <span class="o">=</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mf">277.18</span><span class="p">,</span> <span class="mf">329.63</span><span class="p">,</span> <span class="mi">440</span><span class="p">]</span>
+<span class="n">oscillators</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">freq</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">frequencies</span><span class="p">):</span>
+    <span class="n">patch</span><span class="o">.</span><span class="n">set_position</span><span class="p">(</span><span class="mi">30</span> <span class="o">+</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">i</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">oscillators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">cycle_tilde</span><span class="p">(</span><span class="n">freq</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="c1"># Signal cords into one inlet add up, so scale the sum down before the speakers.</span>
+<span class="n">patch</span><span class="o">.</span><span class="n">set_position</span><span class="p">(</span><span class="mi">130</span><span class="p">,</span> <span class="mi">110</span><span class="p">)</span>
+<span class="n">mix</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">times_tilde</span><span class="p">(</span><span class="mf">0.2</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">patch</span><span class="o">.</span><span class="n">set_position</span><span class="p">(</span><span class="mi">130</span><span class="p">,</span> <span class="mi">180</span><span class="p">)</span>
+<span class="n">dac</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">ezdac_tilde</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">osc</span> <span class="ow">in</span> <span class="n">oscillators</span><span class="p">:</span>
+    <span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mix</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">mix</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dac</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="n">mix</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dac</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"chord"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Things to notice:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">place()</span></code> always returns a list, so <code class="docutils literal notranslate"><span class="pre">[0]</span></code> takes the one object it placed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">set_position(x,</span> <span class="pre">y)</span></code> before each <code class="docutils literal notranslate"><span class="pre">place()</span></code> lays the patch out top to bottom, so it reads well
+in Max. Without it, objects go on a grid in the order you place them.</p></li>
+<li><p>Several signal cords into one inlet add up, as in Max. That is why the mix is scaled by
+<code class="docutils literal notranslate"><span class="pre">0.2</span></code> before <code class="docutils literal notranslate"><span class="pre">ezdac~</span></code>.</p></li>
+<li><p>Change <code class="docutils literal notranslate"><span class="pre">frequencies</span></code> and run it again: four notes or forty, the script is the same length.</p></li>
+</ul>
+</section>
+<section id="a-random-patch">
+<h2>A random patch<a class="headerlink" href="#a-random-patch" title="Link to this heading">#</a></h2>
+<p>Python’s <code class="docutils literal notranslate"><span class="pre">random</span></code> makes a different patch every run. Here a <code class="docutils literal notranslate"><span class="pre">metro</span></code> drives five <code class="docutils literal notranslate"><span class="pre">random</span></code>
+objects, each with its own range, and each shows its numbers in a number box:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Tutorial: a random patch. Each run picks different ranges; seed it to get the same one back."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">maxpylang.objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">metro</span><span class="p">,</span> <span class="n">number</span>
+
+<span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>  <span class="c1"># remove this line for a different patch every run</span>
+<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">patch</span><span class="o">.</span><span class="n">set_position</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+<span class="n">clock</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">metro</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="mi">1</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># @active 1: it ticks as soon as the patch opens</span>
+
+<span class="c1"># Five random generators, each with its own range, each shown in a number box below it.</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+    <span class="n">patch</span><span class="o">.</span><span class="n">set_position</span><span class="p">(</span><span class="mi">30</span> <span class="o">+</span> <span class="mi">90</span> <span class="o">*</span> <span class="n">i</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">gen</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="sa">f</span><span class="s2">"random </span><span class="si">{</span><span class="n">top</span><span class="si">}</span><span class="s2">"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># a string works for any object</span>
+    <span class="n">patch</span><span class="o">.</span><span class="n">set_position</span><span class="p">(</span><span class="mi">30</span> <span class="o">+</span> <span class="mi">90</span> <span class="o">*</span> <span class="n">i</span><span class="p">,</span> <span class="mi">160</span><span class="p">)</span>
+    <span class="n">shown</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">number</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">clock</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">gen</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="n">gen</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">shown</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"random_numbers"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">random.seed(7)</span></code> makes the same patch every time; take it out to get a new one. The object is
+given as a string here, <code class="docutils literal notranslate"><span class="pre">&quot;random</span> <span class="pre">1000&quot;</span></code>, the text you would type in the box: strings work for
+any object, while the stubs from <code class="docutils literal notranslate"><span class="pre">maxpylang.objects</span></code> (<code class="docutils literal notranslate"><span class="pre">metro(500,</span> <span class="pre">active=1)</span></code>, <code class="docutils literal notranslate"><span class="pre">number</span></code>) also let your
+editor check the cords as you type (see <a class="reference internal" href="guide/editor-setup.html"><span class="doc">Editor setup</span></a>).</p>
+</section>
+<section id="editing-a-saved-patch">
+<h2>Editing a saved patch<a class="headerlink" href="#editing-a-saved-patch" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MaxPatch(load_file=...)</span></code> opens a patch to change it. This saves a patch, loads it back, finds
+its <code class="docutils literal notranslate"><span class="pre">metro</span></code> by name and adds a <code class="docutils literal notranslate"><span class="pre">print</span></code> that logs each tick in the Max console:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Tutorial: save a patch, load it back, add to it, and save it under a new name."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">maxpylang.objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">metro</span><span class="p">,</span> <span class="n">print_</span>
+
+<span class="c1"># A patch to start from: a metro, saved as ticks.maxpat.</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">first</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">metro</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># @active 1: it ticks as soon as the patch opens</span>
+<span class="n">first</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"ticks"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="c1"># Load it, find the metro by name, and print its ticks in the Max console.</span>
+<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">(</span><span class="n">load_file</span><span class="o">=</span><span class="s2">"ticks.maxpat"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">clock</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">obj</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">objs</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">obj</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"metro"</span><span class="p">)</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">print_</span><span class="p">(</span><span class="s2">"tick"</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">clock</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">log</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"ticks_logged"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">patch.objs</span></code> holds every object, by id. Loading works for patches written by maxpylang; until
+pull request #20 is released it fails on most patches saved by Max itself (see
+<a class="reference internal" href="guide/known-issues.html"><span class="doc">Known issues</span></a>).</p>
+</section>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="guide/connecting.html"><span class="doc">Connecting objects</span></a>: inlets and outlets, stubs, and wiring many objects at once</p></li>
+<li><p><a class="reference internal" href="guide/max-for-live.html"><span class="doc">Max for Live</span></a>: save the same patch as an Ableton Live device</p></li>
+<li><p><a class="reference internal" href="guide/checks.html"><span class="doc">Checks and warnings</span></a>: what maxpylang checks when you save</p></li>
+<li><p><a class="reference internal" href="API/API.html"><span class="doc">API reference</span></a>: every class and method</p></li>
+<li><p>The <a class="reference external" href="https://barnard-pl-labs.github.io/MaxPyLang/">object reference</a>: every object, with an example you can play in the browser</p></li>
+</ul>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+  <nav class="pager" aria-label="Previous and next page"><a class="prev" href="install.html"><span>Previous</span>Installation</a><a class="next" href="topics/topics.html"><span>Next</span>Topics</a>
+  </nav>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<div id="searchbox" role="search">
+  <form class="search" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
   </form>
 </div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
+<h3><a href="contents.html">Table of Contents</a></h3>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/connecting.html">Connecting objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/max-for-live.html">Max for Live</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/checks.html">Checks and warnings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/editor-setup.html">Editor setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/type-system.html">Type system: Max for Live gaps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/agents.html">Coding agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/known-issues.html">Known issues</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">More</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Tutorial</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#getting-started">Getting Started</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#installation">Installation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#hello-world">Hello World</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#basic-concepts">Basic Concepts</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#creating-a-patch">Creating a Patch</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#placing-objects">Placing Objects</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#connecting-objects">Connecting Objects</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#saving-patches">Saving Patches</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#working-with-inlets-and-outlets">Working with Inlets and Outlets</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#example-building-a-simple-synth">Example: Building a Simple Synth</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#example-random-patch-generation">Example: Random Patch Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#loading-existing-patches">Loading Existing Patches</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#next-steps">Next Steps</a></li>
-</ul>
-</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Tutorial</a></li>
 <li class="toctree-l1"><a class="reference internal" href="topics/topics.html">Topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API/API.html">API reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="support.html">Support</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API/API.html">API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="indices.html">Indices</a></li>
 </ul>
 
         </div>
       </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">MaxPy</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Tutorial</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="_sources/tutorial.rst.txt" rel="nofollow"> View page source</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="tutorial">
-<h1>Tutorial<a class="headerlink" href="#tutorial" title="Link to this heading">¶</a></h1>
-<p>This tutorial will guide you through creating MaxMSP patches with MaxPyLang.</p>
-<section id="getting-started">
-<h2>Getting Started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h2>
-<section id="installation">
-<h3>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h3>
-<p>First, install MaxPyLang:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Barnard-PL-Labs/MaxPyLang.git
-<span class="nb">cd</span><span class="w"> </span>MaxPyLang
-pip3<span class="w"> </span>install<span class="w"> </span>.
-</pre></div>
-</div>
-</section>
-<section id="hello-world">
-<h3>Hello World<a class="headerlink" href="#hello-world" title="Link to this heading">¶</a></h3>
-<p>Let’s create a simple oscillator patch that generates a 440 Hz tone:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
-
-<span class="c1"># Create a new patch</span>
-<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">()</span>
-
-<span class="c1"># Place objects</span>
-<span class="n">osc</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"cycle~ 440"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">dac</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"ezdac~"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-
-<span class="c1"># Connect them</span>
-<span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span><span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dac</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-
-<span class="c1"># Save the patch</span>
-<span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"hello_world.maxpat"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Run this script, then open <code class="docutils literal notranslate"><span class="pre">hello_world.maxpat</span></code> in MaxMSP. Click the DAC (ezdac~) to hear the tone!</p>
-</section>
-</section>
-<section id="basic-concepts">
-<h2>Basic Concepts<a class="headerlink" href="#basic-concepts" title="Link to this heading">¶</a></h2>
-<section id="creating-a-patch">
-<h3>Creating a Patch<a class="headerlink" href="#creating-a-patch" title="Link to this heading">¶</a></h3>
-<p>Every MaxPyLang script starts by creating a MaxPatch object:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
-<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">()</span>
-</pre></div>
-</div>
-</section>
-<section id="placing-objects">
-<h3>Placing Objects<a class="headerlink" href="#placing-objects" title="Link to this heading">¶</a></h3>
-<p>Use <code class="docutils literal notranslate"><span class="pre">patch.place()</span></code> to add objects to your patch. The method returns a list of created objects:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Place a single object</span>
-<span class="n">metro</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"metro 500"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-
-<span class="c1"># Place multiple objects</span>
-<span class="n">oscs</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"cycle~ 220"</span><span class="p">,</span> <span class="s2">"cycle~ 330"</span><span class="p">,</span> <span class="s2">"cycle~ 440"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>You can also specify placement options:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Grid placement with custom spacing</span>
-<span class="n">objects</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span>
-    <span class="s2">"cycle~ 100"</span><span class="p">,</span> <span class="s2">"cycle~ 200"</span><span class="p">,</span> <span class="s2">"cycle~ 300"</span><span class="p">,</span>
-    <span class="n">spacing_type</span><span class="o">=</span><span class="s2">"grid"</span><span class="p">,</span>
-    <span class="n">spacing</span><span class="o">=</span><span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">80</span><span class="p">]</span>
-<span class="p">)</span>
-
-<span class="c1"># Vertical placement</span>
-<span class="n">objects</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span>
-    <span class="s2">"random 100"</span><span class="p">,</span> <span class="s2">"random 200"</span><span class="p">,</span> <span class="s2">"random 300"</span><span class="p">,</span>
-    <span class="n">spacing_type</span><span class="o">=</span><span class="s2">"vertical"</span><span class="p">,</span>
-    <span class="n">spacing</span><span class="o">=</span><span class="mi">50</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="connecting-objects">
-<h3>Connecting Objects<a class="headerlink" href="#connecting-objects" title="Link to this heading">¶</a></h3>
-<p>Connect objects using their inlets and outlets:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Connect outlet 0 of obj1 to inlet 0 of obj2</span>
-<span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span><span class="n">obj1</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">obj2</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-
-<span class="c1"># Connect multiple patchcords at once</span>
-<span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
-    <span class="p">[</span><span class="n">obj1</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">obj2</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
-    <span class="p">[</span><span class="n">obj1</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">obj3</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
-    <span class="p">[</span><span class="n">obj2</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">obj4</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="saving-patches">
-<h3>Saving Patches<a class="headerlink" href="#saving-patches" title="Link to this heading">¶</a></h3>
-<p>Save your patch to a .maxpat file:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"my_patch.maxpat"</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-</section>
-<section id="working-with-inlets-and-outlets">
-<h2>Working with Inlets and Outlets<a class="headerlink" href="#working-with-inlets-and-outlets" title="Link to this heading">¶</a></h2>
-<p>Every MaxObject has <code class="docutils literal notranslate"><span class="pre">ins</span></code> (inlets) and <code class="docutils literal notranslate"><span class="pre">outs</span></code> (outlets) that you can access by index:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">osc</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"cycle~ 440"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">dac</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"ezdac~"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-
-<span class="c1"># Access outlets and inlets by index</span>
-<span class="n">outlet</span> <span class="o">=</span> <span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>     <span class="c1"># First outlet of osc</span>
-<span class="n">inlet</span> <span class="o">=</span> <span class="n">dac</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>       <span class="c1"># First inlet of dac</span>
-
-<span class="c1"># Connect them</span>
-<span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span><span class="n">outlet</span><span class="p">,</span> <span class="n">inlet</span><span class="p">])</span>
-</pre></div>
-</div>
-</section>
-<section id="example-building-a-simple-synth">
-<h2>Example: Building a Simple Synth<a class="headerlink" href="#example-building-a-simple-synth" title="Link to this heading">¶</a></h2>
-<p>Let’s create a more complex patch with multiple oscillators:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
-
-<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">()</span>
-
-<span class="c1"># Create oscillators at different frequencies</span>
-<span class="n">frequencies</span> <span class="o">=</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">330</span><span class="p">,</span> <span class="mi">440</span><span class="p">,</span> <span class="mi">550</span><span class="p">]</span>
-<span class="n">oscillators</span> <span class="o">=</span> <span class="p">[]</span>
-
-<span class="k">for</span> <span class="n">freq</span> <span class="ow">in</span> <span class="n">frequencies</span><span class="p">:</span>
-    <span class="n">osc</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cycle~ </span><span class="si">{</span><span class="n">freq</span><span class="si">}</span><span class="s2">"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">oscillators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">osc</span><span class="p">)</span>
-
-<span class="c1"># Create a mixer</span>
-<span class="n">mixer</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"*~ 0.25"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># Scale volume to avoid clipping</span>
-<span class="n">dac</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"ezdac~"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-
-<span class="c1"># Connect all oscillators to mixer</span>
-<span class="k">for</span> <span class="n">osc</span> <span class="ow">in</span> <span class="n">oscillators</span><span class="p">:</span>
-    <span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span><span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mixer</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-
-<span class="c1"># Connect mixer to speakers</span>
-<span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span><span class="n">mixer</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dac</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-
-<span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"multi_oscillator.maxpat"</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="example-random-patch-generation">
-<h2>Example: Random Patch Generation<a class="headerlink" href="#example-random-patch-generation" title="Link to this heading">¶</a></h2>
-<p>MaxPyLang makes it easy to generate patches programmatically:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
-
-<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">()</span>
-
-<span class="c1"># Generate random number generators</span>
-<span class="n">num_generators</span> <span class="o">=</span> <span class="mi">5</span>
-<span class="n">generators</span> <span class="o">=</span> <span class="p">[]</span>
-
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_generators</span><span class="p">):</span>
-    <span class="n">max_val</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
-    <span class="n">gen</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="sa">f</span><span class="s2">"random </span><span class="si">{</span><span class="n">max_val</span><span class="si">}</span><span class="s2">"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">generators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span>
-
-<span class="c1"># Create outputs</span>
-<span class="n">outputs</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_generators</span><span class="p">):</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"number"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">outputs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-
-<span class="c1"># Connect generators to outputs</span>
-<span class="k">for</span> <span class="n">gen</span><span class="p">,</span> <span class="n">out</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">generators</span><span class="p">,</span> <span class="n">outputs</span><span class="p">):</span>
-    <span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span><span class="n">gen</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">out</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-
-<span class="c1"># Add a metro to trigger them all</span>
-<span class="n">metro</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"metro 1000"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<span class="k">for</span> <span class="n">gen</span> <span class="ow">in</span> <span class="n">generators</span><span class="p">:</span>
-    <span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span><span class="n">metro</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">gen</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-
-<span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"random_generators.maxpat"</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="loading-existing-patches">
-<h2>Loading Existing Patches<a class="headerlink" href="#loading-existing-patches" title="Link to this heading">¶</a></h2>
-<p>You can load and modify existing MaxMSP patches:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">maxpylang</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
-
-<span class="c1"># Load an existing patch</span>
-<span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">(</span><span class="s2">"existing_patch.maxpat"</span><span class="p">)</span>
-
-<span class="c1"># Add new objects</span>
-<span class="n">new_obj</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"print"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-
-<span class="c1"># Save modified patch</span>
-<span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"modified_patch.maxpat"</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="next-steps">
-<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
-<ul class="simple">
-<li><p>Explore the <a class="reference internal" href="API/API.html"><span class="doc">API</span></a> for complete reference documentation</p></li>
-<li><p>Check out <a class="reference internal" href="topics/topics.html"><span class="doc">Topics</span></a> for advanced features</p></li>
-<li><p>See the <code class="docutils literal notranslate"><span class="pre">examples/</span></code> directory for more complex patches</p></li>
-<li><p>Learn about <a class="reference internal" href="topics/unknown_objs.html"><span class="doc">Unknown Objects</span></a> and <a class="reference internal" href="topics/linked_files.html"><span class="doc">Linked Files</span></a></p></li>
-</ul>
-</section>
-</section>
-
-
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="install.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="topics/topics.html" class="btn btn-neutral float-right" title="Topics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+      <div class="clearer"></div>
     </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2022, Ranger Liu.</p>
-  </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
-</footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
-
-</body>
+  <footer class="foot">
+    <span>MaxPyLang 0.2.0, by the Barnard Programming Languages Lab</span>
+    <span>&#169; 2022-2026, Ranger Liu, Mark Santolucito and contributors</span>
+  </footer>
+  </body>
 </html>

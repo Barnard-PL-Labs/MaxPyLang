@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Coding agents &#8212; MaxPyLang 0.2.0</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=b15b2cea" />
+    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="canonical" href="https://barnard-pl-labs.github.io/MaxPyLang/guide/agents.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Known issues" href="known-issues.html" />
+    <link rel="prev" title="Type system: Max for Live gaps" href="type-system.html" />
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head><body>
+  <header class="top">
+    <nav>
+      <a href="../" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="../#objects">Objects</a>
+      <a href="getting-started.html">Get started</a>
+      <a href="../tutorial.html">Tutorial</a>
+      <a href="../contents.html" class="on">Guide</a>
+      <a href="../API/API.html">API</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
+    </nav>
+  </header>  
+
+    <div class="document">
+  
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="coding-agents">
+<h1>Coding agents<a class="headerlink" href="#coding-agents" title="Link to this heading">#</a></h1>
+<p>MaxPyLang is easy to drive from a coding agent such as Claude Code, Cursor or Copilot: the
+agent writes a Python script, and you open the patch it saves.</p>
+<section id="give-the-agent-the-docs">
+<h2>Give the agent the docs<a class="headerlink" href="#give-the-agent-the-docs" title="Link to this heading">#</a></h2>
+<p>This site is also published as plain text for agents:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://barnard-pl-labs.github.io/MaxPyLang/llms.txt"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></a>: a short index of the pages.</p></li>
+<li><p><a class="reference external" href="https://barnard-pl-labs.github.io/MaxPyLang/llms-full.txt"><code class="docutils literal notranslate"><span class="pre">llms-full.txt</span></code></a>: every page and
+the API reference in one Markdown file. Paste the link, or the file, into the agent’s context.</p></li>
+</ul>
+</section>
+<section id="maxpylang-setup-agent">
+<h2><code class="docutils literal notranslate"><span class="pre">maxpylang</span> <span class="pre">setup-agent</span></code><a class="headerlink" href="#maxpylang-setup-agent" title="Link to this heading">#</a></h2>
+<p>Run this once in your project folder, after installing:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>maxpylang<span class="w"> </span>setup-agent
+</pre></div>
+</div>
+<p>(If your shell can’t find <code class="docutils literal notranslate"><span class="pre">maxpylang</span></code>, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">maxpylang</span> <span class="pre">setup-agent</span></code>.)</p>
+<p>It writes a guide to the MaxPyLang API into <code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code>, which most coding agents read on
+their own, and adds one line, <code class="docutils literal notranslate"><span class="pre">&#64;AGENTS.md</span></code>, to <code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code> so Claude Code reads it too. The
+guide sits between two marker lines, so anything else in those files is kept. Run it again
+after upgrading MaxPyLang to refresh the guide. <code class="docutils literal notranslate"><span class="pre">maxpylang</span> <span class="pre">setup-claude</span></code> is another name for
+the same command.</p>
+</section>
+<section id="ask-the-agent-to-check-its-work">
+<h2>Ask the agent to check its work<a class="headerlink" href="#ask-the-agent-to-check-its-work" title="Link to this heading">#</a></h2>
+<p>Agents make the same mistakes people do. Two instructions catch most of them:</p>
+<ul class="simple">
+<li><p><em>Run the script and fix every <code class="docutils literal notranslate"><span class="pre">UnknownObjectWarning</span></code>, <code class="docutils literal notranslate"><span class="pre">ConnectionWarning</span></code> and
+<code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code>, until <code class="docutils literal notranslate"><span class="pre">save()</span></code> reports none.</em> These catch misspelled objects, audio wired
+into message-only inlets, hot loops, and parts of the patch that reach nothing.
+See <a class="reference internal" href="checks.html"><span class="doc">Checks and warnings</span></a>.</p></li>
+<li><p><em>Use the stubs from <code class="docutils literal notranslate"><span class="pre">maxpylang.objects</span></code> and tuples in <code class="docutils literal notranslate"><span class="pre">connect()</span></code>, then run <code class="docutils literal notranslate"><span class="pre">mypy</span></code> on the
+script and fix every error.</em> This catches the same cord mistakes, and wrong inlet numbers,
+before the script runs.</p></li>
+</ul>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+  <nav class="pager" aria-label="Previous and next page"><a class="prev" href="type-system.html"><span>Previous</span>Type system: Max for Live gaps</a><a class="next" href="known-issues.html"><span>Next</span>Known issues</a>
+  </nav>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<div id="searchbox" role="search">
+  <form class="search" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+  </form>
+</div>
+<h3><a href="../contents.html">Table of Contents</a></h3>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="connecting.html">Connecting objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="max-for-live.html">Max for Live</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Checks and warnings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="editor-setup.html">Editor setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="type-system.html">Type system: Max for Live gaps</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Coding agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-issues.html">Known issues</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">More</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topics/topics.html">Topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../API/API.html">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../indices.html">Indices</a></li>
+</ul>
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+  <footer class="foot">
+    <span>MaxPyLang 0.2.0, by the Barnard Programming Languages Lab</span>
+    <span>&#169; 2022-2026, Ranger Liu, Mark Santolucito and contributors</span>
+  </footer>
+  </body>
+</html>

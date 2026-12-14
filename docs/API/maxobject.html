@@ -1,118 +1,197 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="../">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MaxObject &mdash; MaxPy 0.0.1 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  
-      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
-      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../_static/js/theme.js"></script>
+    <title>MaxObject &#8212; MaxPyLang 0.2.0</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=b15b2cea" />
+    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="canonical" href="https://barnard-pl-labs.github.io/MaxPyLang/API/maxobject.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Inlet" href="inlet.html" />
-    <link rel="prev" title="MaxPatch" href="maxpatch.html" /> 
-</head>
+    <link rel="prev" title="MaxPatch" href="maxpatch.html" />
+  <!-- MaxPyLang docs site: designed and built by Katie Wang, 2026 -->
+  <meta name="author" content="Katie Wang" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head><body>
+  <header class="top">
+    <nav>
+      <a href="../" class="home" title="Back to the top" aria-label="Home"><span aria-hidden="true"></span></a>
+      <a href="../#objects">Objects</a>
+      <a href="../guide/getting-started.html">Get started</a>
+      <a href="../tutorial.html">Tutorial</a>
+      <a href="../contents.html">Guide</a>
+      <a href="API.html" class="on">API</a>
+      <a href="https://www.maxpystudio.com/">MaxPyStudio</a>
+      <a href="https://github.com/Barnard-PL-Labs/MaxPyLang#readme" class="gh" title="MaxPyLang on GitHub" aria-label="GitHub"><span aria-hidden="true"></span></a>
+      <a href="https://www.youtube.com/@FishPyler" class="gh yt" title="MaxPyLang on YouTube" aria-label="YouTube"><span aria-hidden="true"></span></a>
+    </nav>
+  </header>  
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+    <div class="document">
+  
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="maxobject">
+<h1>MaxObject<a class="headerlink" href="#maxobject" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="maxpylang.MaxObject">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">maxpylang.</span></span><span class="sig-name descname"><span class="pre">MaxObject</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">abstraction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outlets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra_attribs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject" title="Link to this definition">#</a></dt>
+<dd><p>This class represents a Max object within a Max patch.</p>
+<p>To create a <em>cycle~</em> object with a frequency of 440 Hz, you would use the in-box text: <code class="docutils literal notranslate"><span class="pre">&quot;cycle~</span> <span class="pre">440&quot;</span></code>.     
+You can also include attributes in the in-box text by using the ‘&#64;’ symbol followed by the attribute name and value.     For example, to create a <em>jit.movie</em> object that loads the file <em>crashtest.mov</em>, you would use the in-box text:     <code class="docutils literal notranslate"><span class="pre">&quot;jit.movie</span> <span class="pre">&#64;moviefile</span> <span class="pre">crashtest.mov&quot;</span></code>.
+TODO: this seems to not work for UI objects maybe. 
+Objects have inlets and outlets, which are accessible via the <code class="docutils literal notranslate"><span class="pre">.ins</span></code> and <code class="docutils literal notranslate"><span class="pre">.outs</span></code> properties, respectively.     You can access individual inlets and outlets by indexing into these lists. For example, to access the first outlet of an object     named <em>myobj</em>, you would use <code class="docutils literal notranslate"><span class="pre">myobj.outs[0]</span></code>.</p>
+<p>Create one from in-box text, <code class="docutils literal notranslate"><span class="pre">mp.MaxObject(&quot;cycle~</span> <span class="pre">440&quot;)</span></code>, or use a ready-made stub from
+<code class="docutils literal notranslate"><span class="pre">maxpylang.objects</span></code>, such as <code class="docutils literal notranslate"><span class="pre">cycle_tilde</span></code> (see <a class="reference internal" href="../guide/connecting.html"><span class="doc">Connecting objects</span></a>).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">abstraction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outlets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra_attribs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject.__init__" title="Link to this definition">#</a></dt>
+<dd><p>Initialize a MaxObject.</p>
+<dl class="simple">
+<dt>from_dict = False –&gt; initialize from in-box text (normal initialization in Max env)</dt><dd><p>text –&gt; in-box text
+extra_attribs –&gt; attributes to change, formatted as attribute_name = val</p>
+</dd>
+<dt>from_dict = True –&gt; initialize from given json dict representation of obj (for loading in from existing file)</dt><dd><p>text –&gt; json dict
+extra_attribs –&gt; not used</p>
+</dd>
+<dt>abstraction = True –&gt; treat as abstraction without needing the .maxpat file in cwd</dt><dd><p>inlets –&gt; number of inlets (default 0)
+outlets –&gt; number of outlets (default 0)</p>
+</dd>
+</dl>
+</dd></dl>
 
-          
-          
-          <a href="../index.html" class="icon icon-home">
-            MaxPy
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
+</dd></dl>
+
+<section id="properties">
+<h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#maxpylang.MaxObject.name" title="Link to this definition">#</a></dt>
+<dd><p>The name of the MaxObject, e.g. ‘sel’, ‘bang’, ‘js’.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.ins">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">ins</span></span><a class="headerlink" href="#maxpylang.MaxObject.ins" title="Link to this definition">#</a></dt>
+<dd><p>A list of Inlet objects attached to the MaxObject.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.outs">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">outs</span></span><a class="headerlink" href="#maxpylang.MaxObject.outs" title="Link to this definition">#</a></dt>
+<dd><p>A list of Outlet objects attached to the MaxObject.</p>
+</dd></dl>
+
+</section>
+<section id="methods">
+<h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.__call__">
+<span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attribs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject.__call__" title="Link to this definition">#</a></dt>
+<dd><p>Make a new object of the same class with in-box arguments and attributes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cycle_tilde(440)</span></code> is <code class="docutils literal notranslate"><span class="pre">MaxObject(&quot;cycle~</span> <span class="pre">440&quot;)</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">metro(500,</span> <span class="pre">active=1)</span></code> is <code class="docutils literal notranslate"><span class="pre">MaxObject(&quot;metro</span> <span class="pre">500</span> <span class="pre">&#64;active</span> <span class="pre">1&quot;)</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.edit">
+<span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">edit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text_add</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'append'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra_attribs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject.edit" title="Link to this definition">#</a></dt>
+<dd><p>Edit an object by adding/replacing text and specifying attributes.</p>
+<p>text_add –&gt; ‘append’ : keep current args/text attributes, append specified args/text attributes
+text_add –&gt; ‘replace’: erase current args/text attributes, replace with specified args/text attributes</p>
+<p>Should not use this function to change object class (i.e. name)!!!
+Can only change args/text attributes/extra attributes</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.move">
+<span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">move</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject.move" title="Link to this definition">#</a></dt>
+<dd><p>Move an object to the specified location.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.link">
+<span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">link</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">link_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject.link" title="Link to this definition">#</a></dt>
+<dd><p>Link a file for a js object or abstraction.</p>
+<p>link_file –&gt; the filename, file MUST be placed in current directory
+link_file = None –&gt; for js object with prev. given filename, will try to link that again</p>
+<blockquote>
+<div><p>–&gt; otherwise, won’t work</p>
+</div></blockquote>
+<p>For js objects, linking or re-linking will automatically update the text field to reflect the proper filename.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.inspect">
+<span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">inspect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject.inspect" title="Link to this definition">#</a></dt>
+<dd><p>Print out specified information about the object.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="maxpylang.MaxObject.notknown">
+<span class="sig-prename descclassname"><span class="pre">MaxObject.</span></span><span class="sig-name descname"><span class="pre">notknown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#maxpylang.MaxObject.notknown" title="Link to this definition">#</a></dt>
+<dd><p>Return true if the object has no ref_file.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+  <nav class="pager" aria-label="Previous and next page"><a class="prev" href="maxpatch.html"><span>Previous</span>MaxPatch</a><a class="next" href="inlet.html"><span>Next</span>Inlet</a>
+  </nav>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<div id="searchbox" role="search">
+  <form class="search" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
   </form>
 </div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
+<h3><a href="../contents.html">Table of Contents</a></h3>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guide/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/connecting.html">Connecting objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/max-for-live.html">Max for Live</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/checks.html">Checks and warnings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/editor-setup.html">Editor setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/type-system.html">Type system: Max for Live gaps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/agents.html">Coding agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/known-issues.html">Known issues</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">More</span></p>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../topics/topics.html">Topics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="API.html">API reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../support.html">Support</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="API.html">API</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="maxpatch.html">MaxPatch</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">MaxObject</a></li>
-<li class="toctree-l2"><a class="reference internal" href="inlet.html">Inlet</a></li>
-<li class="toctree-l2"><a class="reference internal" href="outlet.html">Outlet</a></li>
-</ul>
-</li>
 <li class="toctree-l1"><a class="reference internal" href="../indices.html">Indices</a></li>
 </ul>
 
         </div>
       </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">MaxPy</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="API.html">API</a></li>
-      <li class="breadcrumb-item active">MaxObject</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/API/maxobject.rst.txt" rel="nofollow"> View page source</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="maxobject">
-<h1>MaxObject<a class="headerlink" href="#maxobject" title="Link to this heading">¶</a></h1>
-</section>
-
-
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="maxpatch.html" class="btn btn-neutral float-left" title="MaxPatch" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="inlet.html" class="btn btn-neutral float-right" title="Inlet" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+      <div class="clearer"></div>
     </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2022, Ranger Liu.</p>
-  </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
-</footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
-
-</body>
+  <footer class="foot">
+    <span>MaxPyLang 0.2.0, by the Barnard Programming Languages Lab</span>
+    <span>&#169; 2022-2026, Ranger Liu, Mark Santolucito and contributors</span>
+  </footer>
+  </body>
 </html>
