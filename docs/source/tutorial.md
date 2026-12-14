@@ -38,7 +38,7 @@ objects, each with its own range, and each shows its numbers in a number box:
 
 `random.seed(7)` makes the same patch every time; take it out to get a new one. The object is
 given as a string here, `"random 1000"`, the text you would type in the box: strings work for
-any object, while the stubs from `maxpylang.objects` (`metro(500)`, `number`) also let your
+any object, while the stubs from `maxpylang.objects` (`metro(500, active=1)`, `number`) also let your
 editor check the cords as you type (see {doc}`guide/editor-setup`).
 
 ## Editing a saved patch
