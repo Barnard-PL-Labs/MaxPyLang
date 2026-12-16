@@ -7,7 +7,7 @@ MaxPyLang is a Python package for metaprogramming of MaxMSP: it uses Python to g
 
 As a text-based interface to MaxMSP, MaxPyLang lets you vibecode Max patches with a coding agent (Claude Code, Cursor, Codex, etc.). See [Using MaxPyLang with a coding agent](#using-maxpylang-with-a-coding-agent), or give the agent [llms-full.txt](https://barnard-pl-labs.github.io/MaxPyLang/llms-full.txt), the whole documentation as one file.
 
-**Documentation: [barnard-pl-labs.github.io/MaxPyLang](https://barnard-pl-labs.github.io/MaxPyLang/)**: every Max object maxpylang can place, grouped by what it does, with an example you can play, edit and run in your browser.
+**Documentation: [barnard-pl-labs.github.io/MaxPyLang](https://barnard-pl-labs.github.io/MaxPyLang/)**: over 1,000 Max objects, grouped by what they do. About 300 have sound you can play in your browser.
 
 ## Installation
 
@@ -35,16 +35,15 @@ This writes a guide to the MaxPyLang API into `AGENTS.md`, which most coding age
 
 ## Documentation
 
-- [Object reference](https://barnard-pl-labs.github.io/MaxPyLang/): over 1,000 Max objects, each checked to load in Max 9; about 300 of them play in your browser (for example [cycle~](https://barnard-pl-labs.github.io/MaxPyLang/#objects/cycle~/0))
-- [Getting started](https://barnard-pl-labs.github.io/MaxPyLang/guide/getting-started.html) and the [tutorial](https://barnard-pl-labs.github.io/MaxPyLang/tutorial.html)
-- [Connecting objects](https://barnard-pl-labs.github.io/MaxPyLang/guide/connecting.html)
-- [Max for Live](https://barnard-pl-labs.github.io/MaxPyLang/guide/max-for-live.html): save a patch as an `.amxd` device
-- [Checks](https://barnard-pl-labs.github.io/MaxPyLang/guide/checks.html) and [editor setup](https://barnard-pl-labs.github.io/MaxPyLang/guide/editor-setup.html): see wrong patch cords as you type
-- [Known issues](https://barnard-pl-labs.github.io/MaxPyLang/guide/known-issues.html)
-- [All guide pages](https://barnard-pl-labs.github.io/MaxPyLang/contents.html) and the [API reference](https://barnard-pl-labs.github.io/MaxPyLang/API/API.html)
-- [Examples](https://github.com/Barnard-PL-Labs/MaxPyLang/tree/main/examples)
-- For coding agents: [llms-full.txt](https://barnard-pl-labs.github.io/MaxPyLang/llms-full.txt), the whole site as one Markdown file
-- [MaxPyStudio](https://www.maxpystudio.com/): write maxpylang in the browser and hear the patch, with no install
+**[Open the documentation →](https://barnard-pl-labs.github.io/MaxPyLang/)**
+
+| I want to… | Go to |
+|------------|-------|
+| **Start** | [Getting started](https://barnard-pl-labs.github.io/MaxPyLang/guide/getting-started.html) · [Tutorial](https://barnard-pl-labs.github.io/MaxPyLang/tutorial.html) · [Examples](https://github.com/Barnard-PL-Labs/MaxPyLang/tree/main/examples) |
+| **Build a patch** | [Connecting objects](https://barnard-pl-labs.github.io/MaxPyLang/guide/connecting.html) · [Max for Live](https://barnard-pl-labs.github.io/MaxPyLang/guide/max-for-live.html) |
+| **Catch mistakes** | [Checks](https://barnard-pl-labs.github.io/MaxPyLang/guide/checks.html) · [Editor setup](https://barnard-pl-labs.github.io/MaxPyLang/guide/editor-setup.html) · [Known issues](https://barnard-pl-labs.github.io/MaxPyLang/guide/known-issues.html) |
+| **Look something up** | [Max objects](https://barnard-pl-labs.github.io/MaxPyLang/) · [Python API](https://barnard-pl-labs.github.io/MaxPyLang/API/API.html) |
+| **Try it without installing** | [MaxPyStudio](https://www.maxpystudio.com/) |
 
 ## Quick Start
 
