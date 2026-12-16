@@ -37,7 +37,8 @@ Agents make the same mistakes people do. Two instructions catch most of them:
 
 - *Run the script and fix every `UnknownObjectWarning`, `ConnectionWarning` and
   `GraphWarning`, until `save()` reports none.* These catch misspelled objects, audio wired
-  into message-only inlets, hot loops, and parts of the patch that reach nothing.
+  into message-only inlets, a `metro` that never starts, and parts of the patch that reach
+  nothing.
   See {doc}`checks`.
 - *Use the stubs from `maxpylang.objects` and tuples in `connect()`, then run `mypy` on the
   script and fix every error.* This catches the same cord mistakes, and wrong inlet numbers,

@@ -46,8 +46,7 @@ Building a patch prints nothing. Pass `verbose=True` to `mp.MaxPatch()`, `patch.
 ## The four ideas
 
 **A patch.** `mp.MaxPatch()` is an empty patch. `mp.MaxPatch(load_file="x.maxpat")` loads an
-existing one; it also reads Max for Live `.amxd` files. Until pull request #20 is released, loading fails on most
-patches saved by Max itself; patches written by maxpylang load fine. See {doc}`known-issues`.
+existing one, written by maxpylang or saved by Max; it also reads Max for Live `.amxd` files.
 
 **Placing.** `patch.place(...)` adds objects and **always returns a list**, even for one
 object, so take `[0]`. You can describe an object two ways:

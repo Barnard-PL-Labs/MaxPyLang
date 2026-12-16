@@ -27,7 +27,7 @@ maxpylang writes a `js` box with its inlet and outlet counts before the file nam
 :::
 
 `obj.link("file.js")` links a `js` box, or an abstraction, to a file after it is placed.
-`save()` lists every linked and unlinked file in its `PatchCheck` report.
+`patch.check()` lists every linked and unlinked file.
 
 ```{literalinclude} ../../examples/abstractions.py
 :language: python

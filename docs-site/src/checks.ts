@@ -7,16 +7,16 @@
 //
 //   - it runs exactly as written (errors still point at the reader's own lines, in a file
 //     named "<your code>"),
-//   - every UnknownObjectWarning and ConnectionWarning it raises is recorded,
+//   - every warning of maxpylang's that it raises (CHECKED, below) is recorded,
 //   - then the patch it saved gets the checks save() would run (cords, and the shape of
-//     the patch: GraphWarning), which the worker skips because it captures save(),
+//     the patch: GraphWarning and its kinds), which the worker skips because it captures save(),
 //   - and the warnings ride back on the patch JSON, under WARNINGS_KEY.
 //
 // The patch still plays: Max keeps a cord like that and only warns, and so does this page.
 
 export const WARNINGS_KEY = '__reference_warnings';
 
-const CHECKED = ['UnknownObjectWarning', 'ConnectionWarning', 'GraphWarning'];
+const CHECKED = ['UnknownObjectWarning', 'ConnectionWarning', 'GraphWarning', 'MessageWarning', 'DeviceWarning'];
 
 /** Python that runs `source` and attaches maxpylang's warnings to the patch it saves. */
 export function wrapForChecks(source: string): string {

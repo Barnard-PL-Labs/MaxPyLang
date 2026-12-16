@@ -36,9 +36,9 @@ NOTES = """Key rules:
 - `patch.place()` always returns a list; use `[0]` for one object.
 - Connect with tuples, `patch.connect((src.outs[0], dst.ins[0]))`. Inlets and outlets are 0-based.
 - Prefer stubs from `maxpylang.objects` (`cycle_tilde(440)`) so a type checker can check cords.
-- Run the script and fix every `UnknownObjectWarning`, `ConnectionWarning` and `GraphWarning`; an unknown object has no inlets or outlets.
+- Run the script and fix every warning, until `save()` prints "no problems found"; an unknown object has no inlets or outlets.
 - A type checker (mypy, pyright) catches cord mistakes before the script runs, for stub-and-tuple code.
-- Loading patches saved by Max usually fails until pull request #20 is released; build patches from scratch. See "Known issues".
+- `mp.MaxPatch(load_file="x.maxpat")` loads patches saved by Max too, except some with `js` boxes. See "Known issues".
 - Use ezdac~ in examples that should play in the browser; dac~ is silent there."""
 
 

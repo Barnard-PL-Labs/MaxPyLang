@@ -50,7 +50,7 @@ patch.connect(
 
 ## Stubs
 
-`maxpylang.objects` has a ready-made object, a *stub*, for each of the 1,130 objects in
+`maxpylang.objects` has a ready-made object, a *stub*, for each of the 1,165 objects in
 maxpylang's object list for Max, MSP and Jitter. Python names follow these rules:
 
 | Max name   | Python name      | Rule                               |
