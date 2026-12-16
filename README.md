@@ -35,7 +35,7 @@ This writes a guide to the MaxPyLang API into `AGENTS.md`, which most coding age
 
 ## Documentation
 
-- [Object reference](https://barnard-pl-labs.github.io/MaxPyLang/#objects): over 1,000 Max objects, each checked to load in Max 9; about 300 of them play in your browser (for example [cycle~](https://barnard-pl-labs.github.io/MaxPyLang/#objects/cycle~/0))
+- [Object reference](https://barnard-pl-labs.github.io/MaxPyLang/): over 1,000 Max objects, each checked to load in Max 9; about 300 of them play in your browser (for example [cycle~](https://barnard-pl-labs.github.io/MaxPyLang/#objects/cycle~/0))
 - [Getting started](https://barnard-pl-labs.github.io/MaxPyLang/guide/getting-started.html) and the [tutorial](https://barnard-pl-labs.github.io/MaxPyLang/tutorial.html)
 - [Connecting objects](https://barnard-pl-labs.github.io/MaxPyLang/guide/connecting.html)
 - [Max for Live](https://barnard-pl-labs.github.io/MaxPyLang/guide/max-for-live.html): save a patch as an `.amxd` device
