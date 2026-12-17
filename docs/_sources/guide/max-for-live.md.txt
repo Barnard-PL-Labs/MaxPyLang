@@ -20,8 +20,8 @@ patch.save("synth.amxd", device_type="instrument")
 - Setting `device_type` always writes `.amxd`; `save("synth", device_type="instrument")` writes
   `synth.amxd`.
 - Saving a `.amxd` name without `device_type` raises `ValueError`.
-- `mp.MaxPatch(load_file="device.amxd")` loads a device to edit, if it was saved unfrozen
-  and has no UI objects; see {doc}`known-issues`.
+- `mp.MaxPatch(load_file="device.amxd")` loads a device to edit. A frozen one loses the files
+  embedded in it; see {doc}`known-issues`.
 
 ## Live's I/O, not Max's
 
@@ -35,8 +35,8 @@ In a device, audio comes from and goes to Live's track, not the sound card:
 
 `plugin~` has two outlets and `plugout~` two inlets: left and right. Connect both for stereo.
 
-A `clip~ -1. 1.` before `plugout~` is an optional safety net while you experiment: it stops a
-mistake from sending very loud audio to Live. Cycling '74's own devices do not use one.
+A `clip~ -1. 1.` before `plugout~` stops a mistake from sending very loud audio to Live. `save()`
+gives a `DeviceWarning` when the level can pass full scale and nothing limits it; see {doc}`checks`.
 
 :::{note}
 Use Live's own interface objects for a device's controls (`live.dial`, `live.slider`,
@@ -97,5 +97,5 @@ save_amxd(data, "copy.amxd", device_type="instrument")
 
 A `.amxd` file written by maxpylang is the same JSON as a `.maxpat`, wrapped in three binary
 chunks: `ampf` (the device type: `aaaa`, `iiii` or `mmmm`), `meta` (maxpylang writes zeros), and
-`ptch` (the JSON). Devices Max saves *frozen* store a binary container in `ptch` instead, which
-these functions cannot read; see {doc}`known-issues`.
+`ptch` (the JSON). Devices Max saves *frozen* also hold the files they use. `load_amxd` reads
+the patch from one, without those files; see {doc}`known-issues`.

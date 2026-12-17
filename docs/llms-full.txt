@@ -6,9 +6,9 @@ Key rules:
 - `patch.place()` always returns a list; use `[0]` for one object.
 - Connect with tuples, `patch.connect((src.outs[0], dst.ins[0]))`. Inlets and outlets are 0-based.
 - Prefer stubs from `maxpylang.objects` (`cycle_tilde(440)`) so a type checker can check cords.
-- Run the script and fix every `UnknownObjectWarning`, `ConnectionWarning` and `GraphWarning`; an unknown object has no inlets or outlets.
+- Run the script and fix every warning, until `save()` prints "no problems found"; an unknown object has no inlets or outlets.
 - A type checker (mypy, pyright) catches cord mistakes before the script runs, for stub-and-tuple code.
-- Loading patches saved by Max usually fails until pull request #20 is released; build patches from scratch. See "Known issues".
+- `mp.MaxPatch(load_file="x.maxpat")` loads patches saved by Max too, except some with `js` boxes. See "Known issues".
 - Use ezdac~ in examples that should play in the browser; dac~ is silent there.
 
 Source: https://barnard-pl-labs.github.io/MaxPyLang/
@@ -80,8 +80,7 @@ Building a patch prints nothing. Pass `verbose=True` to `mp.MaxPatch()`, `patch.
 ## The four ideas
 
 **A patch.** `mp.MaxPatch()` is an empty patch. `mp.MaxPatch(load_file="x.maxpat")` loads an
-existing one; it also reads Max for Live `.amxd` files. Until pull request #20 is released, loading fails on most
-patches saved by Max itself; patches written by maxpylang load fine. See "Known issues".
+existing one, written by maxpylang or saved by Max; it also reads Max for Live `.amxd` files.
 
 **Placing.** `patch.place(...)` adds objects and **always returns a list**, even for one
 object, so take `[0]`. You can describe an object two ways:
@@ -169,7 +168,7 @@ patch.connect(
 
 ## Stubs
 
-`maxpylang.objects` has a ready-made object, a *stub*, for each of the 1,130 objects in
+`maxpylang.objects` has a ready-made object, a *stub*, for each of the 1,165 objects in
 maxpylang's object list for Max, MSP and Jitter. Python names follow these rules:
 
 | Max name   | Python name      | Rule                               |
@@ -274,8 +273,8 @@ patch.save("synth.amxd", device_type="instrument")
 - Setting `device_type` always writes `.amxd`; `save("synth", device_type="instrument")` writes
   `synth.amxd`.
 - Saving a `.amxd` name without `device_type` raises `ValueError`.
-- `mp.MaxPatch(load_file="device.amxd")` loads a device to edit, if it was saved unfrozen
-  and has no UI objects; see "Known issues".
+- `mp.MaxPatch(load_file="device.amxd")` loads a device to edit. A frozen one loses the files
+  embedded in it; see "Known issues".
 
 ## Live's I/O, not Max's
 
@@ -289,8 +288,8 @@ In a device, audio comes from and goes to Live's track, not the sound card:
 
 `plugin~` has two outlets and `plugout~` two inlets: left and right. Connect both for stereo.
 
-A `clip~ -1. 1.` before `plugout~` is an optional safety net while you experiment: it stops a
-mistake from sending very loud audio to Live. Cycling '74's own devices do not use one.
+A `clip~ -1. 1.` before `plugout~` stops a mistake from sending very loud audio to Live. `save()`
+gives a `DeviceWarning` when the level can pass full scale and nothing limits it; see "Checks and warnings".
 
 > **Note:** Use Live's own interface objects for a device's controls (`live.dial`, `live.slider`,
 > `live.numbox`, `live.toggle`, `live.gain~`, …): Live can show, save and automate them. They
@@ -448,8 +447,8 @@ save_amxd(data, "copy.amxd", device_type="instrument")
 
 A `.amxd` file written by maxpylang is the same JSON as a `.maxpat`, wrapped in three binary
 chunks: `ampf` (the device type: `aaaa`, `iiii` or `mmmm`), `meta` (maxpylang writes zeros), and
-`ptch` (the JSON). Devices Max saves *frozen* store a binary container in `ptch` instead, which
-these functions cannot read; see "Known issues".
+`ptch` (the JSON). Devices Max saves *frozen* also hold the files they use. `load_amxd` reads
+the patch from one, without those files; see "Known issues".
 
 ---
 
@@ -462,7 +461,7 @@ maxpylang checks a patch at four moments. Each catches different mistakes.
 | As you type (type checker)  | audio into an inlet that takes none; an inlet or outlet number past the object's count | an error in your editor or from `mypy`/`pyright`/`ty` |
 | When you place an object    | a name Max does not have                            | `UnknownObjectWarning` |
 | When you connect            | a cord that sends audio into an inlet that takes none | `ConnectionWarning` |
-| When you save               | the shape of the patch: a hot loop, audio feedback with no delay, an object whose output reaches nothing; plus missing files | `GraphWarning`, and the `PatchCheck:` report |
+| When you save               | the whole patch: something that never starts, messages an object doesn't understand, feedback, missing names, device problems | `GraphWarning`, `MessageWarning` or `DeviceWarning`, and a count in the line `save()` prints |
 
 The warnings come from Python's `warnings` module, so they print where your script ran and
 the script carries on. To stop at the first one instead, make them errors:
@@ -475,6 +474,8 @@ from maxpylang.exceptions import UnknownObjectWarning
 for kind in (UnknownObjectWarning, ConnectionWarning, GraphWarning):
     warnings.simplefilter("error", kind)
 ```
+
+`MessageWarning` and `DeviceWarning` are kinds of `GraphWarning`, so this covers them too.
 
 ## Unknown objects
 
@@ -503,31 +504,68 @@ The cord is still made, as Max would make it. Messages into an audio inlet are a
 because most audio inlets also take numbers. To read an audio value as a number, put
 `snapshot~` in between.
 
-## The shape of the patch
+## The whole patch, at `save()`
 
-At `save()`, maxpylang looks at the whole patch, not one cord at a time, and gives a
-`GraphWarning` for:
+Some mistakes only show once every cord is in place. `save()` looks for them, warns about each
+one, and prints one line:
 
-- **a hot loop**: a message cycle where every cord lands on a hot inlet, so one message loops
-  without end and locks Max up (send one cord into a cold inlet, or put `deferlow` or `delay`
-  in the loop);
-- **audio feedback with no delay**, which Max can't compute (put a delay in the loop:
-  `tapin~` and `tapout~`, or `send~` and `receive~`);
-- **an object whose output reaches nothing**: no speakers, display or other effect, usually
-  a missing cord. For example: `GraphWarning: cycle~ (obj-1) is not connected to anything.`
+```text
+GraphWarning: metro (obj-1) is never switched on: nothing is connected to its left inlet, so it
+never ticks. Connect a toggle or `loadmess 1` to its left inlet, or add `@active 1` to the box.
+saved ticks.maxpat (3 objects, 2 cords, 1 problem, see warning above)
+```
 
-## The `PatchCheck` report
+The file is saved either way. Each warning says what is wrong and how to fix it.
 
-`save()` ends with a report like this (blank lines between the lines left out):
+**`GraphWarning`: the shape of the patch**
+
+- **Never starts:** a `metro` nobody switches on, a `groove~` with no speed signal, a `jit.world`
+  that is not enabled.
+- **Reaches nothing:** an object whose output gets to no speaker, display or other effect,
+  usually because of a missing cord.
+- **A missing name:** a `receive` that nothing sends to, or a `groove~` whose `buffer~` is not in
+  the patch.
+- **Audio feedback with no delay,** which Max can't compute. Put `tapin~` and `tapout~`, or
+  `send~` and `receive~`, in the loop.
+- **A hot loop:** a message that goes round without end and locks Max up.
+- **A `poly~` or `pfft~` file** that doesn't fit the box that loads it.
+
+**`MessageWarning`: what the cords carry**
+
+- **A message the object has no method for,** such as `wobble` into `cycle~`.
+- **Only the right inlet is connected,** so the object never answers.
+- **The wrong order:** an object answers before its right inlet has the new value.
+- **Numbers that don't fit:** a 0 to 1 dial into `* 100`, which drops the fraction (use `* 100.`),
+  or a 0 to 127 velocity straight into `adsr~`.
+- **An envelope split by a comma:** `1 40, 0 160` into `line~` is two messages, so it never
+  rises. Write `0, 1 40 0 160`.
+- **A `jit.expr`** whose expression it can't read.
+
+**`DeviceWarning`: Max for Live devices and `live.*` controls**
+
+- **A device without what its type needs,** such as an instrument with no MIDI input.
+- **Audio that can pass full scale** at `plugout~` with nothing to limit it.
+- **Two parameters with one name,** a parameter connected to nothing, or one whose range doesn't
+  fit the inlet it feeds.
+
+"No problems found" means none of these. It can't promise that the patch sounds right, and
+anything maxpylang can't judge gets no warning. If the line ends with, say, `1 object not
+checked`, maxpylang can't see inside that object, such as a `js` script.
+
+`patch.save(..., check=False)` skips the checks.
+
+## The full report: `patch.check()`
+
+`patch.check()` runs the same checks at any time and prints a line for each kind (blank lines
+left out):
 
 ```text
 PatchCheck: unknown objects : no unknown objects
 PatchCheck: unlinked js objects : no unlinked js objects
 PatchCheck: linked js objects (files must be in same folder as patch file): no linked js objects
 PatchCheck: linked abstractions (files must be in same folder as patch file): no linked abstractions
-PatchCheck: cords : 1 cord, 0 sending audio into an inlet that takes none, 0 not checked (no type data)
+PatchCheck: cords : 2 cords, 0 sending audio into an inlet that takes none, 0 not checked (no type data)
 PatchCheck: graph : 0 hot loops, 0 audio feedback loops with no delay, 0 parts of the patch whose output reaches nothing
-maxpatch saved to checked.maxpat
 ```
 
 | Line                     | Means                                                           | Do |
@@ -536,11 +574,10 @@ maxpatch saved to checked.maxpat
 | `unlinked js objects`    | `js` boxes whose `.js` file was not found                       | put the file in the folder you run the script from, or `obj.link("file.js")` |
 | `linked js objects`      | `js` files the patch uses                                       | copy them with the patch |
 | `linked abstractions`    | other `.maxpat` files the patch uses                            | copy them with the patch |
-| `cords`                  | how many cords were checked, how many send audio where it can't go, and how many could not be judged | fix each `ConnectionWarning`; "not checked" means maxpylang has no type data for that object |
-| `graph`                  | hot loops, audio feedback, and parts whose output reaches nothing | fix each `GraphWarning` |
+| `cords`                  | how many cords send audio where it can't go, and how many could not be judged | fix each `ConnectionWarning`; "not checked" means maxpylang has no type data for that object |
+| `graph`                  | what `save()` found in the whole patch                          | fix each warning |
 
-`patch.save(..., check=False)` skips the report and the patch-shape checks.
-`patch.check()` runs the same checks and prints the report at any time.
+`patch.get_coverage()` returns what the checks could and couldn't judge, as a dict.
 
 ## Example
 
@@ -578,7 +615,7 @@ patch.delete(objs=[shown_id])
 out = patch.place(ezdac_tilde)[0]
 patch.connect((osc.outs[0], out.ins[0]), (osc.outs[0], out.ins[1]))
 
-# save() checks the whole patch (GraphWarning) and prints the PatchCheck report.
+# save() checks the whole patch and prints one line: how many problems it found.
 patch.save("checked")
 ```
 
@@ -742,7 +779,8 @@ Agents make the same mistakes people do. Two instructions catch most of them:
 
 - *Run the script and fix every `UnknownObjectWarning`, `ConnectionWarning` and
   `GraphWarning`, until `save()` reports none.* These catch misspelled objects, audio wired
-  into message-only inlets, hot loops, and parts of the patch that reach nothing.
+  into message-only inlets, a `metro` that never starts, and parts of the patch that reach
+  nothing.
   See "Checks and warnings".
 - *Use the stubs from `maxpylang.objects` and tuples in `connect()`, then run `mypy` on the
   script and fix every error.* This catches the same cord mistakes, and wrong inlet numbers,
@@ -752,35 +790,24 @@ Agents make the same mistakes people do. Two instructions catch most of them:
 
 # Known issues
 
-These are bugs in maxpylang, as of the code on `main`, that change what the rest of these
-pages can promise. Each was found by running maxpylang against patches and devices saved by
-Max 9.1, and checked again against the current code.
+These are bugs in maxpylang 0.2.0 that change what the rest of these pages can promise. Each
+was checked by running the release from PyPI.
 
-## Loading a patch saved by Max fails if it has UI objects
+> **Note:** On 0.1.1, loading patches saved by Max, loading frozen devices and random placement also fail.
+> All three are fixed in 0.2.0: run `pip install --upgrade maxpylang`.
 
-`mp.MaxPatch(load_file=...)` crashes with `KeyError: 'text'` on any patch saved by Max that
-contains a box Max stores without a `text` field: UI objects such as `toggle`, `number`,
-`flonum`, `button`, `slider`, `dial`, `umenu`, `multislider` and `live.dial`, an empty
-`message` box, and also `inlet` and `outlet`. maxpylang expects every box to have one.
+## Some patches with a `js` box cannot be loaded
 
-- Patches **written by maxpylang** load fine, because maxpylang always stores `text`.
-- Patches saved by Max with only plain object boxes (`cycle~`, `metro`, …) load fine.
-- Because `inlet` and `outlet` are among them, no abstraction saved by Max loads.
-- Every Max-saved patch in this repository's `examples/` folder has such boxes, and none of
-  them loads.
+`mp.MaxPatch(load_file=...)` fails with `KeyError: 'saved_object_attributes'` when the patch has
+a `js` box that Max saved without that field. Other patches saved by Max load: of 300 that ship
+with Max 9, 296 do, and the other four fail for this reason.
 
-A fix is in review ([pull request #20](https://github.com/Barnard-PL-Labs/MaxPyLang/pull/20)).
-Until it is merged and released, there is no workaround.
+## A frozen device loses its embedded files
 
-## Frozen Max for Live devices cannot be loaded
-
-When Max saves a device *frozen* (with its files embedded, which is how devices are usually
-shared), the patch is stored in a binary container rather than plain JSON. `load_amxd()` and
-`mp.MaxPatch(load_file="device.amxd")` fail on these with `UnicodeDecodeError`. Of the 83
-devices that ship with Max 9.1, 80 are frozen.
-
-Devices **written by maxpylang** are never frozen and load fine. To load a device made in Max,
-unfreeze it in Max and save it again first.
+When Max saves a device *frozen*, it puts the files the device uses (samples, scripts,
+abstractions) inside the `.amxd`. maxpylang loads the patch from a frozen device but not those
+files, so a copy you save does not contain them. Unfreeze the device in Max first if it
+depends on any.
 
 ## Two unknown objects in one patch overwrite each other
 
@@ -792,7 +819,7 @@ that file gives one object. Fix each `UnknownObjectWarning` before saving.
 
 About 235 of the 1,165 stubs in `maxpylang.objects` have no object data behind them, such as
 `array.*`, `string.*` and `v8`. Placed, each becomes an unknown object with no inlets, and
-**no warning** is raised (the `PatchCheck: unknown objects` line at `save()` does list it),
+**no warning** is raised (`save()` counts it as a problem, and `patch.check()` names it),
 while a type checker still sees inlets. If `len(obj.ins)` is 0, check `obj.notknown()`.
 
 ## `js` boxes are written with the counts before the file name
@@ -806,12 +833,6 @@ find the script in the box maxpylang writes. Check `js` boxes in Max after gener
 
 `patch.place("comment hello there")` writes the box text as `comment hello there`, so the
 comment shows the word "comment" in Max. (Message boxes don't have this problem.)
-
-## Random placement crashes
-
-`patch.place(..., randpick=True)` and `spacing_type="random"` raise
-`NameError: name 'np' is not defined`. Pick objects with Python's `random` module instead, and
-place them with the default grid or with `set_position()`.
 
 ---
 
@@ -878,8 +899,7 @@ Fix every unknown object before saving: two unknown objects in one patch overwri
 each other (see "Known issues").
 
 **When you load a patch that has one,** for example from a package you have not imported, the
-object keeps its cords and saves back unchanged, but you cannot edit it. (Until pull request #20 is released, most
-patches saved by Max fail to load; see "Known issues".) Replace it with a
+object keeps its cords and saves back unchanged, but you cannot edit it. Replace it with a
 known object by id:
 
 ```python
@@ -887,7 +907,7 @@ patch = mp.MaxPatch(load_file="old.maxpat")
 patch.replace("obj-3", "cycle~ 440")   # keeps the cords that fit the new object
 ```
 
-`save()` lists the unknown objects that remain; see "Checks and warnings".
+`save()` counts the unknown objects that remain as problems, and `patch.check()` lists them; see "Checks and warnings".
 
 Some objects that exist in Max are still unknown to maxpylang, among them `array.*`,
 `string.*` and `v8`; see "Known issues".
@@ -917,7 +937,7 @@ patch.place(reverb)
 > "Known issues".
 
 `obj.link("file.js")` links a `js` box, or an abstraction, to a file after it is placed.
-`save()` lists every linked and unlinked file in its `PatchCheck` report.
+`patch.check()` lists every linked and unlinked file.
 
 ```python
 """Linked files: build an abstraction, use it in another patch, and link a js file."""

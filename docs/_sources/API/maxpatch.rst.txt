@@ -10,8 +10,8 @@ Creating a patch
    **Notes:**
 
    - If ``load_file`` is given, ``template`` is ignored. With neither, you get an empty patch.
-   - ``load_file`` reads ``.maxpat`` and Max for Live ``.amxd`` files. Until pull request #20 is released, it fails on most
-     patches saved by Max, and on frozen devices; see :doc:`../guide/known-issues`.
+   - ``load_file`` reads ``.maxpat`` and Max for Live ``.amxd`` files, written by maxpylang or saved by Max.
+     A few patches with ``js`` boxes fail to load; see :doc:`../guide/known-issues`.
    - To load abstractions or ``js`` objects, the :doc:`linked files<../topics/linked_files>` must be in the current directory.
    - To load a patch with :doc:`external package objects<../topics/ext_packages>`, import those packages first.
    - :doc:`Unknown objects<../topics/unknown_objs>` keep their patch cords when loaded, but cannot be edited.
@@ -92,7 +92,7 @@ Inspecting and checking
 .. automethod:: maxpylang.MaxPatch.inspect
 .. automethod:: maxpylang.MaxPatch.check
 
-   ``save()`` runs this for you unless you pass ``check=False``. See also
+   Prints the full report. ``save()`` runs the same checks and prints one line, unless you pass ``check=False``. See also
    :doc:`Linked files<../topics/linked_files>` and :doc:`Unknown objects<../topics/unknown_objs>`.
 
    **Example:**

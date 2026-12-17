@@ -104,8 +104,7 @@ lines are the script’s own <code class="docutils literal notranslate"><span cl
 <section id="the-four-ideas">
 <h2>The four ideas<a class="headerlink" href="#the-four-ideas" title="Link to this heading">#</a></h2>
 <p><strong>A patch.</strong> <code class="docutils literal notranslate"><span class="pre">mp.MaxPatch()</span></code> is an empty patch. <code class="docutils literal notranslate"><span class="pre">mp.MaxPatch(load_file=&quot;x.maxpat&quot;)</span></code> loads an
-existing one; it also reads Max for Live <code class="docutils literal notranslate"><span class="pre">.amxd</span></code> files. Until pull request #20 is released, loading fails on most
-patches saved by Max itself; patches written by maxpylang load fine. See <a class="reference internal" href="known-issues.html"><span class="doc">Known issues</span></a>.</p>
+existing one, written by maxpylang or saved by Max; it also reads Max for Live <code class="docutils literal notranslate"><span class="pre">.amxd</span></code> files.</p>
 <p><strong>Placing.</strong> <code class="docutils literal notranslate"><span class="pre">patch.place(...)</span></code> adds objects and <strong>always returns a list</strong>, even for one
 object, so take <code class="docutils literal notranslate"><span class="pre">[0]</span></code>. You can describe an object two ways:</p>
 <ul class="simple">

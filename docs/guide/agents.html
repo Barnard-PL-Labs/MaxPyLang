@@ -76,7 +76,8 @@ the same command.</p>
 <ul class="simple">
 <li><p><em>Run the script and fix every <code class="docutils literal notranslate"><span class="pre">UnknownObjectWarning</span></code>, <code class="docutils literal notranslate"><span class="pre">ConnectionWarning</span></code> and
 <code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code>, until <code class="docutils literal notranslate"><span class="pre">save()</span></code> reports none.</em> These catch misspelled objects, audio wired
-into message-only inlets, hot loops, and parts of the patch that reach nothing.
+into message-only inlets, a <code class="docutils literal notranslate"><span class="pre">metro</span></code> that never starts, and parts of the patch that reach
+nothing.
 See <a class="reference internal" href="checks.html"><span class="doc">Checks and warnings</span></a>.</p></li>
 <li><p><em>Use the stubs from <code class="docutils literal notranslate"><span class="pre">maxpylang.objects</span></code> and tuples in <code class="docutils literal notranslate"><span class="pre">connect()</span></code>, then run <code class="docutils literal notranslate"><span class="pre">mypy</span></code> on the
 script and fix every error.</em> This catches the same cord mistakes, and wrong inlet numbers,

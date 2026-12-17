@@ -68,8 +68,8 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">ConnectionWarning</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>When you save</p></td>
-<td><p>the shape of the patch: a hot loop, audio feedback with no delay, an object whose output reaches nothing; plus missing files</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code>, and the <code class="docutils literal notranslate"><span class="pre">PatchCheck:</span></code> report</p></td>
+<td><p>the whole patch: something that never starts, messages an object doesn’t understand, feedback, missing names, device problems</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code>, <code class="docutils literal notranslate"><span class="pre">MessageWarning</span></code> or <code class="docutils literal notranslate"><span class="pre">DeviceWarning</span></code>, and a count in the line <code class="docutils literal notranslate"><span class="pre">save()</span></code> prints</p></td>
 </tr>
 </tbody>
 </table>
@@ -83,6 +83,7 @@ the script carries on. To stop at the first one instead, make them errors:</p>
     <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"error"</span><span class="p">,</span> <span class="n">kind</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">MessageWarning</span></code> and <code class="docutils literal notranslate"><span class="pre">DeviceWarning</span></code> are kinds of <code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code>, so this covers them too.</p>
 <section id="unknown-objects">
 <h2>Unknown objects<a class="headerlink" href="#unknown-objects" title="Link to this heading">#</a></h2>
 <p>A name maxpylang does not know, often a typo, gives a warning:</p>
@@ -106,30 +107,61 @@ through snapshot~.
 because most audio inlets also take numbers. To read an audio value as a number, put
 <code class="docutils literal notranslate"><span class="pre">snapshot~</span></code> in between.</p>
 </section>
-<section id="the-shape-of-the-patch">
-<h2>The shape of the patch<a class="headerlink" href="#the-shape-of-the-patch" title="Link to this heading">#</a></h2>
-<p>At <code class="docutils literal notranslate"><span class="pre">save()</span></code>, maxpylang looks at the whole patch, not one cord at a time, and gives a
-<code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code> for:</p>
+<section id="the-whole-patch-at-save">
+<h2>The whole patch, at <code class="docutils literal notranslate"><span class="pre">save()</span></code><a class="headerlink" href="#the-whole-patch-at-save" title="Link to this heading">#</a></h2>
+<p>Some mistakes only show once every cord is in place. <code class="docutils literal notranslate"><span class="pre">save()</span></code> looks for them, warns about each
+one, and prints one line:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>GraphWarning: metro (obj-1) is never switched on: nothing is connected to its left inlet, so it
+never ticks. Connect a toggle or `loadmess 1` to its left inlet, or add `@active 1` to the box.
+saved ticks.maxpat (3 objects, 2 cords, 1 problem, see warning above)
+</pre></div>
+</div>
+<p>The file is saved either way. Each warning says what is wrong and how to fix it.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code>: the shape of the patch</strong></p>
 <ul class="simple">
-<li><p><strong>a hot loop</strong>: a message cycle where every cord lands on a hot inlet, so one message loops
-without end and locks Max up (send one cord into a cold inlet, or put <code class="docutils literal notranslate"><span class="pre">deferlow</span></code> or <code class="docutils literal notranslate"><span class="pre">delay</span></code>
-in the loop);</p></li>
-<li><p><strong>audio feedback with no delay</strong>, which Max can’t compute (put a delay in the loop:
-<code class="docutils literal notranslate"><span class="pre">tapin~</span></code> and <code class="docutils literal notranslate"><span class="pre">tapout~</span></code>, or <code class="docutils literal notranslate"><span class="pre">send~</span></code> and <code class="docutils literal notranslate"><span class="pre">receive~</span></code>);</p></li>
-<li><p><strong>an object whose output reaches nothing</strong>: no speakers, display or other effect, usually
-a missing cord. For example: <code class="docutils literal notranslate"><span class="pre">GraphWarning:</span> <span class="pre">cycle~</span> <span class="pre">(obj-1)</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">connected</span> <span class="pre">to</span> <span class="pre">anything.</span></code></p></li>
+<li><p><strong>Never starts:</strong> a <code class="docutils literal notranslate"><span class="pre">metro</span></code> nobody switches on, a <code class="docutils literal notranslate"><span class="pre">groove~</span></code> with no speed signal, a <code class="docutils literal notranslate"><span class="pre">jit.world</span></code>
+that is not enabled.</p></li>
+<li><p><strong>Reaches nothing:</strong> an object whose output gets to no speaker, display or other effect,
+usually because of a missing cord.</p></li>
+<li><p><strong>A missing name:</strong> a <code class="docutils literal notranslate"><span class="pre">receive</span></code> that nothing sends to, or a <code class="docutils literal notranslate"><span class="pre">groove~</span></code> whose <code class="docutils literal notranslate"><span class="pre">buffer~</span></code> is not in
+the patch.</p></li>
+<li><p><strong>Audio feedback with no delay,</strong> which Max can’t compute. Put <code class="docutils literal notranslate"><span class="pre">tapin~</span></code> and <code class="docutils literal notranslate"><span class="pre">tapout~</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">send~</span></code> and <code class="docutils literal notranslate"><span class="pre">receive~</span></code>, in the loop.</p></li>
+<li><p><strong>A hot loop:</strong> a message that goes round without end and locks Max up.</p></li>
+<li><p><strong>A <code class="docutils literal notranslate"><span class="pre">poly~</span></code> or <code class="docutils literal notranslate"><span class="pre">pfft~</span></code> file</strong> that doesn’t fit the box that loads it.</p></li>
 </ul>
+<p><strong><code class="docutils literal notranslate"><span class="pre">MessageWarning</span></code>: what the cords carry</strong></p>
+<ul class="simple">
+<li><p><strong>A message the object has no method for,</strong> such as <code class="docutils literal notranslate"><span class="pre">wobble</span></code> into <code class="docutils literal notranslate"><span class="pre">cycle~</span></code>.</p></li>
+<li><p><strong>Only the right inlet is connected,</strong> so the object never answers.</p></li>
+<li><p><strong>The wrong order:</strong> an object answers before its right inlet has the new value.</p></li>
+<li><p><strong>Numbers that don’t fit:</strong> a 0 to 1 dial into <code class="docutils literal notranslate"><span class="pre">*</span> <span class="pre">100</span></code>, which drops the fraction (use <code class="docutils literal notranslate"><span class="pre">*</span> <span class="pre">100.</span></code>),
+or a 0 to 127 velocity straight into <code class="docutils literal notranslate"><span class="pre">adsr~</span></code>.</p></li>
+<li><p><strong>An envelope split by a comma:</strong> <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">40,</span> <span class="pre">0</span> <span class="pre">160</span></code> into <code class="docutils literal notranslate"><span class="pre">line~</span></code> is two messages, so it never
+rises. Write <code class="docutils literal notranslate"><span class="pre">0,</span> <span class="pre">1</span> <span class="pre">40</span> <span class="pre">0</span> <span class="pre">160</span></code>.</p></li>
+<li><p><strong>A <code class="docutils literal notranslate"><span class="pre">jit.expr</span></code></strong> whose expression it can’t read.</p></li>
+</ul>
+<p><strong><code class="docutils literal notranslate"><span class="pre">DeviceWarning</span></code>: Max for Live devices and <code class="docutils literal notranslate"><span class="pre">live.*</span></code> controls</strong></p>
+<ul class="simple">
+<li><p><strong>A device without what its type needs,</strong> such as an instrument with no MIDI input.</p></li>
+<li><p><strong>Audio that can pass full scale</strong> at <code class="docutils literal notranslate"><span class="pre">plugout~</span></code> with nothing to limit it.</p></li>
+<li><p><strong>Two parameters with one name,</strong> a parameter connected to nothing, or one whose range doesn’t
+fit the inlet it feeds.</p></li>
+</ul>
+<p>“No problems found” means none of these. It can’t promise that the patch sounds right, and
+anything maxpylang can’t judge gets no warning. If the line ends with, say, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">object</span> <span class="pre">not</span> <span class="pre">checked</span></code>, maxpylang can’t see inside that object, such as a <code class="docutils literal notranslate"><span class="pre">js</span></code> script.</p>
+<p><code class="docutils literal notranslate"><span class="pre">patch.save(...,</span> <span class="pre">check=False)</span></code> skips the checks.</p>
 </section>
-<section id="the-patchcheck-report">
-<h2>The <code class="docutils literal notranslate"><span class="pre">PatchCheck</span></code> report<a class="headerlink" href="#the-patchcheck-report" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">save()</span></code> ends with a report like this (blank lines between the lines left out):</p>
+<section id="the-full-report-patch-check">
+<span id="the-full-report-patchcheck"></span><h2>The full report: <code class="docutils literal notranslate"><span class="pre">patch.check()</span></code><a class="headerlink" href="#the-full-report-patch-check" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">patch.check()</span></code> runs the same checks at any time and prints a line for each kind (blank lines
+left out):</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>PatchCheck: unknown objects : no unknown objects
 PatchCheck: unlinked js objects : no unlinked js objects
 PatchCheck: linked js objects (files must be in same folder as patch file): no linked js objects
 PatchCheck: linked abstractions (files must be in same folder as patch file): no linked abstractions
-PatchCheck: cords : 1 cord, 0 sending audio into an inlet that takes none, 0 not checked (no type data)
+PatchCheck: cords : 2 cords, 0 sending audio into an inlet that takes none, 0 not checked (no type data)
 PatchCheck: graph : 0 hot loops, 0 audio feedback loops with no delay, 0 parts of the patch whose output reaches nothing
-maxpatch saved to checked.maxpat
 </pre></div>
 </div>
 <table class="docutils align-default">
@@ -157,17 +189,16 @@ maxpatch saved to checked.maxpat
 <td><p>copy them with the patch</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cords</span></code></p></td>
-<td><p>how many cords were checked, how many send audio where it can’t go, and how many could not be judged</p></td>
+<td><p>how many cords send audio where it can’t go, and how many could not be judged</p></td>
 <td><p>fix each <code class="docutils literal notranslate"><span class="pre">ConnectionWarning</span></code>; “not checked” means maxpylang has no type data for that object</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">graph</span></code></p></td>
-<td><p>hot loops, audio feedback, and parts whose output reaches nothing</p></td>
-<td><p>fix each <code class="docutils literal notranslate"><span class="pre">GraphWarning</span></code></p></td>
+<td><p>what <code class="docutils literal notranslate"><span class="pre">save()</span></code> found in the whole patch</p></td>
+<td><p>fix each warning</p></td>
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">patch.save(...,</span> <span class="pre">check=False)</span></code> skips the report and the patch-shape checks.
-<code class="docutils literal notranslate"><span class="pre">patch.check()</span></code> runs the same checks and prints the report at any time.</p>
+<p><code class="docutils literal notranslate"><span class="pre">patch.get_coverage()</span></code> returns what the checks could and couldn’t judge, as a dict.</p>
 </section>
 <section id="example">
 <h2>Example<a class="headerlink" href="#example" title="Link to this heading">#</a></h2>
@@ -204,7 +235,7 @@ maxpatch saved to checked.maxpat
 <span class="n">out</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">ezdac_tilde</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">patch</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">out</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="n">osc</span><span class="o">.</span><span class="n">outs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">out</span><span class="o">.</span><span class="n">ins</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
 
-<span class="c1"># save() checks the whole patch (GraphWarning) and prints the PatchCheck report.</span>
+<span class="c1"># save() checks the whole patch and prints one line: how many problems it found.</span>
 <span class="n">patch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"checked"</span><span class="p">)</span>
 </pre></div>
 </div>

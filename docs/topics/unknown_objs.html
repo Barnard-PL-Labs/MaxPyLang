@@ -54,14 +54,13 @@ outlets. Usually it is a typo or a missing argument; fix it. <code class="docuti
 Fix every unknown object before saving: two unknown objects in one patch overwrite
 each other (see <a class="reference internal" href="../guide/known-issues.html"><span class="doc">Known issues</span></a>).</p>
 <p><strong>When you load a patch that has one,</strong> for example from a package you have not imported, the
-object keeps its cords and saves back unchanged, but you cannot edit it. (Until pull request #20 is released, most
-patches saved by Max fail to load; see <a class="reference internal" href="../guide/known-issues.html"><span class="doc">Known issues</span></a>.) Replace it with a
+object keeps its cords and saves back unchanged, but you cannot edit it. Replace it with a
 known object by id:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">patch</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">MaxPatch</span><span class="p">(</span><span class="n">load_file</span><span class="o">=</span><span class="s2">"old.maxpat"</span><span class="p">)</span>
 <span class="n">patch</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"obj-3"</span><span class="p">,</span> <span class="s2">"cycle~ 440"</span><span class="p">)</span>   <span class="c1"># keeps the cords that fit the new object</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">save()</span></code> lists the unknown objects that remain; see <a class="reference internal" href="../guide/checks.html"><span class="doc">Checks and warnings</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">save()</span></code> counts the unknown objects that remain as problems, and <code class="docutils literal notranslate"><span class="pre">patch.check()</span></code> lists them; see <a class="reference internal" href="../guide/checks.html"><span class="doc">Checks and warnings</span></a>.</p>
 <p>Some objects that exist in Max are still unknown to maxpylang, among them <code class="docutils literal notranslate"><span class="pre">array.*</span></code>,
 <code class="docutils literal notranslate"><span class="pre">string.*</span></code> and <code class="docutils literal notranslate"><span class="pre">v8</span></code>; see <a class="reference internal" href="../guide/known-issues.html"><span class="doc">Known issues</span></a>.</p>
 </section>

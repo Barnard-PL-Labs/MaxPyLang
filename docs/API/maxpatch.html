@@ -65,8 +65,8 @@
 <p><strong>Notes:</strong></p>
 <ul class="simple">
 <li><p>If <code class="docutils literal notranslate"><span class="pre">load_file</span></code> is given, <code class="docutils literal notranslate"><span class="pre">template</span></code> is ignored. With neither, you get an empty patch.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">load_file</span></code> reads <code class="docutils literal notranslate"><span class="pre">.maxpat</span></code> and Max for Live <code class="docutils literal notranslate"><span class="pre">.amxd</span></code> files. Until pull request #20 is released, it fails on most
-patches saved by Max, and on frozen devices; see <a class="reference internal" href="../guide/known-issues.html"><span class="doc">Known issues</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">load_file</span></code> reads <code class="docutils literal notranslate"><span class="pre">.maxpat</span></code> and Max for Live <code class="docutils literal notranslate"><span class="pre">.amxd</span></code> files, written by maxpylang or saved by Max.
+A few patches with <code class="docutils literal notranslate"><span class="pre">js</span></code> boxes fail to load; see <a class="reference internal" href="../guide/known-issues.html"><span class="doc">Known issues</span></a>.</p></li>
 <li><p>To load abstractions or <code class="docutils literal notranslate"><span class="pre">js</span></code> objects, the <a class="reference internal" href="../topics/linked_files.html"><span class="doc">linked files</span></a> must be in the current directory.</p></li>
 <li><p>To load a patch with <a class="reference internal" href="../topics/ext_packages.html"><span class="doc">external package objects</span></a>, import those packages first.</p></li>
 <li><p><a class="reference internal" href="../topics/unknown_objs.html"><span class="doc">Unknown objects</span></a> keep their patch cords when loaded, but cannot be edited.
@@ -350,7 +350,7 @@ device, dac~ and ezdac~ are not outputs, and the checks that only hold inside Li
 <dd class="field-odd"><p>printed output</p>
 </dd>
 </dl>
-<p><code class="docutils literal notranslate"><span class="pre">save()</span></code> runs this for you unless you pass <code class="docutils literal notranslate"><span class="pre">check=False</span></code>. See also
+<p>Prints the full report. <code class="docutils literal notranslate"><span class="pre">save()</span></code> runs the same checks and prints one line, unless you pass <code class="docutils literal notranslate"><span class="pre">check=False</span></code>. See also
 <a class="reference internal" href="../topics/linked_files.html"><span class="doc">Linked files</span></a> and <a class="reference internal" href="../topics/unknown_objs.html"><span class="doc">Unknown objects</span></a>.</p>
 <p><strong>Example:</strong></p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">patch</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="s2">"not-an-obj"</span><span class="p">)</span>

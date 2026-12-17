@@ -81,8 +81,8 @@ any patch, then save it with a <code class="docutils literal notranslate"><span 
 <li><p>Setting <code class="docutils literal notranslate"><span class="pre">device_type</span></code> always writes <code class="docutils literal notranslate"><span class="pre">.amxd</span></code>; <code class="docutils literal notranslate"><span class="pre">save(&quot;synth&quot;,</span> <span class="pre">device_type=&quot;instrument&quot;)</span></code> writes
 <code class="docutils literal notranslate"><span class="pre">synth.amxd</span></code>.</p></li>
 <li><p>Saving a <code class="docutils literal notranslate"><span class="pre">.amxd</span></code> name without <code class="docutils literal notranslate"><span class="pre">device_type</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mp.MaxPatch(load_file=&quot;device.amxd&quot;)</span></code> loads a device to edit, if it was saved unfrozen
-and has no UI objects; see <a class="reference internal" href="known-issues.html"><span class="doc">Known issues</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mp.MaxPatch(load_file=&quot;device.amxd&quot;)</span></code> loads a device to edit. A frozen one loses the files
+embedded in it; see <a class="reference internal" href="known-issues.html"><span class="doc">Known issues</span></a>.</p></li>
 </ul>
 <section id="live-s-i-o-not-max-s">
 <span id="lives-io-not-maxs"></span><h2>Live’s I/O, not Max’s<a class="headerlink" href="#live-s-i-o-not-max-s" title="Link to this heading">#</a></h2>
@@ -110,8 +110,8 @@ and has no UI objects; see <a class="reference internal" href="known-issues.html
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">plugin~</span></code> has two outlets and <code class="docutils literal notranslate"><span class="pre">plugout~</span></code> two inlets: left and right. Connect both for stereo.</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">clip~</span> <span class="pre">-1.</span> <span class="pre">1.</span></code> before <code class="docutils literal notranslate"><span class="pre">plugout~</span></code> is an optional safety net while you experiment: it stops a
-mistake from sending very loud audio to Live. Cycling ‘74’s own devices do not use one.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">clip~</span> <span class="pre">-1.</span> <span class="pre">1.</span></code> before <code class="docutils literal notranslate"><span class="pre">plugout~</span></code> stops a mistake from sending very loud audio to Live. <code class="docutils literal notranslate"><span class="pre">save()</span></code>
+gives a <code class="docutils literal notranslate"><span class="pre">DeviceWarning</span></code> when the level can pass full scale and nothing limits it; see <a class="reference internal" href="checks.html"><span class="doc">Checks and warnings</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Use Live’s own interface objects for a device’s controls (<code class="docutils literal notranslate"><span class="pre">live.dial</span></code>, <code class="docutils literal notranslate"><span class="pre">live.slider</span></code>,
@@ -298,8 +298,8 @@ change the JSON yourself:</p>
 </div>
 <p>A <code class="docutils literal notranslate"><span class="pre">.amxd</span></code> file written by maxpylang is the same JSON as a <code class="docutils literal notranslate"><span class="pre">.maxpat</span></code>, wrapped in three binary
 chunks: <code class="docutils literal notranslate"><span class="pre">ampf</span></code> (the device type: <code class="docutils literal notranslate"><span class="pre">aaaa</span></code>, <code class="docutils literal notranslate"><span class="pre">iiii</span></code> or <code class="docutils literal notranslate"><span class="pre">mmmm</span></code>), <code class="docutils literal notranslate"><span class="pre">meta</span></code> (maxpylang writes zeros), and
-<code class="docutils literal notranslate"><span class="pre">ptch</span></code> (the JSON). Devices Max saves <em>frozen</em> store a binary container in <code class="docutils literal notranslate"><span class="pre">ptch</span></code> instead, which
-these functions cannot read; see <a class="reference internal" href="known-issues.html"><span class="doc">Known issues</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">ptch</span></code> (the JSON). Devices Max saves <em>frozen</em> also hold the files they use. <code class="docutils literal notranslate"><span class="pre">load_amxd</span></code> reads
+the patch from one, without those files; see <a class="reference internal" href="known-issues.html"><span class="doc">Known issues</span></a>.</p>
 </section>
 </section>
 
