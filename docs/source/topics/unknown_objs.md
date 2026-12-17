@@ -14,8 +14,7 @@ Fix every unknown object before saving: two unknown objects in one patch overwri
 each other (see {doc}`../guide/known-issues`).
 
 **When you load a patch that has one,** for example from a package you have not imported, the
-object keeps its cords and saves back unchanged, but you cannot edit it. (Until pull request #20 is released, most
-patches saved by Max fail to load; see {doc}`../guide/known-issues`.) Replace it with a
+object keeps its cords and saves back unchanged, but you cannot edit it. Replace it with a
 known object by id:
 
 ```python
@@ -23,7 +22,7 @@ patch = mp.MaxPatch(load_file="old.maxpat")
 patch.replace("obj-3", "cycle~ 440")   # keeps the cords that fit the new object
 ```
 
-`save()` lists the unknown objects that remain; see {doc}`../guide/checks`.
+`save()` counts the unknown objects that remain as problems, and `patch.check()` lists them; see {doc}`../guide/checks`.
 
 Some objects that exist in Max are still unknown to maxpylang, among them `array.*`,
 `string.*` and `v8`; see {doc}`../guide/known-issues`.

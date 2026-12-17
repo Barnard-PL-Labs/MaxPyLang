@@ -50,9 +50,8 @@ its `metro` by name and adds a `print` that logs each tick in the Max console:
 :language: python
 ```
 
-`patch.objs` holds every object, by id. Loading works for patches written by maxpylang; until
-pull request #20 is released it fails on most patches saved by Max itself (see
-{doc}`guide/known-issues`).
+`patch.objs` holds every object, by id. Loading works for patches you saved in Max too, so you can
+start from one you already have.
 
 ## Next
 

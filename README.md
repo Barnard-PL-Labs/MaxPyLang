@@ -19,6 +19,8 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install maxpylang
 ```
 
+Already have it? `pip install --upgrade maxpylang` gets 0.2.0 or newer, which warns you about problems in a patch when you save it.
+
 What changed in each release is in [CHANGES.txt](https://github.com/Barnard-PL-Labs/MaxPyLang/blob/main/CHANGES.txt).
 
 ### Using MaxPyLang with a coding agent

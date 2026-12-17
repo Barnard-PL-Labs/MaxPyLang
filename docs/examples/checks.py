@@ -31,5 +31,5 @@ patch.delete(objs=[shown_id])
 out = patch.place(ezdac_tilde)[0]
 patch.connect((osc.outs[0], out.ins[0]), (osc.outs[0], out.ins[1]))
 
-# save() checks the whole patch (GraphWarning) and prints the PatchCheck report.
+# save() checks the whole patch and prints one line: how many problems it found.
 patch.save("checked")

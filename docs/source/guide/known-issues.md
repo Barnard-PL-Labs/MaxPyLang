@@ -1,38 +1,29 @@
 ---
-description: "Bugs in maxpylang that change what works: loading patches saved by Max, frozen devices, js and comment boxes, unknown objects, random placement."
+description: "Bugs in maxpylang 0.2.0 that change what works: js boxes, frozen devices' files, comments and unknown objects."
 ---
 
 # Known issues
 
-These are bugs in maxpylang, as of the code on `main`, that change what the rest of these
-pages can promise. Each was found by running maxpylang against patches and devices saved by
-Max 9.1, and checked again against the current code.
+These are bugs in maxpylang 0.2.0 that change what the rest of these pages can promise. Each
+was checked by running the release from PyPI.
 
-## Loading a patch saved by Max fails if it has UI objects
+:::{note}
+On 0.1.1, loading patches saved by Max, loading frozen devices and random placement also fail.
+All three are fixed in 0.2.0: run `pip install --upgrade maxpylang`.
+:::
 
-`mp.MaxPatch(load_file=...)` crashes with `KeyError: 'text'` on any patch saved by Max that
-contains a box Max stores without a `text` field: UI objects such as `toggle`, `number`,
-`flonum`, `button`, `slider`, `dial`, `umenu`, `multislider` and `live.dial`, an empty
-`message` box, and also `inlet` and `outlet`. maxpylang expects every box to have one.
+## Some patches with a `js` box cannot be loaded
 
-- Patches **written by maxpylang** load fine, because maxpylang always stores `text`.
-- Patches saved by Max with only plain object boxes (`cycle~`, `metro`, …) load fine.
-- Because `inlet` and `outlet` are among them, no abstraction saved by Max loads.
-- Every Max-saved patch in this repository's `examples/` folder has such boxes, and none of
-  them loads.
+`mp.MaxPatch(load_file=...)` fails with `KeyError: 'saved_object_attributes'` when the patch has
+a `js` box that Max saved without that field. Other patches saved by Max load: of 300 that ship
+with Max 9, 296 do, and the other four fail for this reason.
 
-A fix is in review ([pull request #20](https://github.com/Barnard-PL-Labs/MaxPyLang/pull/20)).
-Until it is merged and released, there is no workaround.
+## A frozen device loses its embedded files
 
-## Frozen Max for Live devices cannot be loaded
-
-When Max saves a device *frozen* (with its files embedded, which is how devices are usually
-shared), the patch is stored in a binary container rather than plain JSON. `load_amxd()` and
-`mp.MaxPatch(load_file="device.amxd")` fail on these with `UnicodeDecodeError`. Of the 83
-devices that ship with Max 9.1, 80 are frozen.
-
-Devices **written by maxpylang** are never frozen and load fine. To load a device made in Max,
-unfreeze it in Max and save it again first.
+When Max saves a device *frozen*, it puts the files the device uses (samples, scripts,
+abstractions) inside the `.amxd`. maxpylang loads the patch from a frozen device but not those
+files, so a copy you save does not contain them. Unfreeze the device in Max first if it
+depends on any.
 
 ## Two unknown objects in one patch overwrite each other
 
@@ -44,7 +35,7 @@ that file gives one object. Fix each `UnknownObjectWarning` before saving.
 
 About 235 of the 1,165 stubs in `maxpylang.objects` have no object data behind them, such as
 `array.*`, `string.*` and `v8`. Placed, each becomes an unknown object with no inlets, and
-**no warning** is raised (the `PatchCheck: unknown objects` line at `save()` does list it),
+**no warning** is raised (`save()` counts it as a problem, and `patch.check()` names it),
 while a type checker still sees inlets. If `len(obj.ins)` is 0, check `obj.notknown()`.
 
 ## `js` boxes are written with the counts before the file name
@@ -58,9 +49,3 @@ find the script in the box maxpylang writes. Check `js` boxes in Max after gener
 
 `patch.place("comment hello there")` writes the box text as `comment hello there`, so the
 comment shows the word "comment" in Max. (Message boxes don't have this problem.)
-
-## Random placement crashes
-
-`patch.place(..., randpick=True)` and `spacing_type="random"` raise
-`NameError: name 'np' is not defined`. Pick objects with Python's `random` module instead, and
-place them with the default grid or with `set_position()`.
