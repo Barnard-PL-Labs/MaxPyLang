@@ -19,6 +19,13 @@ missing is the thing that sets it going.
                          number, bangs or no bangs, and with a jit.world in the patch too.
                          Reported when every message into its left inlet is known and none
                          is `open` or a number.
+                       - a jit.grab or jit.movie whose left inlet gets only messages that
+                         are not a bang (`open`, `read`) is opened but never asked for a
+                         frame, so it sends nothing, unless a jit.world drives it.
+                         jit.qt.grab is checked as jit.grab.
+                       - record~ records only once it gets a nonzero number in its left
+                         inlet. One that gets only audio there, or messages that are not
+                         numbers (`record 1`), or nothing at all, never records.
                        - jit.world draws nothing until it is enabled: `@enable 1`, or a
                          toggle into its left inlet. A bang draws one frame, so a world
                          whose left inlet gets only bangs or other messages is not enabled.
@@ -78,6 +85,7 @@ _OWN_OUTPUT = re.compile(r"@(output_texture|automatic)\s+(?!0\b)\S")
 # sends only when it gets a bang: what to say is missing
 _ON_A_BANG = {
     "jit.grab": "a frame from the camera",   # and only once it is sent `open`
+    "jit.qt.grab": "a frame from the camera",
     "jit.movie": "a frame of the movie",
     "jit.catch~": "the audio it has caught",
     "jit.noise": "a matrix",
@@ -91,7 +99,8 @@ _VOICE_INS = ("in", "in~", "mc.in~")
 _PLAIN_IO = ("inlet", "outlet")
 _TO_ONE_VOICE = {"note", "midinote", "target", "notemessage", "midievent", "mpeevent"}
 _ONE_NUMBER = ("mtof", "ftom", "sig~", "number", "flonum", "abs", "dbtoa", "atodb")
-_DRAWN_BY_A_WORLD = ("jit.grab", "jit.movie")
+_DRAWN_BY_A_WORLD = ("jit.grab", "jit.qt.grab", "jit.movie")
+_GRABS = ("jit.grab", "jit.qt.grab")
 _NOTE_SOURCES = ("kslider", "makenote", "stripnote", "midiparse", "borax", "poly")
 _NAMES_A_BUFFER = ("set", "name", "buffername")
 
@@ -366,7 +375,7 @@ def start_problems(patcher, folders=()):
                         [box_id]))
 
             # the camera has to be opened before anything else it is sent does something
-            if name == "jit.grab" and box_id in out_of and (left or has_world):
+            if name in _GRABS and box_id in out_of and (left or has_world):
                 arriving = [_sent(boxes, into, source, outlet) for source, outlet in left]
                 # a number opens or closes it too, so a toggle straight into it is an open
                 if all(arriving) and not any(selector in ("open", "int", "float")
@@ -376,6 +385,37 @@ def start_problems(patcher, folders=()):
                         f"{label} is never sent `open`, so it never digitizes: a jit.grab does nothing with "
                         f"the camera until it is opened, whatever else it gets. Connect a message box `open` "
                         f"with a loadbang into it to its left inlet, or a toggle.",
+                        [box_id]))
+
+            # cords into the left inlet, every one known, and none of them a bang
+            if (name in _DRAWN_BY_A_WORLD and left and box_id in out_of and not has_world
+                    and not _OWN_OUTPUT.search(text)):
+                arriving = [_sent(boxes, into, source, outlet) for source, outlet in left]
+                selectors = {selector for sent in arriving for selector, _ in sent}
+                opens = name in _GRABS and selectors & {"open", "int", "float"}
+                if all(arriving) and "bang" not in selectors and (opens or name == "jit.movie"):
+                    got = ", ".join(f"`{selector}`" for selector in sorted(selectors))
+                    problems.append(Problem(
+                        "never starts",
+                        f"{label} gets {got} in its left inlet and never a bang, so it never sends "
+                        f"{_ON_A_BANG[name]}: it sends one frame for each bang. Connect a `qmetro 33 @active 1` "
+                        f"to its left inlet as well.",
+                        [box_id]))
+
+            if name == "record~":
+                arriving = [_sent(boxes, into, source, outlet) or
+                            ([("signal", "")] if _is_audio(boxes[source], outlet) else [])
+                            for source, outlet in left]
+                selectors = {selector for sent in arriving for selector, _ in sent}
+                if all(arriving) and not selectors & {"int", "float", "list"}:
+                    got = ("nothing in its left inlet" if not left else "only audio in its left inlet"
+                           if selectors == {"signal"} else
+                           "no number in its left inlet, only " + ", ".join(
+                               f"`{selector}`" for selector in sorted(selectors - {"signal"})))
+                    problems.append(Problem(
+                        "never starts",
+                        f"{label} gets {got}, so it never records: record~ starts on a nonzero number in "
+                        f"its left inlet and stops on 0. Connect a toggle to its left inlet, beside the audio.",
                         [box_id]))
 
             if left or box_id not in out_of and name != "jit.world":

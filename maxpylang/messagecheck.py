@@ -165,7 +165,8 @@ def _patchers(patcher):
 _UI_SENDS = {"number": "int", "flonum": "float", "toggle": "int", "button": "bang", "slider": "int", "dial": "int",
              "live.dial": "float", "live.slider": "float", "live.numbox": "float", "live.toggle": "int",
              "live.tab": "int", "live.menu": "int", "umenu": "int"}
-_NUMBERS_OUT = {"scale", "expr", "mtof", "ftom", "clip", "abs", "dbtoa", "atodb", "pow", "sqrt", "random", "drunk"}
+_NUMBERS_OUT = {"scale", "expr", "mtof", "ftom", "clip", "abs", "dbtoa", "atodb", "pow", "sqrt", "random", "drunk",
+                "line"}
 _A = {"bang": "a bang", "int": "an int", "float": "a float", "list": "a list"}
 
 

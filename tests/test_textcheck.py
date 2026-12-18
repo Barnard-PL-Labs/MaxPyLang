@@ -84,6 +84,31 @@ def test_expression_left_alone(text):
     assert kinds([text], []) == []
 
 
+@pytest.mark.parametrize("text, says", [
+    ("expr ($f1 * 2000. - $f2 < 0. ? $f1 * 2000. - $f2 + 2000. : $f1 * 2000. - $f2)", "`? :`"),
+    ("expr if($f1 > 0.5\\, 1\\, 0)", "`if`"),
+    ("expr clip($f1\\, 0.\\, 1.)", "`clip`"),
+    ("vexpr $f1 * ($f2 + 1", "pair up"),
+    ("expr expr $f1 * 2", "starts with `expr` again"),
+])
+def test_an_expr_max_cannot_parse(text, says):
+    found = text_problems(build([text], []))
+    assert [problem.kind for problem in found] == ["expression"] and says in found[0].message
+
+
+@pytest.mark.parametrize("text", [
+    "expr $f1 * 0.5",
+    "expr min(max($f1\\, 0.)\\, 1.)",
+    "expr pow($i1\\, 2) + sin($f2) * atan2($f3\\, $f4)",
+    "expr ($f1 < 0) * ($f1 + 1) + ($f1 >= 0) * $f1",
+    "expr $s2[$i1] + random(0\\, 10)",
+    "vexpr $f1 * $f2",
+    "expr fmod($f1\\, 1.)",      # not on the refpage, but in Max's function table
+])
+def test_expr_left_alone(text):
+    assert kinds([text], []) == []
+
+
 # ── jit.world and jit.matrix, in startcheck ─────────────────────────────────────
 
 def starts(texts, cords):
