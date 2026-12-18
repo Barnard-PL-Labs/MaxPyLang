@@ -113,10 +113,14 @@ Two things Max accepts as typed and then does not do, which `save()` also warns 
 
 - **An envelope for `line~` is one message.** A comma in a message box ends a message, so
   `1 40, 0 160` sends two ramps at once and the second replaces the first: no attack. Write
-  `0, 1 40 0 160`: a jump to 0, then pairs of a value and the time to reach it.
+  `0, 1 40 0 160`: a jump to 0, then pairs of a value and the time to reach it. A jump is a
+  number alone: `1 0, 0 300` is two ramps and never rises, `1, 0 300` jumps and falls.
 - **`jit.expr` reads `@expr`, and calls its inputs `in[0]`, `in[1]`.** Write
   `jit.expr @expr in[0]*0.5`, with one expression for each plane. `in1` and `out1` are
   jit.gen's names, and an expression typed without `@expr` is read as plane count and type.
+- **`jit.expr` reads camera and movie frames as 0 to 1.** Char data is 0 to 255 per plane,
+  but jit.expr works in floating point and sees it as 0 to 1: write `in[0] > 0.59`, not
+  `in[0] > 150`.
 
 `save()` also checks that the patch starts, and raises a `GraphWarning` for each of these.
 Every cord in such a patch is legal, and it still does nothing:
@@ -139,9 +143,12 @@ Every cord in such a patch is legal, and it still does nothing:
   `set` takes a buffer name, so `set 0` does not rewind: send `0` alone.
 - **A `waveform~` with no buffer.** Write `waveform~ @buffername mybuffer`.
 - **A `poly~` whose voices all get the same note.** A plain list into `poly~` goes to every
-  voice. Use `prepend note` to give it to one free voice, and `thispoly~` in the voice to
-  mark it busy. The list arrives whole at the voice's `in 1`: `unpack` it there. It is not
-  split across `in 1`, `in 2`.
+  voice. For MIDI notes use `prepend midinote`: each note goes to a free voice, and its
+  note-off (velocity 0) goes to the voice playing that pitch. `prepend note` hands every
+  message, note-offs too, to the first free voice, so notes never end; keep it for messages
+  with no note-off. Put `thispoly~` in the voice to mark it busy. The list arrives whole at
+  the voice's `in 1`: `unpack` it there. It is not split across `in 1`, `in 2`.
+- **A `play~` sent `0` to start.** An int 0 means stop to `play~`. Send `start` (or `1`).
 - **`inlet` or `outlet` in a file that a `poly~` or `pfft~` loads.** In a `poly~` only `in`,
   `in~`, `out` and `out~` make inlets and outlets. In a `pfft~` audio comes in and out
   through `fftin~` and `fftout~`, and messages through `in` and `out`.

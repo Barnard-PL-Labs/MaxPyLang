@@ -287,9 +287,10 @@ def start_problems(patcher, folders=()):
                         "voice patch",
                         f"{label} has {voices} voices and gets its notes as a plain list in its left "
                         f"inlet, never as `note`, `midinote` or after a `target`, so every voice gets "
-                        f"every note and all {voices} play the same thing. Put `prepend note` before it "
-                        f"to give each note to a free voice (the voice marks itself busy with "
-                        f"thispoly~), or `prepend midinote` so a note-off reaches the voice that plays it.",
+                        f"every note and all {voices} play the same thing. Put `prepend midinote` before "
+                        f"it: each note goes to a free voice (the voice marks itself busy with thispoly~) "
+                        f"and its note-off to the voice that plays it. `prepend note` would hand the "
+                        f"note-offs to a free voice instead, so notes would never end.",
                         [box_id]))
 
             if _is({name}, "buffer_readers") or name == "waveform~":
